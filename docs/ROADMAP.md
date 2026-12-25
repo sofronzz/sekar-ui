@@ -9,7 +9,7 @@
 - [x] Single public package `@sofronzz/sekar-ui` (components + icons + tokens + bundled fonts + compiled CSS + Tailwind preset)
 - [x] Runtime theming via `SekarProvider` and CSS variable overrides (incl. fonts)
 - [x] Package-first repo: preview/docs site split into a separate repo/folder
-- [x] Docs/preview website (separate repo) consuming the published `@sofronzz/sekar-ui` — live at [sofronz.github.io/sekar-docs](https://sofronz.github.io/sekar-docs/)
+- [x] Docs/preview website (separate repo) consuming the published `@sofronzz/sekar-ui` — live at [sofronzz.github.io/sekar-docs](https://sofronzz.github.io/sekar-docs/)
 - [x] Publish `@sofronzz/sekar-ui` to npm (1.2.0) with tag-driven release automation (`.github/workflows/publish.yml`)
 - [x] Test infrastructure: Vitest + React Testing Library, axe-core accessibility tests, Playwright browser tests, and CI workflow
 - [x] Keyboard accessibility and visible focus states across interactive components

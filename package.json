@@ -17,10 +17,10 @@
     "typescript"
   ],
   "license": "MIT",
-  "homepage": "https://sofronz.github.io/sekar-docs/",
+  "homepage": "https://sofronzz.github.io/sekar-docs/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/sofronz/sekar-ui.git"
+    "url": "git+https://github.com/sofronzz/sekar-ui.git"
   },
   "type": "module",
   "packageManager": "bun@1.4.4",

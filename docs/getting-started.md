@@ -66,4 +66,4 @@ docs               documentation
 
 The **preview / documentation website** is intentionally kept in a separate
 repository so this repo stays focused on the package. The hosted site lives at
-[sofronz.github.io/sekar-docs](https://sofronz.github.io/sekar-docs/).
+[sofronzz.github.io/sekar-docs](https://sofronzz.github.io/sekar-docs/).

@@ -6,10 +6,10 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/sofronz/sekar-ui.git",
+    "url": "git+https://github.com/sofronzz/sekar-ui.git",
     "directory": "packages/icons"
   },
-  "homepage": "https://github.com/sofronz/sekar-ui#readme",
+  "homepage": "https://github.com/sofronzz/sekar-ui#readme",
   "type": "module",
   "main": "./src/index.ts",
   "module": "./src/index.ts",
