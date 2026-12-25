@@ -137,14 +137,26 @@ function SortArrow({ dir }: { dir: "asc" | "desc" | null }) {
   );
 }
 
+/**
+ * Baca properti baris secara aman berdasarkan nama kunci.
+ *
+ * `T` sengaja tidak dibatasi `Record<string, unknown>` agar `interface` tanpa
+ * index signature tetap bisa dipakai; nilai dibaca lewat `unknown` lalu
+ * divalidasi di pemanggil.
+ */
+function readRowProperty<T extends object>(row: T, key: string): unknown {
+  if (!(key in row)) return undefined;
+  return (row as Record<string, unknown>)[key];
+}
+
 /** Ambil nilai mentah sel untuk sorting/filtering/pencarian. */
-function cellValue<T extends Record<string, unknown>>(
+function cellValue<T extends object>(
   row: T,
   column?: DataTableColumn<T>,
   key?: string,
 ): string | number {
   if (column?.accessor) return column.accessor(row);
-  const value = row[key ?? column?.key ?? ""];
+  const value = readRowProperty(row, key ?? column?.key ?? "");
   if (typeof value === "number" || typeof value === "string") return value;
   return String(value ?? "");
 }
@@ -163,7 +175,7 @@ function compareValues(a: string | number, b: string | number): number {
  * baris, paginasi client-side dengan pilihan ukuran halaman, sticky header,
  * klik baris, state kosong kustom, dan state loading (skeleton).
  */
-export function DataTable<T extends Record<string, unknown>>({
+export function DataTable<T extends object>({
   columns,
   data,
   className,
