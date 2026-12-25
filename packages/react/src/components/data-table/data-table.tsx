@@ -600,7 +600,7 @@ export function DataTable<T extends object>({
       <div
         className={cn(
           "k-panel rounded-lg",
-          maxHeight ? "overflow-auto" : "overflow-hidden",
+          maxHeight ? "overflow-auto" : "overflow-x-auto overflow-y-hidden",
         )}
         style={maxHeight !== undefined ? { maxHeight } : undefined}
       >

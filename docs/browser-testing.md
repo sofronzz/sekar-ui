@@ -8,15 +8,19 @@ kept separate from the Vitest/jsdom suite.
 
 - Node.js ≥ 20 (matching `packages/ui` Vite requirements)
 - Bun ≥ 1.4
-- Playwright Chromium browser binary:
+- Playwright Chromium browser binary (use the locked local binary so the
+  browser revision always matches the version in `bun.lock`):
   ```sh
   cd packages/ui
-  bunx playwright install chromium
+  ./node_modules/.bin/playwright install chromium
   ```
   On Linux CI, install OS dependencies too:
   ```sh
-  bunx playwright install --with-deps chromium
+  ./node_modules/.bin/playwright install --with-deps chromium
   ```
+  The browser revision is determined by the `@playwright/test` version pinned in
+  `packages/ui/package.json` and installed by `bun install --frozen-lockfile`.
+  CI runs this install step explicitly rather than relying on a local cache.
 
 ## Commands
 
