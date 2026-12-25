@@ -166,6 +166,7 @@ export {
   type DataTableColumn,
   type DataTableFilter,
   type DataTableLabels,
+  type DataTableSort,
 } from "./components/data-table/data-table";
 export { Checkbox, type CheckboxProps } from "./components/checkbox/checkbox";
 export {

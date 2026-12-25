@@ -33,6 +33,14 @@ export interface DataTableColumn<T> {
   width?: string | number;
 }
 
+/** Kolom dan arah sorting aktif. */
+export interface DataTableSort {
+  /** Kunci kolom yang diurutkan. */
+  key: string;
+  /** Arah urutan. */
+  dir: "asc" | "desc";
+}
+
 /** Definisi filter berbasis nilai unik pada satu kolom. */
 export interface DataTableFilter<T = Record<string, unknown>> {
   /** Kunci kolom yang difilter. */
@@ -94,12 +102,47 @@ export interface DataTableProps<T> {
   selectable?: boolean;
   /** Callback baris terpilih berubah. */
   onSelectionChange?: (rows: T[]) => void;
-  /** Aktifkan paginasi client-side dengan ukuran halaman ini. */
+  /**
+   * Ukuran halaman. Dalam mode controlled page-size (`onPageSizeChange` diisi),
+   * nilai ini dipakai sebagai sumber ukuran halaman aktif.
+   */
   pageSize?: number;
   /** Opsi ukuran halaman yang bisa dipilih di footer. */
   pageSizeOptions?: number[];
-  /** Urutan awal kolom. */
-  defaultSort?: { key: string; dir: "asc" | "desc" };
+  /**
+   * Keadaan sort terkontrol. Jika diisi (termasuk `null` untuk unsorted),
+   * komponen tidak pernah mengubah state sort internal.
+   */
+  sort?: DataTableSort | null;
+  /**
+   * Dipanggil dengan state sort berikutnya saat pengguna mengaktifkan header
+   * sortable (baik mode controlled maupun uncontrolled).
+   */
+  onSortChange?: (sort: DataTableSort | null) => void;
+  /** Urutan awal kolom saat sort tidak dikontrol. */
+  defaultSort?: DataTableSort;
+  /** Halaman aktif (1-based) saat pagination dikontrol. */
+  page?: number;
+  /** Dipanggil saat pengguna berpindah halaman. */
+  onPageChange?: (page: number) => void;
+  /**
+   * Dipanggil saat pengguna memilih jumlah baris per halaman. Jika diisi,
+   * `pageSize` diperlakukan sebagai terkontrol dan komponen tidak mengubah
+   * ukuran halaman internal.
+   */
+  onPageSizeChange?: (pageSize: number) => void;
+  /**
+   * Total baris lintas semua halaman. Dipakai untuk menghitung total halaman
+   * dalam mode `manualPagination` (default: jumlah baris yang diberikan).
+   */
+  totalRows?: number;
+  /** Lewati sorting lokal; baris dianggap sudah diurutkan oleh server. */
+  manualSorting?: boolean;
+  /**
+   * Lewati pemotongan halaman lokal; baris dianggap sudah berupa halaman aktif
+   * dari server. Total halaman dihitung dari `totalRows`.
+   */
+  manualPagination?: boolean;
   /** Callback saat baris diklik. */
   onRowClick?: (row: T) => void;
   /** Class tambahan per baris. */
@@ -183,6 +226,11 @@ function isInteractiveTarget(target: EventTarget | null): boolean {
  * (opsi manual atau otomatis dari data, plus predicate kustom), seleksi
  * baris, paginasi client-side dengan pilihan ukuran halaman, sticky header,
  * klik baris, state kosong kustom, dan state loading (skeleton).
+ *
+ * Sorting dan pagination dapat dikontrol dari parent (`sort`/`onSortChange`,
+ * `page`/`onPageChange`, `pageSize`/`onPageSizeChange`) serta mendukung mode
+ * server-side (`manualSorting`, `manualPagination`, `totalRows`) tanpa
+ * melakukan sorting atau pemotongan ulang terhadap baris yang diberikan.
  */
 export function DataTable<T extends object>({
   columns,
@@ -198,7 +246,15 @@ export function DataTable<T extends object>({
   onSelectionChange,
   pageSize,
   pageSizeOptions,
+  sort: controlledSort,
+  onSortChange,
   defaultSort,
+  page: controlledPage,
+  onPageChange,
+  onPageSizeChange,
+  totalRows,
+  manualSorting = false,
+  manualPagination = false,
   onRowClick,
   rowClassName,
   loading = false,
@@ -214,24 +270,31 @@ export function DataTable<T extends object>({
     labels?.showing ??
     ((from: number, to: number, total: number) =>
       `Menampilkan ${from}–${to} dari ${total} data`);
-  const [sort, setSort] = React.useState<{ key: string; dir: "asc" | "desc" } | null>(
+  const [uncontrolledSort, setUncontrolledSort] = React.useState<DataTableSort | null>(
     defaultSort ?? null,
   );
+  const activeSort = controlledSort !== undefined ? controlledSort : uncontrolledSort;
   const [query, setQuery] = React.useState("");
   const [filterValues, setFilterValues] = React.useState<Record<string, string>>({});
-  const [page, setPage] = React.useState(1);
+  const [uncontrolledPage, setUncontrolledPage] = React.useState(1);
   const [selected, setSelected] = React.useState<Set<string>>(new Set());
 
   const pageSizeOptionsKey = pageSizeOptions?.join(",");
+  const pageSizeControlled = onPageSizeChange !== undefined;
   const [chosenPageSize, setChosenPageSize] = React.useState<number>(
     pageSize ?? pageSizeOptions?.[0] ?? 0,
   );
   React.useEffect(() => {
+    if (pageSizeControlled) return;
     setChosenPageSize(pageSize ?? pageSizeOptions?.[0] ?? 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pageSize, pageSizeOptionsKey]);
+  }, [pageSize, pageSizeOptionsKey, pageSizeControlled]);
 
-  const activePageSize = pageSizeOptions?.length ? chosenPageSize : (pageSize ?? 0);
+  const activePageSize = pageSizeOptions?.length
+    ? pageSizeControlled
+      ? (pageSize ?? pageSizeOptions[0] ?? 0)
+      : chosenPageSize
+    : (pageSize ?? 0);
 
   /** Baris dengan kunci unik. */
   const entries = React.useMemo(
@@ -283,35 +346,39 @@ export function DataTable<T extends object>({
     });
   }, [entries, query, searchable, resolvedFilters, filterValues, columns]);
 
-  /** Terapkan sorting. */
+  /** Terapkan sorting (kecuali mode server-side / `manualSorting`). */
   const sorted = React.useMemo(() => {
-    if (!sort) return filtered;
-    const column = columns.find((c) => c.key === sort.key);
+    if (!activeSort || manualSorting) return filtered;
+    const column = columns.find((c) => c.key === activeSort.key);
     return [...filtered].sort((a, b) => {
       const result = compareValues(
-        cellValue(a.row, column, sort.key),
-        cellValue(b.row, column, sort.key),
+        cellValue(a.row, column, activeSort.key),
+        cellValue(b.row, column, activeSort.key),
       );
-      return sort.dir === "asc" ? result : -result;
+      return activeSort.dir === "asc" ? result : -result;
     });
-  }, [filtered, sort, columns]);
+  }, [filtered, activeSort, columns, manualSorting]);
 
+  const totalRowCount = manualPagination
+    ? (totalRows ?? sorted.length)
+    : sorted.length;
   const totalPages = activePageSize
-    ? Math.max(1, Math.ceil(sorted.length / activePageSize))
+    ? Math.max(1, Math.ceil(totalRowCount / activePageSize))
     : 1;
-  const currentPage = Math.min(page, totalPages);
+  const activePage = controlledPage !== undefined ? controlledPage : uncontrolledPage;
+  const currentPage = Math.min(Math.max(activePage, 1), totalPages);
 
-  /** Potong sesuai halaman. */
+  /** Potong sesuai halaman (kecuali mode server-side / `manualPagination`). */
   const paged = React.useMemo(() => {
-    if (!activePageSize) return sorted;
+    if (manualPagination || !activePageSize) return sorted;
     const start = (currentPage - 1) * activePageSize;
     return sorted.slice(start, start + activePageSize);
-  }, [sorted, activePageSize, currentPage]);
+  }, [sorted, manualPagination, activePageSize, currentPage]);
 
   // Reset ke halaman 1 saat filter, pencarian, urutan, atau ukuran halaman berubah.
   React.useEffect(() => {
-    setPage(1);
-  }, [query, filterValues, sort, chosenPageSize]);
+    if (controlledPage === undefined) setUncontrolledPage(1);
+  }, [query, filterValues, activeSort, activePageSize, controlledPage]);
 
   // Beri tahu parent saat seleksi (atau data) berubah.
   const onSelectionRef = React.useRef(onSelectionChange);
@@ -360,11 +427,31 @@ export function DataTable<T extends object>({
   };
 
   const toggleSort = (key: string) => {
-    setSort((prev) => {
-      if (!prev || prev.key !== key) return { key, dir: "asc" };
-      if (prev.dir === "asc") return { key, dir: "desc" };
-      return null;
-    });
+    const prev = activeSort;
+    const next: DataTableSort | null =
+      !prev || prev.key !== key
+        ? { key, dir: "asc" }
+        : prev.dir === "asc"
+          ? { key, dir: "desc" }
+          : null;
+    if (controlledSort === undefined) setUncontrolledSort(next);
+    onSortChange?.(next);
+  };
+
+  const handlePageChange = (nextPage: number) => {
+    const bounded = Math.min(Math.max(nextPage, 1), totalPages);
+    if (controlledPage === undefined) setUncontrolledPage(bounded);
+    onPageChange?.(bounded);
+  };
+
+  const handlePageSizeChange = (nextPageSize: number) => {
+    if (!pageSizeControlled) setChosenPageSize(nextPageSize);
+    onPageSizeChange?.(nextPageSize);
+    if (controlledPage === undefined) {
+      setUncontrolledPage(1);
+    } else if (controlledPage !== 1) {
+      onPageChange?.(1);
+    }
   };
 
   const hasActiveFilter =
@@ -477,8 +564,8 @@ export function DataTable<T extends object>({
                   aria-sort={
                     column.sortable === false
                       ? undefined
-                      : sort?.key === column.key
-                        ? sort.dir === "asc"
+                      : activeSort?.key === column.key
+                        ? activeSort.dir === "asc"
                           ? "ascending"
                           : "descending"
                         : "none"
@@ -501,7 +588,9 @@ export function DataTable<T extends object>({
                       className="inline-flex cursor-pointer select-none items-center gap-1.5 rounded-sm border-0 bg-transparent p-0 font-sans text-[11px] font-semibold uppercase leading-[1.55] tracking-wider text-content-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
                     >
                       {column.header}
-                      <SortArrow dir={sort?.key === column.key ? sort.dir : null} />
+                      <SortArrow
+                        dir={activeSort?.key === column.key ? activeSort.dir : null}
+                      />
                     </button>
                   )}
                 </th>
@@ -584,12 +673,12 @@ export function DataTable<T extends object>({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3 text-sm text-content-muted">
             <span>
-              {sorted.length === 0
+              {totalRowCount === 0
                 ? (labels?.zeroData ?? "0 data")
                 : labelShowing(
                     (currentPage - 1) * activePageSize + 1,
-                    Math.min(currentPage * activePageSize, sorted.length),
-                    sorted.length,
+                    Math.min(currentPage * activePageSize, totalRowCount),
+                    totalRowCount,
                   )}
             </span>
             {pageSizeOptions?.length ? (
@@ -597,7 +686,7 @@ export function DataTable<T extends object>({
                 <span>{labels?.rows ?? "Baris"}</span>
                 <Select
                   value={String(activePageSize)}
-                  onValueChange={(value) => setChosenPageSize(Number(value))}
+                  onValueChange={(value) => handlePageSizeChange(Number(value))}
                 >
                   <SelectTrigger
                     className="h-8 w-20"
@@ -619,7 +708,7 @@ export function DataTable<T extends object>({
           <Pagination
             page={currentPage}
             totalPages={totalPages}
-            onPageChange={setPage}
+            onPageChange={handlePageChange}
             className="self-end"
           />
         </div>
