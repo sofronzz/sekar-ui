@@ -165,6 +165,7 @@ export {
   type DataTableProps,
   type DataTableColumn,
   type DataTableFilter,
+  type DataTableFilterValues,
   type DataTableLabels,
   type DataTableSort,
 } from "./components/data-table/data-table";

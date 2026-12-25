@@ -4,6 +4,8 @@ import userEvent from "@testing-library/user-event";
 import {
   DataTable,
   type DataTableColumn,
+  type DataTableFilter,
+  type DataTableFilterValues,
   type DataTableSort,
 } from "../../react/src/components/data-table/data-table";
 
@@ -51,6 +53,12 @@ const columns: DataTableColumn<User>[] = [
   },
   { key: "role", header: "Role", accessor: (user) => user.role },
 ];
+
+const roleFilter: DataTableFilter<User> = {
+  key: "role",
+  label: "Role",
+  options: ["Admin", "Member", "Viewer"],
+};
 
 function getRowByText(text: string): HTMLTableRowElement {
   const row = screen.getByText(text).closest("tr");
@@ -617,6 +625,327 @@ describe("DataTable", () => {
       await user.keyboard(" ");
       expect(rowCheckbox).toBeChecked();
       expect(onRowClick).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("controlled search", () => {
+    it("reflects the parent value, emits changes, and does not mutate controlled state", async () => {
+      const user = userEvent.setup();
+      const onSearchChange = vi.fn<(value: string) => void>();
+      const { rerender } = render(
+        <DataTable
+          columns={columns}
+          data={users}
+          rowKey={(user) => user.id}
+          searchable
+          search="Ali"
+          onSearchChange={onSearchChange}
+        />,
+      );
+      const input = screen.getByRole("searchbox", { name: "Cari di tabel" });
+
+      expect(input).toHaveValue("Ali");
+      expect(firstColumnValues()).toEqual(["Alice"]);
+
+      await user.type(input, "c");
+      expect(onSearchChange).toHaveBeenLastCalledWith("Alic");
+      // Controlled value stays unchanged until the parent rerenders.
+      expect(input).toHaveValue("Ali");
+      expect(firstColumnValues()).toEqual(["Alice"]);
+
+      rerender(
+        <DataTable
+          columns={columns}
+          data={users}
+          rowKey={(user) => user.id}
+          searchable
+          search="Bob"
+          onSearchChange={onSearchChange}
+        />,
+      );
+      expect(input).toHaveValue("Bob");
+      expect(firstColumnValues()).toEqual(["Bob"]);
+    });
+
+    it("keeps uncontrolled search working and resets via the reset button", async () => {
+      const user = userEvent.setup();
+      render(
+        <DataTable
+          columns={columns}
+          data={users}
+          rowKey={(user) => user.id}
+          searchable
+        />,
+      );
+      const input = screen.getByRole("searchbox", { name: "Cari di tabel" });
+
+      await user.type(input, "Bob");
+      expect(input).toHaveValue("Bob");
+      expect(firstColumnValues()).toEqual(["Bob"]);
+
+      await user.click(screen.getByRole("button", { name: "Reset filter" }));
+      expect(input).toHaveValue("");
+      expect(firstColumnValues()).toEqual(["Alice", "Bob", "Charlie"]);
+    });
+  });
+
+  describe("controlled filters", () => {
+    it("reflects parent filter values, emits changes, and does not mutate controlled state", async () => {
+      const user = userEvent.setup();
+      const onFilterChange = vi.fn<(values: DataTableFilterValues) => void>();
+      const { rerender } = render(
+        <DataTable
+          columns={columns}
+          data={users}
+          rowKey={(user) => user.id}
+          filters={[roleFilter]}
+          filterValues={{ role: "Admin" }}
+          onFilterChange={onFilterChange}
+        />,
+      );
+      const trigger = screen.getByRole("combobox", { name: "Filter Role" });
+
+      expect(trigger).toHaveTextContent("Admin");
+      expect(firstColumnValues()).toEqual(["Alice"]);
+
+      await user.click(trigger);
+      await user.click(await screen.findByRole("option", { name: "Member" }));
+      expect(onFilterChange).toHaveBeenLastCalledWith({ role: "Member" });
+      // Controlled value stays Admin until the parent rerenders.
+      expect(trigger).toHaveTextContent("Admin");
+      expect(firstColumnValues()).toEqual(["Alice"]);
+
+      await user.click(trigger);
+      await user.click(await screen.findByRole("option", { name: "Semua Role" }));
+      expect(onFilterChange).toHaveBeenLastCalledWith({});
+      expect(trigger).toHaveTextContent("Admin");
+
+      rerender(
+        <DataTable
+          columns={columns}
+          data={users}
+          rowKey={(user) => user.id}
+          filters={[roleFilter]}
+          filterValues={{ role: "Member" }}
+          onFilterChange={onFilterChange}
+        />,
+      );
+      expect(trigger).toHaveTextContent("Member");
+      expect(firstColumnValues()).toEqual(["Bob"]);
+    });
+
+    it("keeps uncontrolled filters working", async () => {
+      const user = userEvent.setup();
+      const onFilterChange = vi.fn<(values: DataTableFilterValues) => void>();
+      render(
+        <DataTable
+          columns={columns}
+          data={users}
+          rowKey={(user) => user.id}
+          filters={[roleFilter]}
+          onFilterChange={onFilterChange}
+        />,
+      );
+      const trigger = screen.getByRole("combobox", { name: "Filter Role" });
+
+      await user.click(trigger);
+      await user.click(await screen.findByRole("option", { name: "Member" }));
+      expect(firstColumnValues()).toEqual(["Bob"]);
+      expect(trigger).toHaveTextContent("Member");
+      expect(onFilterChange).toHaveBeenLastCalledWith({ role: "Member" });
+
+      await user.click(trigger);
+      await user.click(await screen.findByRole("option", { name: "Semua Role" }));
+      expect(firstColumnValues()).toEqual(["Alice", "Bob", "Charlie"]);
+      expect(onFilterChange).toHaveBeenLastCalledWith({});
+    });
+  });
+
+  describe("manual filtering", () => {
+    it("does not locally filter rows in manual mode while still emitting callbacks", async () => {
+      const user = userEvent.setup();
+      const onSearchChange = vi.fn<(value: string) => void>();
+      const onFilterChange = vi.fn<(values: DataTableFilterValues) => void>();
+      render(
+        <DataTable
+          columns={columns}
+          data={users}
+          rowKey={(user) => user.id}
+          searchable
+          filters={[roleFilter]}
+          manualFiltering
+          onSearchChange={onSearchChange}
+          onFilterChange={onFilterChange}
+        />,
+      );
+
+      const input = screen.getByRole("searchbox", { name: "Cari di tabel" });
+      await user.type(input, "zzz");
+      expect(input).toHaveValue("zzz");
+      expect(onSearchChange).toHaveBeenLastCalledWith("zzz");
+      expect(firstColumnValues()).toEqual(["Alice", "Bob", "Charlie"]);
+
+      const trigger = screen.getByRole("combobox", { name: "Filter Role" });
+      await user.click(trigger);
+      await user.click(await screen.findByRole("option", { name: "Member" }));
+      expect(onFilterChange).toHaveBeenLastCalledWith({ role: "Member" });
+      expect(trigger).toHaveTextContent("Member");
+      expect(firstColumnValues()).toEqual(["Alice", "Bob", "Charlie"]);
+    });
+
+    it("filters locally when manualFiltering is disabled", async () => {
+      const user = userEvent.setup();
+      render(
+        <DataTable
+          columns={columns}
+          data={users}
+          rowKey={(user) => user.id}
+          searchable
+          filters={[roleFilter]}
+        />,
+      );
+
+      await user.type(
+        screen.getByRole("searchbox", { name: "Cari di tabel" }),
+        "Charlie",
+      );
+      expect(firstColumnValues()).toEqual(["Charlie"]);
+
+      await user.click(screen.getByRole("button", { name: "Reset filter" }));
+      const trigger = screen.getByRole("combobox", { name: "Filter Role" });
+      await user.click(trigger);
+      await user.click(await screen.findByRole("option", { name: "Member" }));
+      expect(firstColumnValues()).toEqual(["Bob"]);
+    });
+
+    it("supports server-side manual filtering alongside manual pagination", async () => {
+      const user = userEvent.setup();
+      const onFilterChange = vi.fn<(values: DataTableFilterValues) => void>();
+      const serverRows = [alice, bob];
+      render(
+        <DataTable
+          columns={columns}
+          data={serverRows}
+          rowKey={(user) => user.id}
+          filters={[roleFilter]}
+          filterValues={{ role: "Admin" }}
+          onFilterChange={onFilterChange}
+          manualFiltering
+          manualPagination
+          page={2}
+          pageSize={2}
+          totalRows={7}
+        />,
+      );
+
+      expect(firstColumnValues()).toEqual(["Alice", "Bob"]);
+      expect(screen.getByText("Menampilkan 3–4 dari 7 data")).toBeInTheDocument();
+
+      const trigger = screen.getByRole("combobox", { name: "Filter Role" });
+      await user.click(trigger);
+      await user.click(await screen.findByRole("option", { name: "Member" }));
+      expect(onFilterChange).toHaveBeenLastCalledWith({ role: "Member" });
+      expect(firstColumnValues()).toEqual(["Alice", "Bob"]);
+      expect(screen.getByText("Menampilkan 3–4 dari 7 data")).toBeInTheDocument();
+    });
+  });
+
+  describe("filter/search pagination coordination", () => {
+    it("resets uncontrolled page when search changes", async () => {
+      const user = userEvent.setup();
+      render(
+        <DataTable
+          columns={columns}
+          data={manyUsers}
+          rowKey={(user) => user.id}
+          pageSize={2}
+          searchable
+        />,
+      );
+
+      await user.click(screen.getByRole("button", { name: "2" }));
+      expect(firstColumnValues()).toEqual(["User 3", "User 4"]);
+
+      await user.type(
+        screen.getByRole("searchbox", { name: "Cari di tabel" }),
+        "User 5",
+      );
+      expect(firstColumnValues()).toEqual(["User 5"]);
+      expect(screen.getByText("Menampilkan 1–1 dari 1 data")).toBeInTheDocument();
+    });
+
+    it("resets uncontrolled page when a filter changes", async () => {
+      const user = userEvent.setup();
+      render(
+        <DataTable
+          columns={columns}
+          data={users}
+          rowKey={(user) => user.id}
+          pageSize={2}
+          filters={[roleFilter]}
+        />,
+      );
+
+      await user.click(screen.getByRole("button", { name: "2" }));
+      expect(firstColumnValues()).toEqual(["Charlie"]);
+
+      const trigger = screen.getByRole("combobox", { name: "Filter Role" });
+      await user.click(trigger);
+      await user.click(await screen.findByRole("option", { name: "Member" }));
+      expect(firstColumnValues()).toEqual(["Bob"]);
+      expect(screen.getByText("Menampilkan 1–1 dari 1 data")).toBeInTheDocument();
+    });
+
+    it("does not mutate controlled page or emit extra page callbacks when search changes", async () => {
+      const user = userEvent.setup();
+      const onSearchChange = vi.fn<(value: string) => void>();
+      const onPageChange = vi.fn<(page: number) => void>();
+      render(
+        <DataTable
+          columns={columns}
+          data={users}
+          rowKey={(user) => user.id}
+          pageSize={2}
+          page={2}
+          searchable
+          search=""
+          onSearchChange={onSearchChange}
+          onPageChange={onPageChange}
+        />,
+      );
+
+      expect(screen.getByText("Menampilkan 3–3 dari 3 data")).toBeInTheDocument();
+      await user.type(screen.getByRole("searchbox", { name: "Cari di tabel" }), "A");
+      expect(onSearchChange).toHaveBeenLastCalledWith("A");
+      expect(onPageChange).not.toHaveBeenCalled();
+      expect(screen.getByText("Menampilkan 3–3 dari 3 data")).toBeInTheDocument();
+    });
+
+    it("does not mutate controlled page when a filter changes", async () => {
+      const user = userEvent.setup();
+      const onFilterChange = vi.fn<(values: DataTableFilterValues) => void>();
+      const onPageChange = vi.fn<(page: number) => void>();
+      render(
+        <DataTable
+          columns={columns}
+          data={users}
+          rowKey={(user) => user.id}
+          pageSize={2}
+          page={2}
+          filters={[roleFilter]}
+          filterValues={{}}
+          onFilterChange={onFilterChange}
+          onPageChange={onPageChange}
+        />,
+      );
+
+      expect(screen.getByText("Menampilkan 3–3 dari 3 data")).toBeInTheDocument();
+      const trigger = screen.getByRole("combobox", { name: "Filter Role" });
+      await user.click(trigger);
+      await user.click(await screen.findByRole("option", { name: "Member" }));
+      expect(onFilterChange).toHaveBeenLastCalledWith({ role: "Member" });
+      expect(onPageChange).not.toHaveBeenCalled();
+      expect(screen.getByText("Menampilkan 3–3 dari 3 data")).toBeInTheDocument();
     });
   });
 });

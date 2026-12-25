@@ -41,6 +41,12 @@ export interface DataTableSort {
   dir: "asc" | "desc";
 }
 
+/**
+ * Nilai filter terkontrol: map `key` (dari `DataTableFilter.key`) ke nilai opsi.
+ * Key yang tidak ada/`undefined` berarti "semua" (tanpa filter).
+ */
+export type DataTableFilterValues = Record<string, string | undefined>;
+
 /** Definisi filter berbasis nilai unik pada satu kolom. */
 export interface DataTableFilter<T = Record<string, unknown>> {
   /** Kunci kolom yang difilter. */
@@ -96,6 +102,23 @@ export interface DataTableProps<T> {
   searchPlaceholder?: string;
   /** Filter per kolom (dropdown) di toolbar. */
   filters?: DataTableFilter<T>[];
+  /**
+   * Nilai pencarian terkontrol. Jika diisi (termasuk string kosong), komponen
+   * tidak mengubah state pencarian internal.
+   */
+  search?: string;
+  /** Dipanggil saat nilai pencarian berubah (mode controlled maupun uncontrolled). */
+  onSearchChange?: (value: string) => void;
+  /**
+   * Nilai filter terkontrol per kolom. Jika diisi, komponen tidak mengubah
+   * state filter internal. Dalam mode pagination terkontrol, parent sebaiknya
+   * mereset `page` saat nilai filter berubah.
+   */
+  filterValues?: DataTableFilterValues;
+  /** Dipanggil saat nilai filter berubah (mode controlled maupun uncontrolled). */
+  onFilterChange?: (values: DataTableFilterValues) => void;
+  /** Lewati filtering & pencarian lokal; baris dianggap sudah difilter server. */
+  manualFiltering?: boolean;
   /** Slot aksi tambahan di sisi kanan toolbar (mis. tombol tambah). */
   toolbarActions?: React.ReactNode;
   /** Tampilkan checkbox seleksi baris. */
@@ -227,10 +250,12 @@ function isInteractiveTarget(target: EventTarget | null): boolean {
  * baris, paginasi client-side dengan pilihan ukuran halaman, sticky header,
  * klik baris, state kosong kustom, dan state loading (skeleton).
  *
- * Sorting dan pagination dapat dikontrol dari parent (`sort`/`onSortChange`,
- * `page`/`onPageChange`, `pageSize`/`onPageSizeChange`) serta mendukung mode
- * server-side (`manualSorting`, `manualPagination`, `totalRows`) tanpa
- * melakukan sorting atau pemotongan ulang terhadap baris yang diberikan.
+ * Sorting, pagination, pencarian, dan filter dapat dikontrol dari parent
+ * (`sort`/`onSortChange`, `page`/`onPageChange`, `pageSize`/`onPageSizeChange`,
+ * `search`/`onSearchChange`, `filterValues`/`onFilterChange`) serta mendukung
+ * mode server-side (`manualSorting`, `manualPagination`, `manualFiltering`,
+ * `totalRows`) tanpa melakukan sorting/pemotongan/filtering ulang terhadap
+ * baris yang diberikan.
  */
 export function DataTable<T extends object>({
   columns,
@@ -241,6 +266,11 @@ export function DataTable<T extends object>({
   searchable = false,
   searchPlaceholder = "Cari…",
   filters,
+  search: controlledSearch,
+  onSearchChange,
+  filterValues: controlledFilterValues,
+  onFilterChange,
+  manualFiltering = false,
   toolbarActions,
   selectable = false,
   onSelectionChange,
@@ -274,8 +304,14 @@ export function DataTable<T extends object>({
     defaultSort ?? null,
   );
   const activeSort = controlledSort !== undefined ? controlledSort : uncontrolledSort;
-  const [query, setQuery] = React.useState("");
-  const [filterValues, setFilterValues] = React.useState<Record<string, string>>({});
+  const [uncontrolledQuery, setUncontrolledQuery] = React.useState("");
+  const activeQuery = controlledSearch !== undefined ? controlledSearch : uncontrolledQuery;
+  const [uncontrolledFilterValues, setUncontrolledFilterValues] =
+    React.useState<DataTableFilterValues>({});
+  const activeFilterValues =
+    controlledFilterValues !== undefined
+      ? controlledFilterValues
+      : uncontrolledFilterValues;
   const [uncontrolledPage, setUncontrolledPage] = React.useState(1);
   const [selected, setSelected] = React.useState<Set<string>>(new Set());
 
@@ -319,9 +355,10 @@ export function DataTable<T extends object>({
     });
   }, [filters, entries, columns]);
 
-  /** Terapkan pencarian + filter kolom. */
+  /** Terapkan pencarian + filter kolom (kecuali mode server-side / `manualFiltering`). */
   const filtered = React.useMemo(() => {
-    const q = query.trim().toLowerCase();
+    if (manualFiltering) return entries;
+    const q = activeQuery.trim().toLowerCase();
     return entries.filter(({ row }) => {
       if (q && searchable) {
         const match = columns.some((column) => {
@@ -332,7 +369,7 @@ export function DataTable<T extends object>({
       }
       if (resolvedFilters) {
         for (const filter of resolvedFilters) {
-          const selectedValue = filterValues[filter.key];
+          const selectedValue = activeFilterValues[filter.key];
           if (!selectedValue || selectedValue === ALL) continue;
           if (filter.match) {
             if (!filter.match(row, selectedValue)) return false;
@@ -344,7 +381,15 @@ export function DataTable<T extends object>({
       }
       return true;
     });
-  }, [entries, query, searchable, resolvedFilters, filterValues, columns]);
+  }, [
+    entries,
+    manualFiltering,
+    activeQuery,
+    searchable,
+    resolvedFilters,
+    activeFilterValues,
+    columns,
+  ]);
 
   /** Terapkan sorting (kecuali mode server-side / `manualSorting`). */
   const sorted = React.useMemo(() => {
@@ -378,7 +423,7 @@ export function DataTable<T extends object>({
   // Reset ke halaman 1 saat filter, pencarian, urutan, atau ukuran halaman berubah.
   React.useEffect(() => {
     if (controlledPage === undefined) setUncontrolledPage(1);
-  }, [query, filterValues, activeSort, activePageSize, controlledPage]);
+  }, [activeQuery, activeFilterValues, activeSort, activePageSize, controlledPage]);
 
   // Beri tahu parent saat seleksi (atau data) berubah.
   const onSelectionRef = React.useRef(onSelectionChange);
@@ -454,13 +499,30 @@ export function DataTable<T extends object>({
     }
   };
 
+  const handleSearchChange = (value: string) => {
+    if (controlledSearch === undefined) setUncontrolledQuery(value);
+    onSearchChange?.(value);
+  };
+
+  const handleFilterValuesChange = (next: DataTableFilterValues) => {
+    if (controlledFilterValues === undefined) setUncontrolledFilterValues(next);
+    onFilterChange?.(next);
+  };
+
+  const handleFilterChange = (key: string, value: string) => {
+    const next: DataTableFilterValues = { ...activeFilterValues };
+    if (value === ALL) delete next[key];
+    else next[key] = value;
+    handleFilterValuesChange(next);
+  };
+
   const hasActiveFilter =
-    query.trim() !== "" ||
-    Object.entries(filterValues).some(([, value]) => value && value !== ALL);
+    activeQuery.trim() !== "" ||
+    Object.entries(activeFilterValues).some(([, value]) => value && value !== ALL);
 
   const resetFilters = () => {
-    setQuery("");
-    setFilterValues({});
+    handleSearchChange("");
+    handleFilterValuesChange({});
   };
 
   const hasToolbar = searchable || (resolvedFilters && resolvedFilters.length > 0) || toolbarActions;
@@ -500,8 +562,8 @@ export function DataTable<T extends object>({
         <div className="flex flex-wrap items-center gap-2">
           {searchable ? (
             <SearchField
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              value={activeQuery}
+              onChange={(event) => handleSearchChange(event.target.value)}
               placeholder={searchPlaceholder}
               containerClassName="w-64"
               aria-label={labels?.searchAria ?? "Cari di tabel"}
@@ -510,10 +572,8 @@ export function DataTable<T extends object>({
           {resolvedFilters?.map((filter) => (
             <Select
               key={filter.key}
-              value={filterValues[filter.key] ?? ALL}
-              onValueChange={(value) =>
-                setFilterValues((current) => ({ ...current, [filter.key]: value }))
-              }
+              value={activeFilterValues[filter.key] || ALL}
+              onValueChange={(value) => handleFilterChange(filter.key, value)}
             >
               <SelectTrigger className="w-44" aria-label={labelFilterAria(filter.label)}>
                 <SelectValue placeholder={filter.label} />
