@@ -3,34 +3,34 @@
 import * as React from "react";
 import { cn } from "../../lib/cn";
 
-/** Satu opsi untuk Combobox. */
+/** One option for Combobox. */
 export interface ComboboxOption {
   value: string;
   label: string;
 }
 
 export interface ComboboxProps {
-  /** Daftar opsi yang bisa dipilih. */
+  /** Selectable options. */
   options: ComboboxOption[];
-  /** Nilai terpilih (terkontrol). */
+  /** Selected value (controlled). */
   value?: string;
-  /** Callback saat opsi dipilih. */
+  /** Callback when an option is selected. */
   onChange?: (value: string) => void;
-  /** Placeholder input. */
+  /** Input placeholder. */
   placeholder?: string;
-  /** Pesan saat hasil pencarian kosong. */
+  /** Message shown when the search returns no options. */
   emptyMessage?: string;
-  /** Class untuk wrapper. */
+  /** Class name for the wrapper. */
   className?: string;
-  /** Nonaktifkan input. */
+  /** Disable the input. */
   disabled?: boolean;
-  /** id input (untuk Label). */
+  /** Input id (for Label). */
   id?: string;
-  /** Label aksesibilitas. */
+  /** Accessibility label. */
   "aria-label"?: string;
 }
 
-/** Chevron bawah inline (tanpa dependency ikon). */
+/** Inline chevron-down icon (no icon dependency). */
 function ChevronDown() {
   return (
     <svg
@@ -51,10 +51,10 @@ function ChevronDown() {
 }
 
 /**
- * Select yang bisa dicari (combobox).
+ * Searchable select (combobox).
  *
- * Input teks dengan daftar opsi tersaring; mendukung keyboard (panah,
- * Enter, Escape) dan menutup saat klik di luar.
+ * A text input with a filtered option list; supports keyboard navigation
+ * (arrows, Enter, Escape) and closes on outside click.
  */
 export const Combobox = React.forwardRef<HTMLInputElement, ComboboxProps>(
   (
@@ -62,8 +62,8 @@ export const Combobox = React.forwardRef<HTMLInputElement, ComboboxProps>(
       options,
       value,
       onChange,
-      placeholder = "Cari…",
-      emptyMessage = "Tidak ada hasil",
+      placeholder = "Search…",
+      emptyMessage = "No results",
       className,
       disabled,
       id,

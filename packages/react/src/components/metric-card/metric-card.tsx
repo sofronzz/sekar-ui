@@ -3,25 +3,25 @@ import { cn } from "../../lib/cn";
 import { Badge } from "../badge/badge";
 
 export interface MetricCardProps extends React.HTMLAttributes<HTMLDivElement> {
-  /** Label metrik (mis. "Total Revenue"). */
+  /** Metric label (e.g. "Total Revenue"). */
   label: string;
-  /** Nilai utama yang sudah diformat (mis. "Rp 125.400.000"). */
+  /** Main value, already formatted (e.g. "$125,400,000"). */
   value: string;
-  /** Teks perubahan (mis. "12.5%"). */
+  /** Change text (e.g. "12.5%"). */
   trend?: string;
-  /** Arah tren; menentukan warna pill. */
+  /** Trend direction; determines the pill color. */
   trendDirection?: "up" | "down";
-  /** Ikon di kiri atas. */
+  /** Icon in the top-left corner. */
   icon?: React.ReactNode;
-  /** Slot sparkline/chart kecil di kanan bawah. */
+  /** Small sparkline/chart slot in the bottom-right corner. */
   sparkline?: React.ReactNode;
 }
 
 /**
- * Kartu metrik gaya HUD (v2).
+ * HUD-style metric card (v2).
  *
- * Angka memakai font metric (Fredoka) agar terasa seperti display besar,
- * label kecil uppercase, dan pill tren berwarna sesuai arah.
+ * The value uses the metric font (Fredoka) to read like a large display,
+ * with small uppercase labels and a trend pill colored by direction.
  */
 export const MetricCard = React.forwardRef<HTMLDivElement, MetricCardProps>(
   (

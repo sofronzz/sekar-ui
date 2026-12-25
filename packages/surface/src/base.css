@@ -1,4 +1,4 @@
-/* Sekar base — reset ringan + tipografi (v1 · Botak Pop). */
+/* Sekar base — light reset + typography (v1 · Botak Pop). */
 * {
   box-sizing: border-box;
 }
@@ -63,7 +63,7 @@ kbd {
   color: var(--k-color-accent-text);
 }
 
-/* Scrollbar ringan. */
+/* Lightweight scrollbar. */
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--k-color-border-strong) transparent;
@@ -85,12 +85,12 @@ kbd {
   border-radius: var(--k-radius-full);
 }
 
-/* Angka sejajar (tabel/metrik). */
+/* Tabular figures (tables/metrics). */
 .k-tabular {
   font-variant-numeric: tabular-nums;
 }
 
-/* Angka besar gaya display. */
+/* Large display-style figures. */
 .k-metric {
   font-family: var(--k-font-metric);
   font-size: var(--k-font-size-metric);

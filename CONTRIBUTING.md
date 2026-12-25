@@ -18,7 +18,11 @@ Run all checks:
 bun run typecheck
 bun run test
 bun run build
+bun run test:browser
 ```
+
+The browser tests require the Playwright Chromium binary; see
+[`docs/browser-testing.md`](docs/browser-testing.md).
 
 ## Guidelines
 
@@ -34,7 +38,8 @@ bun run build
   and `SekarProvider`. Add any new public utility to `packages/ui/src/index.ts`.
 
 - **Tests.** Add or update tests for component logic, provider theming, or
-  build output when relevant (`bun run test`).
+  build output when relevant (`bun run test`). Use `bun run test:browser` for
+  keyboard, focus, responsive, and browser accessibility behavior.
 - **Accessibility.** Use semantic elements, labels/aria attributes, and visible
   focus states. Interactive controls should be keyboard reachable.
 
@@ -53,4 +58,5 @@ docs: update component usage guide
 - [ ] `bun run typecheck` passes
 - [ ] `bun run test` passes
 - [ ] `bun run build` passes
+- [ ] `bun run test:browser` passes when interactive behavior changed
 - [ ] New component is exported and documented in `docs/components.md`

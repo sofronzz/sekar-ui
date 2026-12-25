@@ -16,76 +16,76 @@ import { Skeleton } from "../skeleton/skeleton";
 import { Checkbox } from "../checkbox/checkbox";
 
 export interface DataTableColumn<T> {
-  /** Kunci unik kolom (dipakai untuk sorting & key). */
+  /** Unique column key (used for sorting and React keys). */
   key: string;
-  /** Teks header kolom. */
+  /** Column header text. */
   header: string;
-  /** Ambil nilai untuk sorting/teks default. */
+  /** Extract a value for sorting and default cell text. */
   accessor?: (row: T) => string | number;
-  /** Render kustom sel. */
+  /** Custom cell renderer. */
   render?: (row: T) => React.ReactNode;
-  /** Bisa diurutkan? Default true. */
+  /** Whether the column can be sorted. Defaults to true. */
   sortable?: boolean;
   align?: "left" | "center" | "right";
-  /** Sembunyikan kolom dari pencarian global. */
+  /** Hide the column from the global search. */
   searchable?: boolean;
-  /** Lebar kolom (mis. "160px" atau "20%"). */
+  /** Column width (e.g. "160px" or "20%"). */
   width?: string | number;
 }
 
-/** Kolom dan arah sorting aktif. */
+/** Active sort column and direction. */
 export interface DataTableSort {
-  /** Kunci kolom yang diurutkan. */
+  /** Key of the sorted column. */
   key: string;
-  /** Arah urutan. */
+  /** Sort direction. */
   dir: "asc" | "desc";
 }
 
 /**
- * Nilai filter terkontrol: map `key` (dari `DataTableFilter.key`) ke nilai opsi.
- * Key yang tidak ada/`undefined` berarti "semua" (tanpa filter).
+ * Controlled filter values: maps a `key` (from `DataTableFilter.key`) to an
+ * option value. A missing/`undefined` key means "all" (no filter).
  */
 export type DataTableFilterValues = Record<string, string | undefined>;
 
-/** Definisi filter berbasis nilai unik pada satu kolom. */
+/** Filter definition based on the unique values of a single column. */
 export interface DataTableFilter<T = Record<string, unknown>> {
-  /** Kunci kolom yang difilter. */
+  /** Key of the filtered column. */
   key: string;
-  /** Label filter (nama kolom). */
+  /** Filter label (column name). */
   label: string;
   /**
-   * Daftar opsi nilai. Jika tidak diisi, opsi diambil otomatis
-   * dari nilai unik kolom pada data.
+   * Option list. When omitted, options are derived automatically from the
+   * column's unique values in the supplied data.
    */
   options?: string[];
   /**
-   * Predikat kustom pengganti pencocokan kesamaan.
-   * Berguna untuk filter berbasis rentang, awalan, atau parsing khusus.
+   * Custom predicate that replaces equality matching.
+   * Useful for range, prefix, or specially parsed filters.
    */
   match?: (row: T, value: string) => boolean;
 }
 
-/** Teks internal DataTable yang bisa dilokalkan. */
+/** Localizable internal DataTable text. */
 export interface DataTableLabels {
-  /** Label opsi "semua" pada dropdown filter. */
+  /** Label for the "all" option in filter dropdowns. */
   all?: (label: string) => string;
-  /** aria-label trigger filter. */
+  /** aria-label for the filter trigger. */
   filterAria?: (label: string) => string;
-  /** Teks tombol reset filter. */
+  /** Text of the reset-filters button. */
   resetFilters?: string;
-  /** aria-label kolom pencarian. */
+  /** aria-label for the search field. */
   searchAria?: string;
-  /** aria-label checkbox header. */
+  /** aria-label for the header checkbox. */
   selectAll?: string;
-  /** aria-label checkbox baris. */
+  /** aria-label for a row checkbox. */
   selectRow?: string;
-  /** Format ringkasan rentang data di footer. */
+  /** Format for the row-range summary in the footer. */
   showing?: (from: number, to: number, total: number) => string;
-  /** Teks saat data kosong di footer. */
+  /** Text shown when there is no data in the footer. */
   zeroData?: string;
-  /** Label sebelum dropdown jumlah baris. */
+  /** Label before the page-size dropdown. */
   rows?: string;
-  /** aria-label dropdown jumlah baris. */
+  /** aria-label for the page-size dropdown. */
   pageSizeAria?: string;
 }
 
@@ -94,93 +94,93 @@ export interface DataTableProps<T> {
   data: T[];
   className?: string;
   emptyMessage?: string;
-  /** Node kustom untuk state kosong (menggantikan `emptyMessage`). */
+  /** Custom node for the empty state (replaces `emptyMessage`). */
   emptyState?: React.ReactNode;
-  /** Tampilkan pencarian global di toolbar. */
+  /** Show a global search field in the toolbar. */
   searchable?: boolean;
-  /** Placeholder pencarian. */
+  /** Search placeholder. */
   searchPlaceholder?: string;
-  /** Filter per kolom (dropdown) di toolbar. */
+  /** Per-column (dropdown) filters in the toolbar. */
   filters?: DataTableFilter<T>[];
   /**
-   * Nilai pencarian terkontrol. Jika diisi (termasuk string kosong), komponen
-   * tidak mengubah state pencarian internal.
+   * Controlled search value. When provided (including an empty string), the
+   * component does not mutate its internal search state.
    */
   search?: string;
-  /** Dipanggil saat nilai pencarian berubah (mode controlled maupun uncontrolled). */
+  /** Called when the search value changes (controlled and uncontrolled modes). */
   onSearchChange?: (value: string) => void;
   /**
-   * Nilai filter terkontrol per kolom. Jika diisi, komponen tidak mengubah
-   * state filter internal. Dalam mode pagination terkontrol, parent sebaiknya
-   * mereset `page` saat nilai filter berubah.
+   * Controlled per-column filter values. When provided, the component does not
+   * mutate its internal filter state. In controlled pagination mode the parent
+   * should reset `page` whenever the filter values change.
    */
   filterValues?: DataTableFilterValues;
-  /** Dipanggil saat nilai filter berubah (mode controlled maupun uncontrolled). */
+  /** Called when the filter values change (controlled and uncontrolled modes). */
   onFilterChange?: (values: DataTableFilterValues) => void;
-  /** Lewati filtering & pencarian lokal; baris dianggap sudah difilter server. */
+  /** Skip local filtering and search; rows are assumed to be filtered by the server. */
   manualFiltering?: boolean;
-  /** Slot aksi tambahan di sisi kanan toolbar (mis. tombol tambah). */
+  /** Extra action slot on the right side of the toolbar (e.g. an add button). */
   toolbarActions?: React.ReactNode;
-  /** Tampilkan checkbox seleksi baris. */
+  /** Render row-selection checkboxes. */
   selectable?: boolean;
-  /** Callback baris terpilih berubah. */
+  /** Callback when the selected rows change. */
   onSelectionChange?: (rows: T[]) => void;
   /**
-   * Ukuran halaman. Dalam mode controlled page-size (`onPageSizeChange` diisi),
-   * nilai ini dipakai sebagai sumber ukuran halaman aktif.
+   * Page size. In controlled page-size mode (`onPageSizeChange` provided), this
+   * value is the active page size.
    */
   pageSize?: number;
-  /** Opsi ukuran halaman yang bisa dipilih di footer. */
+  /** Page-size options selectable in the footer. */
   pageSizeOptions?: number[];
   /**
-   * Keadaan sort terkontrol. Jika diisi (termasuk `null` untuk unsorted),
-   * komponen tidak pernah mengubah state sort internal.
+   * Controlled sort state. When provided (including `null` for unsorted), the
+   * component never mutates its internal sort state.
    */
   sort?: DataTableSort | null;
   /**
-   * Dipanggil dengan state sort berikutnya saat pengguna mengaktifkan header
-   * sortable (baik mode controlled maupun uncontrolled).
+   * Called with the next sort state when the user activates a sortable header
+   * (both controlled and uncontrolled modes).
    */
   onSortChange?: (sort: DataTableSort | null) => void;
-  /** Urutan awal kolom saat sort tidak dikontrol. */
+  /** Initial column sort when sorting is uncontrolled. */
   defaultSort?: DataTableSort;
-  /** Halaman aktif (1-based) saat pagination dikontrol. */
+  /** Active page (1-based) when pagination is controlled. */
   page?: number;
-  /** Dipanggil saat pengguna berpindah halaman. */
+  /** Called when the user changes page. */
   onPageChange?: (page: number) => void;
   /**
-   * Dipanggil saat pengguna memilih jumlah baris per halaman. Jika diisi,
-   * `pageSize` diperlakukan sebagai terkontrol dan komponen tidak mengubah
-   * ukuran halaman internal.
+   * Called when the user picks a rows-per-page value. When provided, `pageSize`
+   * is treated as controlled and the component does not mutate its internal
+   * page size.
    */
   onPageSizeChange?: (pageSize: number) => void;
   /**
-   * Total baris lintas semua halaman. Dipakai untuk menghitung total halaman
-   * dalam mode `manualPagination` (default: jumlah baris yang diberikan).
+   * Total rows across all pages. Used to compute the page count in
+   * `manualPagination` mode (defaults to the number of supplied rows).
    */
   totalRows?: number;
-  /** Lewati sorting lokal; baris dianggap sudah diurutkan oleh server. */
+  /** Skip local sorting; rows are assumed to be sorted by the server. */
   manualSorting?: boolean;
   /**
-   * Lewati pemotongan halaman lokal; baris dianggap sudah berupa halaman aktif
-   * dari server. Total halaman dihitung dari `totalRows`.
+   * Skip local page slicing; rows are assumed to already be the active page
+   * from the server. The page count is derived from `totalRows`.
    */
   manualPagination?: boolean;
-  /** Callback saat baris diklik. */
+  /** Callback when a row is clicked. */
   onRowClick?: (row: T) => void;
-  /** Class tambahan per baris. */
+  /** Extra class name per row. */
   rowClassName?: (row: T) => string | undefined;
-  /** Tampilkan skeleton saat data dimuat. */
+  /** Show a skeleton while data is loading. */
   loading?: boolean;
-  /** Jumlah baris skeleton saat loading (default: pageSize atau 3). */
+  /** Number of skeleton rows while loading (default: pageSize or 3). */
   loadingRows?: number;
-  /** Batasi tinggi area tabel (scroll vertikal di dalam panel). */
+  /** Limit the table height (vertical scroll inside the panel). */
   maxHeight?: string | number;
-  /** Buat header tetap terlihat saat tabel di-scroll. */
+  /** Keep the header visible while the table scrolls. */
   stickyHeader?: boolean;
-  /** Teks internal yang bisa dilokalkan (default: bahasa Indonesia). */
+  /** Localizable internal text (defaults are in English). */
   labels?: DataTableLabels;
-  /** Kunci unik baris untuk seleksi (default: index). */
+  /** Unique row key for selection (defaults to the row index). */
   rowKey?: (row: T, index: number) => string;
 }
 
@@ -204,18 +204,18 @@ function SortArrow({ dir }: { dir: "asc" | "desc" | null }) {
 }
 
 /**
- * Baca properti baris secara aman berdasarkan nama kunci.
+ * Safely read a row property by key name.
  *
- * `T` sengaja tidak dibatasi `Record<string, unknown>` agar `interface` tanpa
- * index signature tetap bisa dipakai; nilai dibaca lewat `unknown` lalu
- * divalidasi di pemanggil.
+ * `T` is intentionally not constrained to `Record<string, unknown>` so that
+ * `interface` types without an index signature remain usable; the value is
+ * read as `unknown` and validated by the caller.
  */
 function readRowProperty<T extends object>(row: T, key: string): unknown {
   if (!(key in row)) return undefined;
   return (row as Record<string, unknown>)[key];
 }
 
-/** Ambil nilai mentah sel untuk sorting/filtering/pencarian. */
+/** Read the raw cell value for sorting, filtering, and search. */
 function cellValue<T extends object>(
   row: T,
   column?: DataTableColumn<T>,
@@ -227,44 +227,43 @@ function cellValue<T extends object>(
   return String(value ?? "");
 }
 
-/** Bandingkan dua nilai sel; angka dibanding numerik, sisanya localeCompare. */
+/** Compare two cell values; numbers compare numerically, everything else by localeCompare. */
 function compareValues(a: string | number, b: string | number): number {
   if (typeof a === "number" && typeof b === "number") return a - b;
   return String(a).localeCompare(String(b), undefined, { numeric: true });
 }
 
-/** Kontrol interaktif yang tidak boleh memicu aksi klik baris. */
+/** Interactive controls that must not trigger the row-click action. */
 const INTERACTIVE_SELECTOR =
   'a, button, input, select, textarea, label, [role="button"], [role="checkbox"], [role="switch"], [contenteditable="true"]';
 
-/** Cek apakah target event berada di dalam kontrol interaktif. */
+/** Check whether the event target is inside an interactive control. */
 function isInteractiveTarget(target: EventTarget | null): boolean {
   return target instanceof Element && target.closest(INTERACTIVE_SELECTOR) !== null;
 }
 
 /**
- * Tabel data Sekar dengan fitur umum.
+ * Sekar data table with common business-table features.
  *
- * Mendukung sorting client-side, pencarian global, filter per kolom
- * (opsi manual atau otomatis dari data, plus predicate kustom), seleksi
- * baris, paginasi client-side dengan pilihan ukuran halaman, sticky header,
- * klik baris, state kosong kustom, dan state loading (skeleton).
+ * Supports client-side sorting, global search, per-column filters (manual
+ * options or derived from the data, plus a custom predicate), row selection,
+ * client-side pagination with selectable page sizes, sticky header, row
+ * clicks, a custom empty state, and a loading state (skeleton).
  *
- * Sorting, pagination, pencarian, dan filter dapat dikontrol dari parent
+ * Sorting, pagination, search, and filters can be controlled from the parent
  * (`sort`/`onSortChange`, `page`/`onPageChange`, `pageSize`/`onPageSizeChange`,
- * `search`/`onSearchChange`, `filterValues`/`onFilterChange`) serta mendukung
- * mode server-side (`manualSorting`, `manualPagination`, `manualFiltering`,
- * `totalRows`) tanpa melakukan sorting/pemotongan/filtering ulang terhadap
- * baris yang diberikan.
+ * `search`/`onSearchChange`, `filterValues`/`onFilterChange`), and server-side
+ * mode (`manualSorting`, `manualPagination`, `manualFiltering`, `totalRows`) is
+ * supported without re-sorting, re-slicing, or re-filtering the supplied rows.
  */
 export function DataTable<T extends object>({
   columns,
   data,
   className,
-  emptyMessage = "Tidak ada data",
+  emptyMessage = "No data",
   emptyState,
   searchable = false,
-  searchPlaceholder = "Cari…",
+  searchPlaceholder = "Search…",
   filters,
   search: controlledSearch,
   onSearchChange,
@@ -294,12 +293,12 @@ export function DataTable<T extends object>({
   labels,
   rowKey,
 }: DataTableProps<T>) {
-  const labelAll = labels?.all ?? ((label: string) => `Semua ${label}`);
+  const labelAll = labels?.all ?? ((label: string) => `All ${label}`);
   const labelFilterAria = labels?.filterAria ?? ((label: string) => `Filter ${label}`);
   const labelShowing =
     labels?.showing ??
     ((from: number, to: number, total: number) =>
-      `Menampilkan ${from}–${to} dari ${total} data`);
+      `Showing ${from}–${to} of ${total} rows`);
   const [uncontrolledSort, setUncontrolledSort] = React.useState<DataTableSort | null>(
     defaultSort ?? null,
   );
@@ -332,13 +331,13 @@ export function DataTable<T extends object>({
       : chosenPageSize
     : (pageSize ?? 0);
 
-  /** Baris dengan kunci unik. */
+  /** Rows paired with their unique keys. */
   const entries = React.useMemo(
     () => data.map((row, index) => ({ row, key: rowKey ? rowKey(row, index) : String(index) })),
     [data, rowKey],
   );
 
-  /** Lengkapi opsi filter yang tidak diisi manual dari nilai unik data. */
+  /** Fill in filter options that were not provided manually from the data's unique values. */
   const resolvedFilters = React.useMemo(() => {
     if (!filters) return undefined;
     return filters.map((filter) => {
@@ -355,7 +354,7 @@ export function DataTable<T extends object>({
     });
   }, [filters, entries, columns]);
 
-  /** Terapkan pencarian + filter kolom (kecuali mode server-side / `manualFiltering`). */
+  /** Apply search and column filters (skipped in server-side `manualFiltering` mode). */
   const filtered = React.useMemo(() => {
     if (manualFiltering) return entries;
     const q = activeQuery.trim().toLowerCase();
@@ -391,7 +390,7 @@ export function DataTable<T extends object>({
     columns,
   ]);
 
-  /** Terapkan sorting (kecuali mode server-side / `manualSorting`). */
+  /** Apply sorting (skipped in server-side `manualSorting` mode). */
   const sorted = React.useMemo(() => {
     if (!activeSort || manualSorting) return filtered;
     const column = columns.find((c) => c.key === activeSort.key);
@@ -413,25 +412,25 @@ export function DataTable<T extends object>({
   const activePage = controlledPage !== undefined ? controlledPage : uncontrolledPage;
   const currentPage = Math.min(Math.max(activePage, 1), totalPages);
 
-  /** Potong sesuai halaman (kecuali mode server-side / `manualPagination`). */
+  /** Slice rows to the active page (skipped in server-side `manualPagination` mode). */
   const paged = React.useMemo(() => {
     if (manualPagination || !activePageSize) return sorted;
     const start = (currentPage - 1) * activePageSize;
     return sorted.slice(start, start + activePageSize);
   }, [sorted, manualPagination, activePageSize, currentPage]);
 
-  // Reset ke halaman 1 saat filter, pencarian, urutan, atau ukuran halaman berubah.
+  // Reset to page 1 when filters, search, sort, or page size change.
   React.useEffect(() => {
     if (controlledPage === undefined) setUncontrolledPage(1);
   }, [activeQuery, activeFilterValues, activeSort, activePageSize, controlledPage]);
 
-  // Beri tahu parent saat seleksi (atau data) berubah.
+  // Notify the parent when the selection (or data) changes.
   const onSelectionRef = React.useRef(onSelectionChange);
   React.useEffect(() => {
     onSelectionRef.current = onSelectionChange;
   });
-  // Simpan signature terakhir agar tidak memanggil parent berulang ketika
-  // `entries` berubah identitas (mis. prop `rowKey` berupa inline function).
+  // Keep the last signature so the parent is not called repeatedly when
+  // `entries` changes identity (e.g. `rowKey` is an inline function prop).
   const lastSelectionSignatureRef = React.useRef<string | null>(null);
   React.useEffect(() => {
     if (!onSelectionRef.current) return;
@@ -528,9 +527,9 @@ export function DataTable<T extends object>({
   const hasToolbar = searchable || (resolvedFilters && resolvedFilters.length > 0) || toolbarActions;
   const colSpan = columns.length + (selectable ? 1 : 0);
 
-  /** Label checkbox baris yang mengidentifikasi baris terkait. */
+  /** Row-checkbox label that identifies the related row. */
   const rowSelectionLabel = (row: T, key: string): string => {
-    const base = labels?.selectRow ?? "Pilih baris";
+    const base = labels?.selectRow ?? "Select row";
     const firstColumn = columns[0];
     const raw = firstColumn ? cellValue(row, firstColumn) : key;
     const value = String(raw).trim();
@@ -566,7 +565,7 @@ export function DataTable<T extends object>({
               onChange={(event) => handleSearchChange(event.target.value)}
               placeholder={searchPlaceholder}
               containerClassName="w-64"
-              aria-label={labels?.searchAria ?? "Cari di tabel"}
+              aria-label={labels?.searchAria ?? "Search table"}
             />
           ) : null}
           {resolvedFilters?.map((filter) => (
@@ -590,7 +589,7 @@ export function DataTable<T extends object>({
           ))}
           {hasActiveFilter ? (
             <Button variant="ghost" size="sm" onClick={resetFilters}>
-              {labels?.resetFilters ?? "Reset filter"}
+              {labels?.resetFilters ?? "Reset filters"}
             </Button>
           ) : null}
           {toolbarActions ? <div className="ml-auto flex items-center gap-2">{toolbarActions}</div> : null}
@@ -613,7 +612,7 @@ export function DataTable<T extends object>({
                     checked={allOnPageSelected}
                     indeterminate={someOnPageSelected}
                     onCheckedChange={toggleAllOnPage}
-                    aria-label={labels?.selectAll ?? "Pilih semua baris di halaman ini"}
+                    aria-label={labels?.selectAll ?? "Select all rows on this page"}
                   />
                 </th>
               ) : null}
@@ -734,7 +733,7 @@ export function DataTable<T extends object>({
           <div className="flex flex-wrap items-center gap-3 text-sm text-content-muted">
             <span>
               {totalRowCount === 0
-                ? (labels?.zeroData ?? "0 data")
+                ? (labels?.zeroData ?? "0 rows")
                 : labelShowing(
                     (currentPage - 1) * activePageSize + 1,
                     Math.min(currentPage * activePageSize, totalRowCount),
@@ -743,14 +742,14 @@ export function DataTable<T extends object>({
             </span>
             {pageSizeOptions?.length ? (
               <label className="flex items-center gap-2">
-                <span>{labels?.rows ?? "Baris"}</span>
+                <span>{labels?.rows ?? "Rows"}</span>
                 <Select
                   value={String(activePageSize)}
                   onValueChange={(value) => handlePageSizeChange(Number(value))}
                 >
                   <SelectTrigger
                     className="h-8 w-20"
-                    aria-label={labels?.pageSizeAria ?? "Jumlah baris per halaman"}
+                    aria-label={labels?.pageSizeAria ?? "Rows per page"}
                   >
                     <SelectValue />
                   </SelectTrigger>

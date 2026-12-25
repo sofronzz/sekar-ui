@@ -17,7 +17,7 @@ const CollapsibleContext = React.createContext<CollapsibleContextValue | null>(n
 /** Get the Collapsible context; throws a clear error when used outside the root. */
 function useCollapsibleContext(component: string): CollapsibleContextValue {
   const ctx = React.useContext(CollapsibleContext);
-  if (!ctx) throw new Error(`${component} harus dipakai di dalam <Collapsible>`);
+  if (!ctx) throw new Error(`${component} must be used within <Collapsible>`);
   return ctx;
 }
 

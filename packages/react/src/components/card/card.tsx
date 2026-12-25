@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cn } from "../../lib/cn";
 
-/** Container kartu bergaya panel pixel. */
+/** Card container in the pixel-panel style. */
 export const Card = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
@@ -15,7 +15,7 @@ export const Card = React.forwardRef<
 ));
 Card.displayName = "Card";
 
-/** Header kartu. */
+/** Card header. */
 export const CardHeader = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
@@ -29,7 +29,7 @@ export const CardHeader = React.forwardRef<
 ));
 CardHeader.displayName = "CardHeader";
 
-/** Judul kartu. */
+/** Card title. */
 export const CardTitle = React.forwardRef<
   HTMLHeadingElement,
   React.HTMLAttributes<HTMLHeadingElement>
@@ -43,7 +43,7 @@ export const CardTitle = React.forwardRef<
 ));
 CardTitle.displayName = "CardTitle";
 
-/** Deskripsi kartu. */
+/** Card description. */
 export const CardDescription = React.forwardRef<
   HTMLParagraphElement,
   React.HTMLAttributes<HTMLParagraphElement>
@@ -57,7 +57,7 @@ export const CardDescription = React.forwardRef<
 ));
 CardDescription.displayName = "CardDescription";
 
-/** Isi kartu. */
+/** Card content. */
 export const CardContent = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
@@ -66,7 +66,7 @@ export const CardContent = React.forwardRef<
 ));
 CardContent.displayName = "CardContent";
 
-/** Footer kartu. */
+/** Card footer. */
 export const CardFooter = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>

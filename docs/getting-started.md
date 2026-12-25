@@ -37,11 +37,15 @@ bun run build
 
 | Command | Description |
 | --- | --- |
-| `bun run build:ui` | Build tokens + `@sofronzz/sekar-ui` (`dist` JS + `styles.css` + fonts) |
-| `bun run build` | Build tokens and `@sofronzz/sekar-ui` (`dist` JS + `styles.css` + fonts) |
+| `bun run build` | Build tokens + `@sofronzz/sekar-ui` (`dist` JS + `styles.css` + fonts) |
+| `bun run build:ui` | Alias of `bun run build` |
 | `bun run typecheck` | TypeScript check for `@sekar/react` and `@sofronzz/sekar-ui` |
-| `bun run test` | Run Bun tests for `@sofronzz/sekar-ui` |
+| `bun run test` | Vitest unit/component tests (jsdom) |
+| `bun run test:browser` | Build, then run Playwright browser tests (Chromium) |
 | `bun run tokens:build` | Regenerate tokens → `packages/tokens/dist` |
+
+Browser tests need the Playwright Chromium binary matching the locked
+`@playwright/test` version; see [`browser-testing.md`](browser-testing.md).
 
 To inspect what will be published:
 

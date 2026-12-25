@@ -3,10 +3,10 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
 /**
- * Badge Sekar (v2) — pill kecil dengan border berwarna.
+ * Sekar Badge (v2) — a small pill with a colored border.
  *
- * Varian status memakai tint `*-soft` + border solid + teks `*-text`
- * supaya kontras tetap aman di dark theme.
+ * Status variants use a `*-soft` tint + solid border + `*-text` color so
+ * contrast stays safe in the dark theme.
  */
 export const badgeVariants = cva(
   "inline-flex items-center justify-center whitespace-nowrap rounded-full border-[3px] border-border-strong font-semibold leading-none shadow-pop-md",
@@ -33,7 +33,7 @@ export const badgeVariants = cva(
 
 type BadgeVariant = NonNullable<VariantProps<typeof badgeVariants>["variant"]>;
 
-/** Peta varian status → warna tint/border/teks dari token. */
+/** Map from status variant to token tint/border/text colors. */
 const statusStyle: Partial<Record<BadgeVariant, React.CSSProperties>> = {
   success: {
     backgroundColor: "var(--k-color-success-soft)",
@@ -65,7 +65,7 @@ export interface BadgeProps
   extends React.HTMLAttributes<HTMLSpanElement>,
     VariantProps<typeof badgeVariants> {}
 
-/** Badge dengan satu bahasa visual: border ink 3px, radius 10px, shadow pop. */
+/** Badge with one visual language: 3px ink border, 10px radius, pop shadow. */
 export const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
   ({ className, variant = "neutral", size, style, children, ...props }, ref) => (
     <span

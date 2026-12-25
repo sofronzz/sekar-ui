@@ -28,6 +28,12 @@ jobs:
       - run: bun run test
       - run: bun run build
 
+      - name: Install Playwright Chromium
+        working-directory: packages/ui
+        run: ./node_modules/.bin/playwright install --with-deps chromium
+
+      - run: bun --filter @sofronzz/sekar-ui test:browser
+
       - name: Verify tag matches package version
         run: |
           PKG_VERSION=$(node -p "require('./packages/ui/package.json').version")
@@ -39,4 +45,11 @@ jobs:
 
       - name: Publish to npm
         working-directory: packages/ui
-        run: npm publish --access public --provenance
+        run: |
+          PKG_VERSION=$(node -p "require('./package.json').version")
+          if [[ "$PKG_VERSION" == *-* ]]; then
+            echo "Prerelease $PKG_VERSION detected, publishing under the beta dist-tag"
+            npm publish --access public --provenance --tag beta
+          else
+            npm publish --access public --provenance
+          fi

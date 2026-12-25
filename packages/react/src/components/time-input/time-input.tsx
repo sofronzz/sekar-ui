@@ -9,18 +9,18 @@ export interface TimeInputProps
     React.InputHTMLAttributes<HTMLInputElement>,
     "type" | "value" | "defaultValue" | "onChange"
   > {
-  /** Nilai waktu `HH:mm` (terkontrol). */
+  /** Time value `HH:mm` (controlled). */
   value?: string;
-  /** Nilai awal saat tidak terkontrol. */
+  /** Initial value when uncontrolled. */
   defaultValue?: string;
-  /** Callback saat waktu dipilih (`HH:mm`). */
+  /** Callback when a time is selected (`HH:mm`). */
   onChange?: (value: string) => void;
 }
 
 const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"));
 const MINUTES = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, "0"));
 
-/** Pecah nilai `HH:mm` menjadi jam & menit (fallback "00"). */
+/** Split an `HH:mm` value into hour and minute (falls back to "00"). */
 function splitTime(value?: string): { hour: string; minute: string } {
   const [hh = "00", mm = "00"] = (value ?? "").split(":");
   return {
@@ -30,10 +30,10 @@ function splitTime(value?: string): { hour: string; minute: string } {
 }
 
 /**
- * Input waktu dengan picker custom bertema.
+ * Time input with a themed custom picker.
  *
- * Menampilkan kolom jam (00–23) dan menit (00–59) di panel yang bergaya
- * sama dengan komponen lain. Nilai `HH:mm`.
+ * Shows hour (00–23) and minute (00–59) columns in a panel styled like the
+ * other components. The value uses the `HH:mm` format.
  */
 export const TimeInput = React.forwardRef<HTMLInputElement, TimeInputProps>(
   (
@@ -44,7 +44,7 @@ export const TimeInput = React.forwardRef<HTMLInputElement, TimeInputProps>(
       defaultValue,
       onChange,
       disabled,
-      placeholder = "Pilih waktu",
+      placeholder = "Select time",
       "aria-label": ariaLabel,
       ...props
     },
@@ -103,12 +103,12 @@ export const TimeInput = React.forwardRef<HTMLInputElement, TimeInputProps>(
         {open ? (
           <div
             role="dialog"
-            aria-label="Pilih waktu"
+            aria-label="Select time"
             className="k-panel absolute right-0 top-full z-[var(--k-z-overlay)] mt-1 flex gap-1 rounded-md p-2"
           >
             <div className="flex max-h-56 w-16 flex-col gap-0.5 overflow-y-auto pr-1">
               <span className="px-2 pb-1 font-display text-[10px] font-semibold uppercase tracking-wide text-content-muted">
-                Jam
+                Hour
               </span>
               {HOURS.map((h) => (
                 <TimeOption
@@ -122,7 +122,7 @@ export const TimeInput = React.forwardRef<HTMLInputElement, TimeInputProps>(
             </div>
             <div className="flex max-h-56 w-16 flex-col gap-0.5 overflow-y-auto pl-1">
               <span className="px-2 pb-1 font-display text-[10px] font-semibold uppercase tracking-wide text-content-muted">
-                Menit
+                Minute
               </span>
               {MINUTES.map((m) => (
                 <TimeOption
@@ -142,7 +142,7 @@ export const TimeInput = React.forwardRef<HTMLInputElement, TimeInputProps>(
 );
 TimeInput.displayName = "TimeInput";
 
-/** Satu opsi jam/menit di dalam picker. */
+/** One hour/minute option inside the picker. */
 function TimeOption({
   selected,
   onClick,
@@ -169,7 +169,7 @@ function TimeOption({
   );
 }
 
-/** Ikon jam inline. */
+/** Inline clock icon. */
 function ClockIcon() {
   return (
     <svg

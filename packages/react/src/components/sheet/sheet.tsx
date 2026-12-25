@@ -50,7 +50,7 @@ export interface SheetContentProps
   extends React.ComponentPropsWithoutRef<typeof SheetPrimitive.Content>,
     VariantProps<typeof sheetVariants> {}
 
-/** Konten sheet (drawer) dari sisi layar. */
+/** Sheet (drawer) content anchored to a screen edge. */
 export const SheetContent = React.forwardRef<
   React.ElementRef<typeof SheetPrimitive.Content>,
   SheetContentProps
@@ -65,7 +65,7 @@ export const SheetContent = React.forwardRef<
     >
       {children}
       <SheetPrimitive.Close
-        aria-label="Tutup"
+        aria-label="Close"
         className="absolute right-4 top-4 rounded-sm text-content-muted transition hover:text-content focus-visible:outline-none focus-visible:shadow-pop-sm"
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -87,7 +87,7 @@ export function SheetFooter({ className, ...props }: React.HTMLAttributes<HTMLDi
   return <div data-slot="sheet-footer" className={cn("mt-auto flex flex-col gap-2", className)} {...props} />;
 }
 
-/** Judul sheet. */
+/** Sheet title. */
 export const SheetTitle = React.forwardRef<
   React.ElementRef<typeof SheetPrimitive.Title>,
   React.ComponentPropsWithoutRef<typeof SheetPrimitive.Title>
@@ -96,7 +96,7 @@ export const SheetTitle = React.forwardRef<
 ));
 SheetTitle.displayName = "SheetTitle";
 
-/** Deskripsi sheet. */
+/** Sheet description. */
 export const SheetDescription = React.forwardRef<
   React.ElementRef<typeof SheetPrimitive.Description>,
   React.ComponentPropsWithoutRef<typeof SheetPrimitive.Description>

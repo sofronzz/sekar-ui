@@ -98,7 +98,7 @@ export {
   type TimelineTone,
 } from "./components/timeline/timeline";
 
-// Tier B — overlay
+// Overlays
 export {
   Dialog,
   DialogTrigger,
@@ -159,7 +159,7 @@ export {
   type ToastOptions,
 } from "./components/toast/toast";
 
-// Tier C — data & chart
+// Data & charts
 export {
   DataTable,
   type DataTableProps,
@@ -204,7 +204,7 @@ export {
   type GridGap,
 } from "./components/grid/grid";
 
-// Tier D — layout, HUD & feedback (v2)
+// Layout, HUD & feedback
 export { MetricCard, type MetricCardProps } from "./components/metric-card/metric-card";
 export {
   ContentState,

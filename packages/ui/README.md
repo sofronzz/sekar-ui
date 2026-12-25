@@ -121,7 +121,8 @@ You can still import `@sofronzz/sekar-ui/styles.css` for tokens/base CSS.
 
 ## Notes
 
-- Passing only `accent` to `SekarProvider` automatically derives the accent palette
+- Passing only `accent` to `SekarProvider` automatically derives the remaining
+  accent tokens.
 - Light theme, single accent, 10px radius, hard pop shadows are the default
   Sekar v1 visual language.
 - `"use client"` is set on the package entry for Next.js app router.

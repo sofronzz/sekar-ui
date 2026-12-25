@@ -19,7 +19,7 @@ import { Button, DataTable, Plus } from "@sofronzz/sekar-ui";
 - `DateInput` — custom calendar, ISO `yyyy-mm-dd` value, auto-flips when near viewport edge
 - `TimeInput` — `HH:mm` picker
 - `Checkbox` — checked / indeterminate / disabled
-- `Switch`, `ToggleButton` / `Toggle`
+- `Switch`, `ToggleButton` (`Toggle` is a deprecated alias)
 - `Progress`, `Separator`, `Skeleton`
 - `Spinner` — Sekar-style loading ring (ink outline + accent arc + pixel block); props `size`, `label`, `tone`: `accent` (default) | `current`
 - `FileUpload` — file upload dropzone + file list (`value`, `onChange(files)`, `accept`, `multiple`, `maxSizeMb`, `maxFiles`, `disabled`, `messages`)
@@ -32,8 +32,14 @@ import { Button, DataTable, Plus } from "@sofronzz/sekar-ui";
 - `DataTable` — client-side sorting, global search, column filters
   (manual options, auto-derived options, custom `match`), row selection +
   bulk actions (`toolbarActions`), pagination + page size selector, sticky
-  header (`maxHeight`), row click, loading skeleton, empty state, localized
-  labels via `labels`. Supports `pageSizeOptions`, `defaultSort`, `rowKey`.
+  header (`maxHeight`), row click, loading skeleton, empty state,
+  keyboard-accessible sorting and clickable rows, localized labels via
+  `labels`. Supports `pageSizeOptions`, `defaultSort`, `rowKey`. Sorting,
+  pagination, search, and filters can be controlled (`sort`/`onSortChange`,
+  `page`/`onPageChange`, `pageSize`/`onPageSizeChange`,
+  `search`/`onSearchChange`, `filterValues`/`onFilterChange`) or driven by the
+  server with `manualSorting`, `manualPagination`, `manualFiltering`, and
+  `totalRows`.
 - `MetricCard`, `Card` (+ `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`)
 - `Pagination`, `NavigationItem`
 - `Tabs` (`TabsList`, `TabsTrigger`, `TabsContent`) — keyboard accessible
@@ -82,4 +88,5 @@ hover tooltips and guide lines.
 1. Create `packages/react/src/components/<name>/<name>.tsx` with typed props and JSDoc.
 2. Export it from `packages/react/src/index.ts` (this is re-exported by `@sofronzz/sekar-ui`).
 3. Document it in `docs/components.md`.
-4. Run `bun run typecheck`, `bun run test`, `bun run build`.
+4. Run `bun run typecheck`, `bun run test`, `bun run build` (and
+   `bun run test:browser` when interactive behavior changes).

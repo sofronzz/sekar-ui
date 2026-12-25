@@ -4,7 +4,7 @@ import { cn } from "../../lib/cn";
 export interface LabelProps
   extends React.LabelHTMLAttributes<HTMLLabelElement> {}
 
-/** Label form Sekar — huruf kecil, tracking lebar, warna muted. */
+/** Sekar form label — small text, wide tracking, muted color. */
 export const Label = React.forwardRef<HTMLLabelElement, LabelProps>(
   ({ className, ...props }, ref) => (
     <label

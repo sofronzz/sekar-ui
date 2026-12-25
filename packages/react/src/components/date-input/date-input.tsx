@@ -9,19 +9,19 @@ export interface DateInputProps
     React.InputHTMLAttributes<HTMLInputElement>,
     "type" | "value" | "defaultValue" | "onChange"
   > {
-  /** Nilai tanggal ISO `yyyy-mm-dd` (terkontrol). */
+  /** ISO date value `yyyy-mm-dd` (controlled). */
   value?: string;
-  /** Nilai awal saat tidak terkontrol. */
+  /** Initial value when uncontrolled. */
   defaultValue?: string;
-  /** Callback saat tanggal dipilih (ISO `yyyy-mm-dd`). */
+  /** Callback when a date is selected (ISO `yyyy-mm-dd`). */
   onChange?: (value: string) => void;
 }
 
 /**
- * Input tanggal dengan kalender custom bertema.
+ * Date input with a themed custom calendar.
  *
- * Nilai memakai format ISO `yyyy-mm-dd` agar mudah dikirim ke API,
- * sementara tampilan memakai `dd / mm / yyyy`.
+ * The value uses the ISO `yyyy-mm-dd` format so it is easy to send to an API,
+ * while the display uses `dd / mm / yyyy`.
  */
 export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
   (
@@ -32,7 +32,7 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
       defaultValue,
       onChange,
       disabled,
-      placeholder = "Pilih tanggal",
+      placeholder = "Select date",
       "aria-label": ariaLabel,
       ...props
     },
@@ -42,7 +42,7 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
     const value = controlled ?? uncontrolled;
 
     const [open, setOpen] = React.useState(false);
-    // Posisi popover: geser ke kiri / ke atas bila ruang di kanan/bawah kurang.
+    // Popover position: shift left / up when there is not enough room on the right/bottom.
     const [alignEnd, setAlignEnd] = React.useState(false);
     const [dropUp, setDropUp] = React.useState(false);
     const [view, setView] = React.useState(() => {
@@ -53,7 +53,7 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
     const close = React.useCallback(() => setOpen(false), []);
     const rootRef = useOutsideClose(open, close);
 
-    // Saat dibuka: arahkan kalender ke bulan terpilih, lalu hitung posisi popover.
+    // When opened: point the calendar at the selected month, then compute the popover position.
     React.useEffect(() => {
       if (!open) return;
       const parsed = parseISO(value);
@@ -125,7 +125,7 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
         {open ? (
           <div
             role="dialog"
-            aria-label="Pilih tanggal"
+            aria-label="Select date"
             className={cn(
               "k-panel absolute z-[var(--k-z-overlay)] w-64 rounded-md p-2",
               alignEnd ? "right-0" : "left-0",
@@ -133,11 +133,11 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
             )}
           >
             <div className="flex items-center justify-between px-1 pb-2">
-              <NavButton label="Bulan sebelumnya" onClick={() => shiftMonth(-1)} dir="left" />
+              <NavButton label="Previous month" onClick={() => shiftMonth(-1)} dir="left" />
               <span className="font-display text-sm font-bold text-content">
                 {MONTHS[view.getMonth()]} {view.getFullYear()}
               </span>
-              <NavButton label="Bulan berikutnya" onClick={() => shiftMonth(1)} dir="right" />
+              <NavButton label="Next month" onClick={() => shiftMonth(1)} dir="right" />
             </div>
 
             <div className="grid grid-cols-7 gap-0.5 pb-1">
@@ -184,29 +184,29 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
 );
 DateInput.displayName = "DateInput";
 
-/* ============================ Helper internal ============================ */
+/* ============================ Internal helpers ============================ */
 
 const TODAY = new Date();
 const TODAY_ISO = toISO(TODAY);
 
 const MONTHS = [
-  "Januari",
-  "Februari",
-  "Maret",
+  "January",
+  "February",
+  "March",
   "April",
-  "Mei",
-  "Juni",
-  "Juli",
-  "Agustus",
+  "May",
+  "June",
+  "July",
+  "August",
   "September",
-  "Oktober",
+  "October",
   "November",
-  "Desember",
+  "December",
 ];
 
-const WEEKDAYS = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-/** Ubah `Date` menjadi ISO `yyyy-mm-dd` (zona lokal). */
+/** Convert a `Date` to ISO `yyyy-mm-dd` (local time). */
 function toISO(date: Date): string {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, "0");
@@ -214,7 +214,7 @@ function toISO(date: Date): string {
   return `${y}-${m}-${d}`;
 }
 
-/** Parse ISO `yyyy-mm-dd` menjadi `Date` lokal, atau null. */
+/** Parse an ISO `yyyy-mm-dd` string into a local `Date`, or null. */
 function parseISO(value?: string): Date | null {
   if (!value) return null;
   const [y, m, d] = value.split("-").map(Number);
@@ -223,7 +223,7 @@ function parseISO(value?: string): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-/** Format tampilan `dd / mm / yyyy`. */
+/** Display format `dd / mm / yyyy`. */
 function formatDate(value?: string): string {
   const date = parseISO(value);
   if (!date) return "";
@@ -232,7 +232,7 @@ function formatDate(value?: string): string {
   return `${d} / ${m} / ${date.getFullYear()}`;
 }
 
-/** Susun 42 sel (6 minggu) untuk bulan yang sedang ditampilkan. */
+/** Build 42 cells (6 weeks) for the month currently being displayed. */
 function buildMonth(view: Date): { date: Date; inMonth: boolean }[] {
   const year = view.getFullYear();
   const month = view.getMonth();
@@ -244,7 +244,7 @@ function buildMonth(view: Date): { date: Date; inMonth: boolean }[] {
   });
 }
 
-/** Tombol navigasi bulan (chevron). */
+/** Month navigation button (chevron). */
 function NavButton({
   label,
   onClick,
@@ -268,7 +268,7 @@ function NavButton({
   );
 }
 
-/** Ikon kalender inline di input. */
+/** Inline calendar icon in the input. */
 function CalendarIcon() {
   return (
     <svg

@@ -35,7 +35,7 @@ const CarouselContext = React.createContext<CarouselContextValue | null>(null);
 /** Get the Carousel context; throws a clear error when used outside the root. */
 function useCarouselContext(component: string): CarouselContextValue {
   const ctx = React.useContext(CarouselContext);
-  if (!ctx) throw new Error(`${component} harus dipakai di dalam <Carousel>`);
+  if (!ctx) throw new Error(`${component} must be used within <Carousel>`);
   return ctx;
 }
 

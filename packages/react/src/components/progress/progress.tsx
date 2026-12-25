@@ -2,18 +2,18 @@ import * as React from "react";
 import { cn } from "../../lib/cn";
 
 export interface ProgressProps extends React.HTMLAttributes<HTMLDivElement> {
-  /** Nilai saat ini. */
+  /** Current value. */
   value: number;
-  /** Nilai maksimum. Default 100. */
+  /** Maximum value. Defaults to 100. */
   max?: number;
-  /** Tampilkan label persentase di kanan. */
+  /** Show the percentage label on the right. */
   showValue?: boolean;
 }
 
 /**
- * Progress bar bergaya HUD: track gelap, isi violet dengan glow tipis.
+ * HUD-style progress bar: dark track, violet fill with a subtle glow.
  *
- * Nilai dijepit ke rentang 0..max agar tidak pernah overflow.
+ * The value is clamped to the 0..max range so it never overflows.
  */
 export const Progress = React.forwardRef<HTMLDivElement, ProgressProps>(
   ({ className, value, max = 100, showValue = false, ...props }, ref) => {

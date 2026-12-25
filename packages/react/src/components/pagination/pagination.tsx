@@ -2,17 +2,17 @@ import * as React from "react";
 import { cn } from "../../lib/cn";
 
 export interface PaginationProps extends React.HTMLAttributes<HTMLDivElement> {
-  /** Halaman aktif (1-based). */
+  /** Active page (1-based). */
   page: number;
-  /** Total halaman. */
+  /** Total number of pages. */
   totalPages: number;
-  /** Callback saat halaman berubah. */
+  /** Callback when the page changes. */
   onPageChange: (page: number) => void;
-  /** Jumlah tombol di sekitar halaman aktif. */
+  /** Number of page buttons around the active page. */
   siblings?: number;
 }
 
-/** Bangun daftar halaman + elipsis ("…") agar tetap ringkas. */
+/** Build a compact page list with ellipses ("…"). */
 function buildPages(page: number, totalPages: number, siblings: number): Array<number | "…"> {
   const totalSlots = siblings * 2 + 5;
   if (totalPages <= totalSlots) {
@@ -29,10 +29,10 @@ function buildPages(page: number, totalPages: number, siblings: number): Array<n
 }
 
 /**
- * Pagination bergaya panel pixel.
+ * Pixel-panel style pagination.
  *
- * Halaman aktif memakai violet + glow; tombol lain transparan dengan
- * hover permukaan sekunder.
+ * The active page uses violet + glow; other buttons are transparent with a
+ * secondary surface hover.
  */
 export const Pagination = React.forwardRef<HTMLDivElement, PaginationProps>(
   ({ className, page, totalPages, onPageChange, siblings = 1, ...props }, ref) => {
@@ -57,7 +57,7 @@ export const Pagination = React.forwardRef<HTMLDivElement, PaginationProps>(
           type="button"
           onClick={() => onPageChange(Math.max(page - 1, 1))}
           disabled={page <= 1}
-          aria-label="Halaman sebelumnya"
+          aria-label="Previous page"
           className={itemClass(false)}
         >
           ‹
@@ -83,7 +83,7 @@ export const Pagination = React.forwardRef<HTMLDivElement, PaginationProps>(
           type="button"
           onClick={() => onPageChange(Math.min(page + 1, totalPages))}
           disabled={page >= totalPages}
-          aria-label="Halaman berikutnya"
+          aria-label="Next page"
           className={itemClass(false)}
         >
           ›

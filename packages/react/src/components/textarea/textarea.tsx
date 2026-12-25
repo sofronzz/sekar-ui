@@ -4,7 +4,7 @@ import { cn } from "../../lib/cn";
 export interface TextareaProps
   extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {}
 
-/** Textarea Sekar (v2). Meneruskan ref ke <textarea>. */
+/** Sekar textarea. Forwards the ref to the underlying `<textarea>`. */
 export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
   ({ className, ...props }, ref) => (
     <textarea

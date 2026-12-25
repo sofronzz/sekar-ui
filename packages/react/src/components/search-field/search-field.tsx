@@ -3,13 +3,13 @@ import { cn } from "../../lib/cn";
 
 export interface SearchFieldProps
   extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size"> {
-  /** Teks shortcut di kanan (mis. "⌘K"). */
+  /** Shortcut text on the right (e.g. "⌘K"). */
   shortcut?: string;
-  /** Class tambahan untuk wrapper. */
+  /** Extra class name for the wrapper. */
   containerClassName?: string;
 }
 
-/** Ikon kaca pembesar inline (tanpa dependency). */
+/** Inline magnifier icon (no dependency). */
 function SearchIcon() {
   return (
     <svg
@@ -31,9 +31,9 @@ function SearchIcon() {
 }
 
 /**
- * Search field Sekar (v2).
+ * Sekar search field (v2).
  *
- * Panel opak + border 2px, ikon aksen di kiri, opsional shortcut di kanan.
+ * Opaque panel + 2px border, accent icon on the left, optional shortcut on the right.
  */
 export const SearchField = React.forwardRef<HTMLInputElement, SearchFieldProps>(
   ({ className, containerClassName, shortcut, ...props }, ref) => (

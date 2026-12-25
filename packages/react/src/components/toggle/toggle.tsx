@@ -3,19 +3,19 @@ import { cn } from "../../lib/cn";
 
 export interface ToggleButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  /** Nilai terkontrol. */
+  /** Controlled value. */
   pressed?: boolean;
-  /** Nilai awal saat tidak terkontrol. */
+  /** Initial value when uncontrolled. */
   defaultPressed?: boolean;
-  /** Callback saat status berubah. */
+  /** Callback when the state changes. */
   onPressedChange?: (pressed: boolean) => void;
 }
 
 /**
- * Tombol toggle (on/off) bergaya panel. Mendukung mode terkontrol & tak terkontrol.
+ * Panel-style on/off toggle button. Supports controlled and uncontrolled modes.
  *
- * Catatan: ini BUKAN saklar. Untuk kontrol on/off sesuai Figma `Switch`,
- * gunakan komponen `Switch`.
+ * Note: this is NOT a switch. For an on/off control matching the Figma
+ * `Switch`, use the `Switch` component.
  */
 export const ToggleButton = React.forwardRef<HTMLButtonElement, ToggleButtonProps>(
   (
@@ -53,7 +53,7 @@ export const ToggleButton = React.forwardRef<HTMLButtonElement, ToggleButtonProp
 ToggleButton.displayName = "ToggleButton";
 
 /**
- * @deprecated Gunakan `ToggleButton` (tombol) atau `Switch` (saklar).
- * Alias dipertahankan agar pemakaian lama tidak langsung pecah.
+ * @deprecated Use `ToggleButton` (button) or `Switch` (switch).
+ * The alias is kept so existing usage does not break immediately.
  */
 export const Toggle = ToggleButton;

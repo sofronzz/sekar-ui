@@ -1,8 +1,8 @@
 /*
- * Sekar effects (v1): pola titik halus, bentuk mengapung, focus ring.
+ * Sekar effects (v1): subtle dot pattern, floating shapes, focus ring.
  */
 
-/* Pola titik halus untuk latar. */
+/* Subtle dot pattern for backgrounds. */
 .k-dots {
   position: absolute;
   inset: 0;
@@ -13,7 +13,7 @@
   -webkit-mask-image: radial-gradient(120% 100% at 50% 0%, black 20%, transparent 78%);
 }
 
-/* Bentuk dekoratif mengapung pelan. */
+/* Decorative shape that floats gently. */
 @keyframes k-float {
   0%,
   100% {

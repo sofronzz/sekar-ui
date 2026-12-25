@@ -1,8 +1,8 @@
 /**
- * @sekar/icons — set ikon Sekar (custom, tanpa dependency).
+ * @sekar/icons — Sekar icon set (custom, no dependencies).
  *
- * Semua ikon memakai viewBox 24×24, stroke 2, ujung bulat, warna `currentColor`.
- * Karena tidak bergantung pada library eksternal, tampilan ikon selalu seragam
- * dengan gaya boxy-pop (radius 10px, border ink) di seluruh aplikasi.
+ * Every icon uses a 24×24 viewBox, stroke 2, round caps, and `currentColor`.
+ * Because it does not rely on an external library, icon rendering stays
+ * uniform with the boxy-pop style (10px radius, ink border) across the app.
  */
 export * from "./icons";

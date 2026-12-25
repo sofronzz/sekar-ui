@@ -3,19 +3,20 @@ import { cn } from "../../lib/cn";
 
 export interface NavigationItemProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  /** Ikon di kiri. */
+  /** Icon on the left. */
   icon?: React.ReactNode;
-  /** Label menu. */
+  /** Menu label. */
   label: string;
-  /** Status aktif (halaman sedang dibuka). */
+  /** Active state (the page is currently open). */
   active?: boolean;
 }
 
 /**
- * Item navigasi sidebar (v2).
+ * Sidebar navigation item (v2).
  *
- * Aktif: border & latar aksen + glow. Non-aktif: transparan, hover panel.
- * `aria-current` diisi otomatis agar screen reader tahu halaman aktif.
+ * Active: accent border and background + glow. Inactive: transparent with a
+ * panel hover. `aria-current` is set automatically so screen readers announce
+ * the active page.
  */
 export const NavigationItem = React.forwardRef<HTMLButtonElement, NavigationItemProps>(
   ({ className, icon, label, active = false, ...props }, ref) => (

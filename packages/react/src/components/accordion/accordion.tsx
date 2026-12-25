@@ -24,14 +24,14 @@ const AccordionItemContext = React.createContext<AccordionItemContextValue | nul
 /** Get the Accordion root context; throws when used outside the root. */
 function useAccordionContext(component: string): AccordionContextValue {
   const ctx = React.useContext(AccordionContext);
-  if (!ctx) throw new Error(`${component} harus dipakai di dalam <Accordion>`);
+  if (!ctx) throw new Error(`${component} must be used within <Accordion>`);
   return ctx;
 }
 
 /** Get the Accordion item context; throws when used outside an item. */
 function useAccordionItemContext(component: string): AccordionItemContextValue {
   const ctx = React.useContext(AccordionItemContext);
-  if (!ctx) throw new Error(`${component} harus dipakai di dalam <AccordionItem>`);
+  if (!ctx) throw new Error(`${component} must be used within <AccordionItem>`);
   return ctx;
 }
 

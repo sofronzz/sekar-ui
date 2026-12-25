@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
-/** Buka halaman fixture dengan skenario yang diminta dan tunggu CSS/font siap. */
+/** Open the fixture page with the requested scenario and wait for CSS/fonts to be ready. */
 export async function gotoFixture(page: Page, scenario: string): Promise<void> {
   await page.goto(`/tests/browser/fixture/?scenario=${scenario}`);
   await page.locator("h1").waitFor();
@@ -9,7 +9,7 @@ export async function gotoFixture(page: Page, scenario: string): Promise<void> {
   });
 }
 
-/** Mulai dari awal dokumen lalu tekan Tab sampai elemen target menerima fokus. */
+/** Start from the top of the document and press Tab until the target element receives focus. */
 export async function focusByKeyboard(
   page: Page,
   target: Locator,
@@ -31,7 +31,7 @@ export async function focusByKeyboard(
   throw new Error(`Element was not reachable by Tab within ${maxTabs} presses`);
 }
 
-/** Gaya fokus yang dibutuhkan untuk memeriksa indikator visual. */
+/** Focus styles required to inspect the visual indicator. */
 export interface FocusStyleSnapshot {
   boxShadow: string;
   outlineStyle: string;
@@ -74,8 +74,8 @@ export function focusStylesChanged(
 }
 
 /**
- * Cek apakah area indikator fokus (4px di luar elemen, atau 0px untuk inset)
- * terpotong oleh ancestor dengan overflow hidden/auto/scroll/clip.
+ * Check whether the focus indicator area (4px outside the element, or 0px for
+ * inset) is clipped by an ancestor with overflow hidden/auto/scroll/clip.
  */
 export async function getFocusClippingAncestors(
   locator: Locator,
@@ -143,7 +143,7 @@ async function readElementFocusStyles(
   });
 }
 
-/** Fokus via keyboard lalu pastikan indikator fokus berubah dan terlihat. */
+/** Focus via keyboard, then assert the focus indicator changed and is visible. */
 export async function expectVisibleKeyboardFocus(
   page: Page,
   target: Locator,
@@ -170,7 +170,7 @@ export async function expectVisibleKeyboardFocus(
   return after.self;
 }
 
-/** Pastikan tidak ada ancestor overflow yang memotong area ring fokus. */
+/** Assert that no overflow ancestor clips the focus ring area. */
 export async function expectFocusNotClipped(locator: Locator): Promise<void> {
   const clippedBy = await getFocusClippingAncestors(locator);
   expect(clippedBy, `Focus indicator clipped by: ${clippedBy.join(", ")}`).toEqual(

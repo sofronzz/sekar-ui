@@ -5,17 +5,17 @@ import { cn } from "../../lib/cn";
 
 export interface CheckboxProps
   extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "onChange" | "type"> {
-  /** Nilai terkontrol. */
+  /** Controlled value. */
   checked?: boolean;
-  /** Nilai awal saat tidak terkontrol. */
+  /** Initial value when uncontrolled. */
   defaultChecked?: boolean;
-  /** Setengah terpilih (untuk "pilih semua"). */
+  /** Half-checked state (for "select all"). */
   indeterminate?: boolean;
-  /** Callback saat status berubah. */
+  /** Callback when the state changes. */
   onCheckedChange?: (checked: boolean) => void;
 }
 
-/** Ikon centang inline. */
+/** Inline check icon. */
 function CheckIcon() {
   return (
     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -25,10 +25,10 @@ function CheckIcon() {
 }
 
 /**
- * Checkbox Sekar — kotak border ink dengan shadow pop, sudut 10px.
+ * Sekar Checkbox — an ink-bordered box with a pop shadow and 10px corners.
  *
- * Mendukung state `checked` / `indeterminate` dan memakai
- * `<button role="checkbox">` sehingga aksesibel lewat keyboard.
+ * Supports `checked` / `indeterminate` states and uses
+ * `<button role="checkbox">` so it is keyboard accessible.
  */
 export const Checkbox = React.forwardRef<HTMLButtonElement, CheckboxProps>(
   (

@@ -1,15 +1,15 @@
 /**
- * Sekar token generator (v2 — Pixel Vector RPG).
+ * Sekar token generator.
  *
- * Membaca `src/core.tokens.json` (source of truth) lalu menghasilkan:
- *   dist/base.css, dist/themes/*.css, dist/tokens.css (gabungan)
+ * Reads `src/core.tokens.json` (source of truth) and generates:
+ *   dist/base.css and dist/tokens.css (identical CSS variable output)
  *   dist/index.js + dist/index.d.ts (typed token map)
  *   dist/tailwind-preset.js
  *
- * Palet `color.base` = tema default (dark). `color.light` di-emit ke
- * `[data-theme="light"]`, `color.highContrast` ke `[data-contrast="high"]`.
+ * `color.base` is emitted as the single light theme. There is no dark theme or
+ * alternate palette yet.
  *
- * Jalankan: node packages/tokens/scripts/build.mjs
+ * Run: node packages/tokens/scripts/build.mjs
  */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -18,14 +18,14 @@ import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "..");
 const dist = resolve(root, "dist");
-mkdirSync(resolve(dist, "themes"), { recursive: true });
+mkdirSync(dist, { recursive: true });
 
 const tokens = JSON.parse(readFileSync(resolve(root, "src/core.tokens.json"), "utf8"));
 
 /** camelCase -> kebab-case (sizeXs -> size-xs). */
 const kebab = (s) => s.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
 
-/** Grup token non-warna yang selalu ada di :root. */
+/** Non-color token groups that always live in :root. */
 const NON_COLOR_GROUPS = [
   "radius",
   "space",
@@ -40,21 +40,21 @@ const NON_COLOR_GROUPS = [
   "gradient",
 ];
 
-/** Render deklarasi CSS untuk grup token non-warna. */
+/** Render CSS declarations for the non-color token groups. */
 function nonColorDecls() {
   return NON_COLOR_GROUPS.flatMap((group) =>
     Object.entries(tokens[group]).map(([k, v]) => `  --k-${kebab(group)}-${kebab(k)}: ${v};`),
   ).join("\n");
 }
 
-/** Render deklarasi CSS untuk satu palet warna. */
+/** Render CSS declarations for one color palette. */
 function colorDecls(palette) {
   return Object.entries(palette)
     .map(([k, v]) => `  --k-color-${kebab(k)}: ${v};`)
     .join("\n");
 }
 
-const baseCss = `/* Sekar tokens (light, single theme) — generated, jangan edit manual */
+const baseCss = `/* Sekar tokens (light, single theme) — generated, do not edit manually */
 :root {
   color-scheme: light;
 ${nonColorDecls()}
@@ -68,7 +68,7 @@ writeFileSync(resolve(dist, "base.css"), baseCss);
 writeFileSync(resolve(dist, "tokens.css"), tokensCss);
 
 // --- Typed map (index.js + index.d.ts) ---
-/** Bangun map grup -> daftar key untuk typed map. */
+/** Build a group -> key list map for the typed map. */
 const groupKeys = {};
 for (const group of NON_COLOR_GROUPS) groupKeys[group] = Object.keys(tokens[group]);
 groupKeys.color = Object.keys(tokens.color.base);

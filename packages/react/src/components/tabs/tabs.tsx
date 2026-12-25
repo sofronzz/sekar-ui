@@ -4,11 +4,11 @@ import * as React from "react";
 import { cn } from "../../lib/cn";
 
 interface TabsContextValue {
-  /** Nilai tab aktif. */
+  /** Active tab value. */
   value: string;
-  /** Ubah tab aktif. */
+  /** Change the active tab. */
   setValue: (value: string) => void;
-  /** Prefix id untuk aria-controls / aria-labelledby. */
+  /** ID prefix for aria-controls / aria-labelledby. */
   baseId: string;
 }
 
@@ -16,24 +16,24 @@ const TabsContext = React.createContext<TabsContextValue | null>(null);
 
 function useTabsContext(): TabsContextValue {
   const ctx = React.useContext(TabsContext);
-  if (!ctx) throw new Error("Komponen Tabs harus dipakai di dalam <Tabs>");
+  if (!ctx) throw new Error("Tabs components must be used within <Tabs>");
   return ctx;
 }
 
 export interface TabsProps extends React.HTMLAttributes<HTMLDivElement> {
-  /** Tab aktif (terkontrol). */
+  /** Active tab (controlled). */
   value?: string;
-  /** Tab awal saat tidak terkontrol. */
+  /** Initial tab when uncontrolled. */
   defaultValue?: string;
-  /** Callback saat tab berubah. */
+  /** Callback when the tab changes. */
   onValueChange?: (value: string) => void;
 }
 
 /**
- * Wadah tab Sekar (controlled / uncontrolled).
+ * Sekar tab container (controlled / uncontrolled).
  *
- * Menyediakan konteks untuk `TabsList`, `TabsTrigger`, dan `TabsContent`
- * sehingga navigasi tab tetap aksesibel (role tablist/tab/tabpanel).
+ * Provides context for `TabsList`, `TabsTrigger`, and `TabsContent` so tab
+ * navigation stays accessible (tablist/tab/tabpanel roles).
  */
 export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(
   ({ value: controlled, defaultValue = "", onValueChange, className, ...props }, ref) => {
@@ -66,9 +66,9 @@ Tabs.displayName = "Tabs";
 export interface TabsListProps extends React.HTMLAttributes<HTMLDivElement> {}
 
 /**
- * Daftar trigger tab.
+ * List of tab triggers.
  *
- * Mendukung navigasi keyboard ArrowLeft / ArrowRight / Home / End.
+ * Supports ArrowLeft / ArrowRight / Home / End keyboard navigation.
  */
 export const TabsList = React.forwardRef<HTMLDivElement, TabsListProps>(
   ({ className, onKeyDown, ...props }, ref) => (
@@ -108,11 +108,11 @@ TabsList.displayName = "TabsList";
 
 export interface TabsTriggerProps
   extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "value"> {
-  /** Nilai tab untuk trigger ini. */
+  /** Tab value for this trigger. */
   value: string;
 }
 
-/** Tombol pemicu tab; tab aktif memakai aksen + border ink + shadow pop. */
+/** Tab trigger button; the active tab uses the accent + ink border + pop shadow. */
 export const TabsTrigger = React.forwardRef<HTMLButtonElement, TabsTriggerProps>(
   ({ className, value, children, disabled, onClick, ...props }, ref) => {
     const ctx = useTabsContext();
@@ -149,11 +149,11 @@ export const TabsTrigger = React.forwardRef<HTMLButtonElement, TabsTriggerProps>
 TabsTrigger.displayName = "TabsTrigger";
 
 export interface TabsContentProps extends React.HTMLAttributes<HTMLDivElement> {
-  /** Nilai tab yang menampilkan konten ini. */
+  /** Tab value that shows this content. */
   value: string;
 }
 
-/** Panel konten tab; hanya dirender saat tab aktif. */
+/** Tab content panel; only rendered while its tab is active. */
 export const TabsContent = React.forwardRef<HTMLDivElement, TabsContentProps>(
   ({ className, value, ...props }, ref) => {
     const ctx = useTabsContext();

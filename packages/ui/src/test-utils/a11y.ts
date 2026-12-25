@@ -7,23 +7,23 @@ import {
 import type { ReactElement } from "react";
 import { expect } from "vitest";
 
-/** Hasil `axe.run`. */
+/** Result of `axe.run`. */
 export type AxeRunResult = axe.AxeResults;
 
-/** Opsi `axe.run`. */
+/** `axe.run` options. */
 export type AxeRunOptions = axe.RunOptions;
 
 /**
- * Opsi axe default untuk lingkungan jsdom.
+ * Default axe options for the jsdom environment.
  *
- * Dua aturan dinonaktifkan khusus untuk jsdom karena bergantung pada render
- * layout dan canvas 2D yang tidak disediakan jsdom (axe memanggil
- * `canvas.getContext` dan memunculkan error "Not implemented"):
- * - `color-contrast`: warna/layout hasil render tidak dihitung jsdom.
- * - `label-content-name-mismatch`: ekstraksi teks terlihat memakai deteksi
- *   icon-ligature berbasis canvas.
- * Kontras dan kecocokan label visual tetap harus diverifikasi di browser.
- * Semua aturan axe lain tetap aktif.
+ * Two rules are disabled for jsdom only because they depend on layout
+ * rendering and a 2D canvas that jsdom does not provide (axe calls
+ * `canvas.getContext` and raises "Not implemented"):
+ * - `color-contrast`: rendered colors/layout are not computed by jsdom.
+ * - `label-content-name-mismatch`: visible-text extraction uses canvas-based
+ *   icon-ligature detection.
+ * Contrast and visual label matching still have to be verified in a browser.
+ * Every other axe rule stays enabled.
  */
 const JSDOM_AXE_OPTIONS = {
   rules: {
@@ -32,20 +32,20 @@ const JSDOM_AXE_OPTIONS = {
   },
 } satisfies axe.RunOptions;
 
-/** Opsi untuk {@link renderAndCheckA11y}. */
+/** Options for {@link renderAndCheckA11y}. */
 export interface RenderAndCheckA11yOptions {
-  /** Opsi yang diteruskan ke `render` dari Testing Library. */
+  /** Options forwarded to Testing Library's `render`. */
   renderOptions?: RenderOptions;
-  /** Opsi yang diteruskan ke `axe.run`. */
+  /** Options forwarded to `axe.run`. */
   axeOptions?: AxeRunOptions;
 }
 
-/** Hasil render Testing Library beserta hasil audit axe. */
+/** Testing Library render result together with the axe audit result. */
 export interface RenderWithA11yResult extends RenderResult {
   a11y: AxeRunResult;
 }
 
-/** Format pelanggaran axe menjadi pesan yang bisa dibaca saat assertion gagal. */
+/** Format axe violations into a readable message for failed assertions. */
 export function formatA11yViolations(results: AxeRunResult): string {
   if (results.violations.length === 0) return "no accessibility violations";
   return results.violations
@@ -61,10 +61,10 @@ export function formatA11yViolations(results: AxeRunResult): string {
 }
 
 /**
- * Jalankan axe-core terhadap elemen yang sudah dirender.
+ * Run axe-core against an already-rendered element.
  *
- * Opsi axe tidak diubah secara global; pemanggil dapat memberikan `axeOptions`
- * bila butuh konteks khusus.
+ * Axe options are not changed globally; callers can pass `axeOptions` when a
+ * specific context is needed.
  */
 export async function checkA11y(
   container: Element,
@@ -81,10 +81,10 @@ export async function checkA11y(
 }
 
 /**
- * Render komponen dengan Testing Library lalu jalankan axe terhadap container.
+ * Render a component with Testing Library and then run axe against the container.
  *
- * @param ui Elemen React yang akan dirender.
- * @param options Opsi render dan axe (opsional).
+ * @param ui The React element to render.
+ * @param options Render and axe options (optional).
  */
 export async function renderAndCheckA11y(
   ui: ReactElement,
@@ -95,7 +95,7 @@ export async function renderAndCheckA11y(
   return { ...result, a11y };
 }
 
-/** Assert bahwa hasil axe tidak memiliki pelanggaran. */
+/** Assert that the axe results contain no violations. */
 export function expectNoA11yViolations(results: AxeRunResult): void {
   expect(results.violations, formatA11yViolations(results)).toEqual([]);
 }

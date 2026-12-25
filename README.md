@@ -175,7 +175,6 @@ Every component accepts `className` and spreads standard HTML attributes.
 | `Tooltip` | Requires `TooltipProvider` at app root |
 | `ToastProvider`, `useToast` | Toast notifications; wrap app or feature root |
 | `Alert`, `AlertTitle`, `AlertDescription`, `AlertAction` | Unified inline alert: `info`, `success`, `warning`, `danger` |
-| `Progress`, `Skeleton`, `Spinner` | Loading and progress feedback |
 
 ### Charts
 
@@ -221,7 +220,11 @@ export function UsersTable({ users }: { users: User[] }) {
 
 `DataTable` also supports `defaultSort`, `pageSizeOptions`, `toolbarActions`,
 `onRowClick`, `stickyHeader` with `maxHeight`, `loading`, `emptyState`, and
-localized `labels`.
+localized `labels`. Sorting, pagination, search, and filters can be controlled
+(`sort`/`onSortChange`, `page`/`onPageChange`, `pageSize`/`onPageSizeChange`,
+`search`/`onSearchChange`, `filterValues`/`onFilterChange`) or driven by the
+server with `manualSorting`, `manualPagination`, `manualFiltering`, and
+`totalRows`.
 
 
 ## Rich Text Editor
@@ -431,7 +434,7 @@ sekar-ui/
 │   ├── surface/  @sekar/surface     — base styles, panels, dot/float effects
 │   ├── react/    @sekar/react       — React component source
 │   └── icons/    @sekar/icons       — custom SVG icon set
-└── docs/         Guides, tokens, components, roadmap
+└── docs/         Guides, tokens, components, browser testing, roadmap
 ```
 
 Only `@sofronzz/sekar-ui` is published to npm. The internal `@sekar/*` packages
@@ -449,9 +452,13 @@ bun install
 bun run build:ui     # build tokens + @sofronzz/sekar-ui (dist JS + styles.css + fonts)
 bun run build        # build tokens + @sofronzz/sekar-ui
 bun run typecheck    # TypeScript check (@sekar/react + @sofronzz/sekar-ui)
-bun run test         # Bun tests
+bun run test         # Vitest unit/component tests (jsdom)
+bun run test:browser # build, then run Playwright browser tests (Chromium)
 bun run tokens:build # regenerate design tokens
 ```
+
+Browser tests require the Playwright Chromium binary matching the locked
+`@playwright/test` version; see [`docs/browser-testing.md`](docs/browser-testing.md).
 
 Inspect the publishable tarball:
 
@@ -459,12 +466,15 @@ Inspect the publishable tarball:
 cd packages/ui && npm pack --dry-run
 ```
 
-Publish (requires npm auth + OTP or a granular token with bypass 2FA):
+Releases are published by GitHub Actions (`.github/workflows/publish.yml`) when a
+version tag matching `packages/ui/package.json` is pushed:
 
 ```sh
-cd packages/ui
-npm publish --access public --otp=123456
+git tag v1.3.0 && git push origin v1.3.0
 ```
+
+Prerelease versions (containing a hyphen, e.g. `1.3.0-beta.1`) are published
+under the `beta` npm dist-tag; stable versions update `latest`.
 
 ## Documentation
 

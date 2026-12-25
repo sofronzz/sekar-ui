@@ -3,15 +3,15 @@
 import * as React from "react";
 import { cn } from "../../lib/cn";
 
-/** Jumlah kolom yang didukung grid (1–12). */
+/** Number of columns supported by the grid (1–12). */
 export type GridCols = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
 
-/** Skala jarak antar sel grid. */
+/** Grid gap scale. */
 export type GridGap = "none" | "xs" | "sm" | "md" | "lg" | "xl";
 
 /*
- * Peta class statis (bukan template string) supaya Tailwind bisa melakukan
- * scan dan menghasilkan utility yang dipakai.
+ * Static class maps (not template strings) so Tailwind can scan them and
+ * generate the utilities that are actually used.
  */
 const COLS: Record<GridCols, string> = {
   1: "grid-cols-1",
@@ -173,26 +173,26 @@ const GAP: Record<GridGap, string> = {
 };
 
 export interface GridProps extends React.HTMLAttributes<HTMLDivElement> {
-  /** Jumlah kolom dasar (1–12). Default 1. */
+  /** Base column count (1–12). Defaults to 1. */
   cols?: GridCols;
-  /** Kolom pada breakpoint `sm` ke atas. */
+  /** Column count at the `sm` breakpoint and up. */
   sm?: GridCols;
-  /** Kolom pada breakpoint `md` ke atas. */
+  /** Column count at the `md` breakpoint and up. */
   md?: GridCols;
-  /** Kolom pada breakpoint `lg` ke atas. */
+  /** Column count at the `lg` breakpoint and up. */
   lg?: GridCols;
-  /** Kolom pada breakpoint `xl` ke atas. */
+  /** Column count at the `xl` breakpoint and up. */
   xl?: GridCols;
-  /** Jarak antar sel. Default `md` (12px). */
+  /** Gap between cells. Defaults to `md` (12px). */
   gap?: GridGap;
 }
 
 /**
- * Grid layout 12 kolom.
+ * 12-column grid layout.
  *
- * Atur jumlah kolom lewat `cols`, lalu timpa per breakpoint dengan `sm`,
- * `md`, `lg`, `xl`. Jarak antar sel lewat `gap`. Semua class diambil dari
- * peta statis sehingga aman untuk Tailwind JIT dan seragam dengan tema.
+ * Set the column count with `cols`, then override per breakpoint with `sm`,
+ * `md`, `lg`, and `xl`. Control the gap with `gap`. Every class comes from a
+ * static map, so it is safe for Tailwind JIT and consistent with the theme.
  */
 export const Grid = React.forwardRef<HTMLDivElement, GridProps>(
   ({ className, cols = 1, sm, md, lg, xl, gap = "md", ...props }, ref) => (
@@ -216,23 +216,23 @@ export const Grid = React.forwardRef<HTMLDivElement, GridProps>(
 Grid.displayName = "Grid";
 
 export interface GridItemProps extends React.HTMLAttributes<HTMLDivElement> {
-  /** Jumlah kolom yang dipakai item ini (1–12). Default 1. */
+  /** Number of columns this item spans (1–12). Defaults to 1. */
   span?: GridCols;
-  /** Span pada breakpoint `sm` ke atas. */
+  /** Span at the `sm` breakpoint and up. */
   sm?: GridCols;
-  /** Span pada breakpoint `md` ke atas. */
+  /** Span at the `md` breakpoint and up. */
   md?: GridCols;
-  /** Span pada breakpoint `lg` ke atas. */
+  /** Span at the `lg` breakpoint and up. */
   lg?: GridCols;
-  /** Span pada breakpoint `xl` ke atas. */
+  /** Span at the `xl` breakpoint and up. */
   xl?: GridCols;
 }
 
 /**
- * Sel di dalam `Grid`.
+ * Cell inside `Grid`.
  *
- * Default span 1 kolom; atur `span` (dan varian responsifnya) untuk
- * melebar beberapa kolom.
+ * Defaults to a 1-column span; set `span` (and its responsive variants) to
+ * stretch across multiple columns.
  */
 export const GridItem = React.forwardRef<HTMLDivElement, GridItemProps>(
   ({ className, span = 1, sm, md, lg, xl, ...props }, ref) => (

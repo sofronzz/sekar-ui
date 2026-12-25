@@ -36,7 +36,7 @@ export const Spinner = React.forwardRef<SVGSVGElement, SpinnerProps>(
         className={cn("shrink-0 animate-spin motion-reduce:animate-none", className)}
         {...props}
       >
-        {/* Track: cincin ink tipis */}
+        {/* Track: thin ink ring */}
         <circle
           cx="12"
           cy="12"
@@ -44,7 +44,7 @@ export const Spinner = React.forwardRef<SVGSVGElement, SpinnerProps>(
           className="stroke-border opacity-20"
           strokeWidth="3.5"
         />
-        {/* Outline ink untuk busur */}
+        {/* Ink outline for the arc */}
         <circle
           cx="12"
           cy="12"
@@ -55,7 +55,7 @@ export const Spinner = React.forwardRef<SVGSVGElement, SpinnerProps>(
           strokeDasharray="36 21"
           transform="rotate(-90 12 12)"
         />
-        {/* Busur aktif */}
+        {/* Active arc */}
         <circle
           cx="12"
           cy="12"
@@ -66,7 +66,7 @@ export const Spinner = React.forwardRef<SVGSVGElement, SpinnerProps>(
           strokeDasharray="36 21"
           transform="rotate(-90 12 12)"
         />
-        {/* Blok pixel di ujung busur */}
+        {/* Pixel block at the tip of the arc */}
         <rect
           x="10.5"
           y="1"

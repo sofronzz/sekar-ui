@@ -3,7 +3,7 @@ import { cn } from "../../lib/cn";
 
 export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {}
 
-/** Placeholder loading berdenyut dengan warna panel sekunder. */
+/** Pulsing loading placeholder using the secondary panel color. */
 export function Skeleton({ className, ...props }: SkeletonProps) {
   return (
     <div

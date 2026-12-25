@@ -4,9 +4,9 @@ import { cn } from "../../lib/cn";
 export interface DescriptionListProps extends React.HTMLAttributes<HTMLDListElement> {}
 
 /**
- * Daftar deskripsi label–nilai.
+ * Label–value description list.
  *
- * Memakai `<dl>` semantik; gunakan `DescriptionItem` untuk tiap baris.
+ * Uses a semantic `<dl>`; use `DescriptionItem` for each row.
  */
 export const DescriptionList = React.forwardRef<HTMLDListElement, DescriptionListProps>(
   ({ className, ...props }, ref) => (
@@ -16,11 +16,11 @@ export const DescriptionList = React.forwardRef<HTMLDListElement, DescriptionLis
 DescriptionList.displayName = "DescriptionList";
 
 export interface DescriptionItemProps extends React.HTMLAttributes<HTMLDivElement> {
-  /** Label / istilah di sisi kiri. */
+  /** Label / term on the left side. */
   label: React.ReactNode;
 }
 
-/** Satu baris deskripsi: label muted di kiri, nilai tebal di kanan. */
+/** One description row: muted label on the left, bold value on the right. */
 export const DescriptionItem = React.forwardRef<HTMLDivElement, DescriptionItemProps>(
   ({ className, label, children, ...props }, ref) => (
     <div

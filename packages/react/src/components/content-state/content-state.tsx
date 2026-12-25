@@ -4,13 +4,13 @@ import { cn } from "../../lib/cn";
 export type ContentStateKind = "loading" | "empty" | "error";
 
 export interface ContentStateProps extends React.HTMLAttributes<HTMLDivElement> {
-  /** Jenis state yang ditampilkan. */
+  /** Kind of state to display. */
   state: ContentStateKind;
-  /** Judul utama. */
+  /** Main title. */
   title: string;
-  /** Keterangan tambahan. */
+  /** Additional description. */
   description?: string;
-  /** Slot aksi (mis. tombol retry). */
+  /** Action slot (e.g. a retry button). */
   action?: React.ReactNode;
 }
 
@@ -27,9 +27,9 @@ const TONE: Record<ContentStateKind, string> = {
 };
 
 /**
- * State konten (loading/empty/error) untuk area yang belum ada datanya.
+ * Content state (loading/empty/error) for an area that has no data yet.
  *
- * Berupa panel dengan glyph besar, judul, deskripsi, dan slot aksi.
+ * Renders a panel with a large glyph, a title, a description, and an action slot.
  */
 export const ContentState = React.forwardRef<HTMLDivElement, ContentStateProps>(
   ({ className, state, title, description, action, ...props }, ref) => (

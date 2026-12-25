@@ -5,7 +5,7 @@ export interface SeparatorProps extends React.HTMLAttributes<HTMLDivElement> {
   orientation?: "horizontal" | "vertical";
 }
 
-/** Garis pemisah horizontal/vertikal. */
+/** Horizontal/vertical separator line. */
 export const Separator = React.forwardRef<HTMLDivElement, SeparatorProps>(
   ({ className, orientation = "horizontal", ...props }, ref) => (
     <div

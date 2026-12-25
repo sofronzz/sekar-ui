@@ -3,11 +3,11 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
 /**
- * Varian tombol Sekar (v1).
+ * Sekar button variants (v1).
  *
- * Tombol berwarna solid (primary ungu, secondary kuning) dengan border ink
- * 2px dan shadow pop keras. Saat hover, tombol bergeser ke kiri-atas
- * sehingga shadow hitamnya terlihat membesar; saat ditekan kembali rata.
+ * Solid-colored buttons (purple primary, yellow secondary) with a 2px ink
+ * border and a hard pop shadow. On hover the button shifts up-left so its
+ * black shadow appears to grow; when pressed it settles back flush.
  */
 export const buttonVariants = cva(
   "inline-flex select-none items-center justify-center gap-2 rounded-md border-[3px] border-border-strong font-display text-sm font-semibold leading-none shadow-pop-md transition-[transform,box-shadow,background-color,border-color] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-pop-lg active:translate-x-0 active:translate-y-0 active:shadow-pop-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:pointer-events-none disabled:opacity-50",
@@ -36,7 +36,7 @@ export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {}
 
-/** Tombol Sekar — warna solid, border ink, shadow membesar saat hover. */
+/** Sekar button — solid color, ink border, shadow grows on hover. */
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, type = "button", ...props }, ref) => (
     <button

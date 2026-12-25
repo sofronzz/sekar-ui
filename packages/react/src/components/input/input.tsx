@@ -4,9 +4,9 @@ import { cn } from "../../lib/cn";
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {}
 
 /**
- * Input teks Sekar (v2).
+ * Sekar text input (v2).
  *
- * Panel opak (`k-panel-alt`) + border 2px, radius 8px, fokus glow violet.
+ * Opaque panel (`k-panel-alt`) + 2px border, 8px radius, violet focus glow.
  */
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className, type = "text", ...props }, ref) => (

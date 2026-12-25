@@ -143,7 +143,7 @@ test.describe("keyboard accessibility", () => {
     await gotoFixture(page, "data-table-full");
 
     const selectAll = page.getByRole("checkbox", {
-      name: "Pilih semua baris di halaman ini",
+      name: "Select all rows on this page",
     });
     await focusByKeyboard(page, selectAll);
     await page.keyboard.press("Space");
@@ -156,7 +156,7 @@ test.describe("keyboard accessibility", () => {
     await expect(selectAll).not.toBeChecked();
 
     const aliceCheckbox = page.getByRole("checkbox", {
-      name: "Pilih baris: Alice Johnson",
+      name: "Select row: Alice Johnson",
     });
     await focusByKeyboard(page, aliceCheckbox);
     await page.keyboard.press("Space");

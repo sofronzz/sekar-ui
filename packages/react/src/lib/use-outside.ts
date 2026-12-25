@@ -1,11 +1,11 @@
 import * as React from "react";
 
 /**
- * Tutup popover saat klik di luar elemen atau tekan Escape.
+ * Close a popover on outside click or Escape.
  *
- * @param open - status popover
- * @param onClose - callback untuk menutup popover
- * @returns ref yang dipasang ke elemen akar popover
+ * @param open - popover open state
+ * @param onClose - callback to close the popover
+ * @returns a ref to attach to the popover root element
  */
 export function useOutsideClose(open: boolean, onClose: () => void) {
   const ref = React.useRef<HTMLDivElement>(null);

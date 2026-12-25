@@ -264,13 +264,13 @@ describe("DataTable", () => {
       );
 
       const selectAll = screen.getByRole("checkbox", {
-        name: "Pilih semua baris di halaman ini",
+        name: "Select all rows on this page",
       });
       const aliceCheckbox = screen.getByRole("checkbox", {
-        name: "Pilih baris: Alice",
+        name: "Select row: Alice",
       });
       expect(
-        screen.getByRole("checkbox", { name: "Pilih baris: Bob" }),
+        screen.getByRole("checkbox", { name: "Select row: Bob" }),
       ).toBeInTheDocument();
 
       await user.tab();
@@ -389,13 +389,13 @@ describe("DataTable", () => {
         />,
       );
 
-      expect(screen.getByText("Menampilkan 3–4 dari 5 data")).toBeInTheDocument();
+      expect(screen.getByText("Showing 3–4 of 5 rows")).toBeInTheDocument();
       expect(firstColumnValues()).toEqual(["User 3", "User 4"]);
 
-      await user.click(screen.getByRole("button", { name: "Halaman berikutnya" }));
+      await user.click(screen.getByRole("button", { name: "Next page" }));
       expect(onPageChange).toHaveBeenLastCalledWith(3);
       // Controlled page remains at 2 until the parent updates it.
-      expect(screen.getByText("Menampilkan 3–4 dari 5 data")).toBeInTheDocument();
+      expect(screen.getByText("Showing 3–4 of 5 rows")).toBeInTheDocument();
 
       rerender(
         <DataTable
@@ -408,12 +408,12 @@ describe("DataTable", () => {
         />,
       );
       expect(firstColumnValues()).toEqual(["User 5"]);
-      expect(screen.getByText("Menampilkan 5–5 dari 5 data")).toBeInTheDocument();
+      expect(screen.getByText("Showing 5–5 of 5 rows")).toBeInTheDocument();
       expect(
-        screen.getByRole("button", { name: "Halaman berikutnya" }),
+        screen.getByRole("button", { name: "Next page" }),
       ).toBeDisabled();
 
-      await user.click(screen.getByRole("button", { name: "Halaman sebelumnya" }));
+      await user.click(screen.getByRole("button", { name: "Previous page" }));
       expect(onPageChange).toHaveBeenLastCalledWith(2);
     });
 
@@ -427,7 +427,7 @@ describe("DataTable", () => {
           pageSize={2}
         />,
       );
-      expect(screen.getByText("Menampilkan 5–5 dari 5 data")).toBeInTheDocument();
+      expect(screen.getByText("Showing 5–5 of 5 rows")).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "3" })).toHaveAttribute(
         "aria-current",
         "page",
@@ -442,7 +442,7 @@ describe("DataTable", () => {
           pageSize={2}
         />,
       );
-      expect(screen.getByText("Menampilkan 1–2 dari 5 data")).toBeInTheDocument();
+      expect(screen.getByText("Showing 1–2 of 5 rows")).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "1" })).toHaveAttribute(
         "aria-current",
         "page",
@@ -467,7 +467,7 @@ describe("DataTable", () => {
       );
 
       const trigger = screen.getByRole("combobox", {
-        name: "Jumlah baris per halaman",
+        name: "Rows per page",
       });
       await user.click(trigger);
       const option = await screen.findByRole("option", { name: "5" });
@@ -476,7 +476,7 @@ describe("DataTable", () => {
       expect(onPageSizeChange).toHaveBeenCalledWith(5);
       expect(onPageChange).toHaveBeenCalledWith(1);
       // Controlled values remain unchanged until the parent updates them.
-      expect(screen.getByText("Menampilkan 3–4 dari 5 data")).toBeInTheDocument();
+      expect(screen.getByText("Showing 3–4 of 5 rows")).toBeInTheDocument();
 
       rerender(
         <DataTable
@@ -490,7 +490,7 @@ describe("DataTable", () => {
           onPageSizeChange={onPageSizeChange}
         />,
       );
-      expect(screen.getByText("Menampilkan 1–5 dari 5 data")).toBeInTheDocument();
+      expect(screen.getByText("Showing 1–5 of 5 rows")).toBeInTheDocument();
       expect(firstColumnValues()).toHaveLength(5);
     });
 
@@ -513,13 +513,13 @@ describe("DataTable", () => {
       );
 
       expect(firstColumnValues()).toEqual(["Alice", "Bob"]);
-      expect(screen.getByText("Menampilkan 3–4 dari 5 data")).toBeInTheDocument();
+      expect(screen.getByText("Showing 3–4 of 5 rows")).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "3" })).toBeInTheDocument();
       expect(
-        screen.getByRole("button", { name: "Halaman berikutnya" }),
+        screen.getByRole("button", { name: "Next page" }),
       ).toBeEnabled();
 
-      await user.click(screen.getByRole("button", { name: "Halaman berikutnya" }));
+      await user.click(screen.getByRole("button", { name: "Next page" }));
       expect(onPageChange).toHaveBeenLastCalledWith(3);
     });
 
@@ -535,13 +535,13 @@ describe("DataTable", () => {
           manualPagination
         />,
       );
-      expect(screen.getByText("Tidak ada data")).toBeInTheDocument();
-      expect(screen.getByText("0 data")).toBeInTheDocument();
+      expect(screen.getByText("No data")).toBeInTheDocument();
+      expect(screen.getByText("0 rows")).toBeInTheDocument();
       expect(
-        screen.getByRole("button", { name: "Halaman sebelumnya" }),
+        screen.getByRole("button", { name: "Previous page" }),
       ).toBeDisabled();
       expect(
-        screen.getByRole("button", { name: "Halaman berikutnya" }),
+        screen.getByRole("button", { name: "Next page" }),
       ).toBeDisabled();
 
       rerender(
@@ -556,9 +556,9 @@ describe("DataTable", () => {
         />,
       );
       expect(firstColumnValues()).toEqual(["Alice", "Bob", "Charlie"]);
-      expect(screen.getByText("Menampilkan 1–3 dari 3 data")).toBeInTheDocument();
+      expect(screen.getByText("Showing 1–3 of 3 rows")).toBeInTheDocument();
       expect(
-        screen.getByRole("button", { name: "Halaman berikutnya" }),
+        screen.getByRole("button", { name: "Next page" }),
       ).toBeDisabled();
     });
 
@@ -576,11 +576,11 @@ describe("DataTable", () => {
         />,
       );
 
-      expect(screen.getByText("Menampilkan 1–2 dari 5 data")).toBeInTheDocument();
+      expect(screen.getByText("Showing 1–2 of 5 rows")).toBeInTheDocument();
       expect(firstColumnValues()).toEqual(["User 1", "User 2"]);
 
       await user.click(screen.getByRole("button", { name: "2" }));
-      expect(screen.getByText("Menampilkan 3–4 dari 5 data")).toBeInTheDocument();
+      expect(screen.getByText("Showing 3–4 of 5 rows")).toBeInTheDocument();
       expect(firstColumnValues()).toEqual(["User 3", "User 4"]);
       expect(onPageChange).toHaveBeenLastCalledWith(2);
     });
@@ -603,7 +603,7 @@ describe("DataTable", () => {
       );
 
       const selectAll = screen.getByRole("checkbox", {
-        name: "Pilih semua baris di halaman ini",
+        name: "Select all rows on this page",
       });
       await user.tab();
       expect(selectAll).toHaveFocus();
@@ -615,11 +615,11 @@ describe("DataTable", () => {
       expect(onRowClick).not.toHaveBeenCalled();
 
       await user.click(screen.getByRole("button", { name: "2" }));
-      expect(screen.getByText("Menampilkan 3–4 dari 5 data")).toBeInTheDocument();
+      expect(screen.getByText("Showing 3–4 of 5 rows")).toBeInTheDocument();
       expect(onRowClick).not.toHaveBeenCalled();
 
       const rowCheckbox = screen.getByRole("checkbox", {
-        name: "Pilih baris: User 3",
+        name: "Select row: User 3",
       });
       rowCheckbox.focus();
       await user.keyboard(" ");
@@ -642,7 +642,7 @@ describe("DataTable", () => {
           onSearchChange={onSearchChange}
         />,
       );
-      const input = screen.getByRole("searchbox", { name: "Cari di tabel" });
+      const input = screen.getByRole("searchbox", { name: "Search table" });
 
       expect(input).toHaveValue("Ali");
       expect(firstColumnValues()).toEqual(["Alice"]);
@@ -677,13 +677,13 @@ describe("DataTable", () => {
           searchable
         />,
       );
-      const input = screen.getByRole("searchbox", { name: "Cari di tabel" });
+      const input = screen.getByRole("searchbox", { name: "Search table" });
 
       await user.type(input, "Bob");
       expect(input).toHaveValue("Bob");
       expect(firstColumnValues()).toEqual(["Bob"]);
 
-      await user.click(screen.getByRole("button", { name: "Reset filter" }));
+      await user.click(screen.getByRole("button", { name: "Reset filters" }));
       expect(input).toHaveValue("");
       expect(firstColumnValues()).toEqual(["Alice", "Bob", "Charlie"]);
     });
@@ -716,7 +716,7 @@ describe("DataTable", () => {
       expect(firstColumnValues()).toEqual(["Alice"]);
 
       await user.click(trigger);
-      await user.click(await screen.findByRole("option", { name: "Semua Role" }));
+      await user.click(await screen.findByRole("option", { name: "All Role" }));
       expect(onFilterChange).toHaveBeenLastCalledWith({});
       expect(trigger).toHaveTextContent("Admin");
 
@@ -755,7 +755,7 @@ describe("DataTable", () => {
       expect(onFilterChange).toHaveBeenLastCalledWith({ role: "Member" });
 
       await user.click(trigger);
-      await user.click(await screen.findByRole("option", { name: "Semua Role" }));
+      await user.click(await screen.findByRole("option", { name: "All Role" }));
       expect(firstColumnValues()).toEqual(["Alice", "Bob", "Charlie"]);
       expect(onFilterChange).toHaveBeenLastCalledWith({});
     });
@@ -779,7 +779,7 @@ describe("DataTable", () => {
         />,
       );
 
-      const input = screen.getByRole("searchbox", { name: "Cari di tabel" });
+      const input = screen.getByRole("searchbox", { name: "Search table" });
       await user.type(input, "zzz");
       expect(input).toHaveValue("zzz");
       expect(onSearchChange).toHaveBeenLastCalledWith("zzz");
@@ -806,12 +806,12 @@ describe("DataTable", () => {
       );
 
       await user.type(
-        screen.getByRole("searchbox", { name: "Cari di tabel" }),
+        screen.getByRole("searchbox", { name: "Search table" }),
         "Charlie",
       );
       expect(firstColumnValues()).toEqual(["Charlie"]);
 
-      await user.click(screen.getByRole("button", { name: "Reset filter" }));
+      await user.click(screen.getByRole("button", { name: "Reset filters" }));
       const trigger = screen.getByRole("combobox", { name: "Filter Role" });
       await user.click(trigger);
       await user.click(await screen.findByRole("option", { name: "Member" }));
@@ -839,14 +839,14 @@ describe("DataTable", () => {
       );
 
       expect(firstColumnValues()).toEqual(["Alice", "Bob"]);
-      expect(screen.getByText("Menampilkan 3–4 dari 7 data")).toBeInTheDocument();
+      expect(screen.getByText("Showing 3–4 of 7 rows")).toBeInTheDocument();
 
       const trigger = screen.getByRole("combobox", { name: "Filter Role" });
       await user.click(trigger);
       await user.click(await screen.findByRole("option", { name: "Member" }));
       expect(onFilterChange).toHaveBeenLastCalledWith({ role: "Member" });
       expect(firstColumnValues()).toEqual(["Alice", "Bob"]);
-      expect(screen.getByText("Menampilkan 3–4 dari 7 data")).toBeInTheDocument();
+      expect(screen.getByText("Showing 3–4 of 7 rows")).toBeInTheDocument();
     });
   });
 
@@ -867,11 +867,11 @@ describe("DataTable", () => {
       expect(firstColumnValues()).toEqual(["User 3", "User 4"]);
 
       await user.type(
-        screen.getByRole("searchbox", { name: "Cari di tabel" }),
+        screen.getByRole("searchbox", { name: "Search table" }),
         "User 5",
       );
       expect(firstColumnValues()).toEqual(["User 5"]);
-      expect(screen.getByText("Menampilkan 1–1 dari 1 data")).toBeInTheDocument();
+      expect(screen.getByText("Showing 1–1 of 1 rows")).toBeInTheDocument();
     });
 
     it("resets uncontrolled page when a filter changes", async () => {
@@ -893,7 +893,7 @@ describe("DataTable", () => {
       await user.click(trigger);
       await user.click(await screen.findByRole("option", { name: "Member" }));
       expect(firstColumnValues()).toEqual(["Bob"]);
-      expect(screen.getByText("Menampilkan 1–1 dari 1 data")).toBeInTheDocument();
+      expect(screen.getByText("Showing 1–1 of 1 rows")).toBeInTheDocument();
     });
 
     it("does not mutate controlled page or emit extra page callbacks when search changes", async () => {
@@ -914,11 +914,11 @@ describe("DataTable", () => {
         />,
       );
 
-      expect(screen.getByText("Menampilkan 3–3 dari 3 data")).toBeInTheDocument();
-      await user.type(screen.getByRole("searchbox", { name: "Cari di tabel" }), "A");
+      expect(screen.getByText("Showing 3–3 of 3 rows")).toBeInTheDocument();
+      await user.type(screen.getByRole("searchbox", { name: "Search table" }), "A");
       expect(onSearchChange).toHaveBeenLastCalledWith("A");
       expect(onPageChange).not.toHaveBeenCalled();
-      expect(screen.getByText("Menampilkan 3–3 dari 3 data")).toBeInTheDocument();
+      expect(screen.getByText("Showing 3–3 of 3 rows")).toBeInTheDocument();
     });
 
     it("does not mutate controlled page when a filter changes", async () => {
@@ -939,13 +939,13 @@ describe("DataTable", () => {
         />,
       );
 
-      expect(screen.getByText("Menampilkan 3–3 dari 3 data")).toBeInTheDocument();
+      expect(screen.getByText("Showing 3–3 of 3 rows")).toBeInTheDocument();
       const trigger = screen.getByRole("combobox", { name: "Filter Role" });
       await user.click(trigger);
       await user.click(await screen.findByRole("option", { name: "Member" }));
       expect(onFilterChange).toHaveBeenLastCalledWith({ role: "Member" });
       expect(onPageChange).not.toHaveBeenCalled();
-      expect(screen.getByText("Menampilkan 3–3 dari 3 data")).toBeInTheDocument();
+      expect(screen.getByText("Showing 3–3 of 3 rows")).toBeInTheDocument();
     });
   });
 });

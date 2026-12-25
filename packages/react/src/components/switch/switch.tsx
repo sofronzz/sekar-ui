@@ -3,19 +3,19 @@ import { cn } from "../../lib/cn";
 
 export interface SwitchProps
   extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "onChange" | "type"> {
-  /** Nilai terkontrol. */
+  /** Controlled value. */
   checked?: boolean;
-  /** Nilai awal saat tidak terkontrol. */
+  /** Initial value when uncontrolled. */
   defaultChecked?: boolean;
-  /** Callback saat status berubah. */
+  /** Callback when the state changes. */
   onCheckedChange?: (checked: boolean) => void;
 }
 
 /**
- * Saklar on/off Sekar (v2 · chunky pixel switch).
+ * Sekar on/off switch (v2 · chunky pixel switch).
  *
- * Ukuran 54×28px, border 2px, thumb 18px. Saat aktif memakai violet +
- * glow. Mendukung keyboard karena memakai `<button role="switch">`.
+ * 54×28px, 2px border, 18px thumb. When active it uses violet + glow.
+ * Keyboard accessible because it uses `<button role="switch">`.
  */
 export const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(
   (

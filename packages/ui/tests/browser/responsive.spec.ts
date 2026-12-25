@@ -31,7 +31,7 @@ for (const viewport of viewports) {
         `page overflows horizontally by ${pageOverflow}px at ${viewport.name}`,
       ).toBeLessThanOrEqual(1);
 
-      const search = page.getByRole("searchbox", { name: "Cari di tabel" });
+      const search = page.getByRole("searchbox", { name: "Search table" });
       await expectVisibleKeyboardFocus(page, search);
       await expectFocusNotClipped(search);
 
@@ -42,7 +42,7 @@ for (const viewport of viewports) {
       await expectVisibleKeyboardFocus(page, roleSort);
 
       const nextPage = page.getByRole("button", {
-        name: "Halaman berikutnya",
+        name: "Next page",
       });
       await expectVisibleKeyboardFocus(page, nextPage);
       await expectFocusNotClipped(nextPage);
@@ -128,7 +128,7 @@ for (const viewport of viewports) {
         expect(scrollAfterFocus).toBeGreaterThan(0);
 
         const aliceCheckbox = page.getByRole("checkbox", {
-          name: "Pilih baris: Alice Johnson",
+          name: "Select row: Alice Johnson",
         });
         await aliceCheckbox.click();
         await expect(aliceCheckbox).toBeChecked();

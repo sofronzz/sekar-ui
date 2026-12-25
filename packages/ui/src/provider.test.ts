@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { themeToCssVars } from "./provider";
 
 describe("themeToCssVars", () => {
-  test("memetakan font, warna, dan shadow ke CSS variables", () => {
+  test("maps fonts, colors, and shadow to CSS variables", () => {
     const vars = themeToCssVars({
       fontDisplay: '"Inter", sans-serif',
       fontBody: '"Inter Variable", sans-serif',
@@ -20,13 +20,13 @@ describe("themeToCssVars", () => {
     expect(vars["--k-color-shadow"]).toBe("#000000");
   });
 
-  test("radius angka dikonversi ke px dan berlaku ke semua token radius", () => {
+  test("numeric radius is converted to px and applies to all radius tokens", () => {
     const vars = themeToCssVars({ radius: 12 });
     expect(vars["--k-radius-md"]).toBe("12px");
     expect(vars["--k-radius-full"]).toBe("12px");
   });
 
-  test("radius string dipakai apa adanya dan field kosong diabaikan", () => {
+  test("string radius is used as-is and empty fields are ignored", () => {
     const vars = themeToCssVars({ radius: "0.75rem" });
     expect(vars["--k-radius-lg"]).toBe("0.75rem");
     expect(Object.keys(vars).every((key) => key.startsWith("--k-"))).toBe(true);
@@ -34,8 +34,8 @@ describe("themeToCssVars", () => {
   });
 });
 
-describe("themeToCssVars — derivasi accent", () => {
-  test("accent mengisi token turunan yang tidak disebut eksplisit", () => {
+describe("themeToCssVars — accent derivation", () => {
+  test("accent fills derived tokens that were not set explicitly", () => {
     const vars = themeToCssVars({ accent: "#2563eb" });
     expect(vars["--k-color-accent"]).toBe("#2563eb");
     expect(vars["--k-color-accent-strong"]).toBeDefined();
@@ -47,7 +47,7 @@ describe("themeToCssVars — derivasi accent", () => {
     expect(vars["--k-color-accent-text"]).toBeDefined();
   });
 
-  test("override eksplisit menang atas hasil derivasi", () => {
+  test("explicit overrides win over derived values", () => {
     const vars = themeToCssVars({
       accent: "#2563eb",
       accentSoft: "#eeeeee",
@@ -57,7 +57,7 @@ describe("themeToCssVars — derivasi accent", () => {
     expect(vars["--k-color-accent-text"]).toBe("#000000");
   });
 
-  test("accent tidak valid hanya mengisi --k-color-accent tanpa turunan", () => {
+  test("invalid accent only sets --k-color-accent without derived tokens", () => {
     const vars = themeToCssVars({ accent: "var(--brand)" });
     expect(vars["--k-color-accent"]).toBe("var(--brand)");
     expect(vars["--k-color-accent-strong"]).toBeUndefined();

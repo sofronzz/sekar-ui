@@ -12,7 +12,7 @@ const DOT_TONE: Record<TimelineTone, string> = {
 
 export interface TimelineProps extends React.OlHTMLAttributes<HTMLOListElement> {}
 
-/** Daftar riwayat vertikal dengan garis penghubung antar item. */
+/** Vertical history list with connector lines between items. */
 export const Timeline = React.forwardRef<HTMLOListElement, TimelineProps>(
   ({ className, ...props }, ref) => (
     <ol
@@ -29,17 +29,17 @@ export const Timeline = React.forwardRef<HTMLOListElement, TimelineProps>(
 Timeline.displayName = "Timeline";
 
 export interface TimelineItemProps extends Omit<React.LiHTMLAttributes<HTMLLIElement>, "title"> {
-  /** Judul event. */
+  /** Event title. */
   title: React.ReactNode;
-  /** Deskripsi opsional. */
+  /** Optional description. */
   description?: React.ReactNode;
-  /** Waktu / timestamp di kanan judul. */
+  /** Time / timestamp to the right of the title. */
   time?: React.ReactNode;
-  /** Warna titik penanda. */
+  /** Dot color. */
   tone?: TimelineTone;
 }
 
-/** Satu event pada Timeline. */
+/** One event on the Timeline. */
 export const TimelineItem = React.forwardRef<HTMLLIElement, TimelineItemProps>(
   ({ className, title, description, time, tone = "default", ...props }, ref) => (
     <li
@@ -48,7 +48,7 @@ export const TimelineItem = React.forwardRef<HTMLLIElement, TimelineItemProps>(
       className={cn("relative flex gap-3 pb-4 last:pb-0", className)}
       {...props}
     >
-      {/* Garis memanjang dari bawah dot sampai item berikutnya (termasuk padding). */}
+      {/* Line running from below the dot to the next item (including padding). */}
       <span
         aria-hidden
         className="k-timeline-line absolute left-[5px] top-4 -bottom-1 w-0.5 bg-border"

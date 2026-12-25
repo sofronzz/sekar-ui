@@ -3,7 +3,7 @@
 import * as React from "react";
 import { cn } from "../../lib/cn";
 
-/** Palet warna seri chart (mengikuti token tema). */
+/** Chart series color palette (follows theme tokens). */
 export const CHART_PALETTE = [
   "var(--k-color-accent)",
   "var(--k-color-gold)",
@@ -13,20 +13,20 @@ export const CHART_PALETTE = [
   "var(--k-color-lav)",
 ];
 
-/** Satu titik data: label + nilai. */
+/** A single data point: label + value. */
 export interface ChartPoint {
   label: string;
   value: number;
 }
 
-/** Satu seri untuk LineChart. */
+/** One series for LineChart. */
 export interface ChartSeries {
   name: string;
   data: ChartPoint[];
   color?: string;
 }
 
-/** Tooltip bersama untuk semua chart. */
+/** Shared tooltip for all charts. */
 function ChartTooltip({
   style,
   children,
@@ -44,7 +44,7 @@ function ChartTooltip({
   );
 }
 
-/** Label sumbu-x di bawah chart, memakai gaya tema. */
+/** X-axis labels below the chart, using the theme style. */
 function AxisLabels({ labels }: { labels: string[] }) {
   return (
     <div className="mt-2 flex w-full items-center justify-between gap-2">
@@ -60,12 +60,12 @@ function AxisLabels({ labels }: { labels: string[] }) {
   );
 }
 
-/** Garis dasar (baseline) bertema ink. */
+/** Ink-colored baseline. */
 function Baseline() {
   return <div className="mt-1 border-t-2 border-border-strong" />;
 }
 
-/** Batas atas/bawah nilai untuk normalisasi sumbu-y. */
+/** Value bounds used to normalize the y-axis. */
 function domain(values: number[]): { min: number; max: number; range: number } {
   const max = Math.max(...values, 1);
   const min = Math.min(...values, 0);
@@ -82,7 +82,7 @@ export interface AreaChartProps {
   showDots?: boolean;
 }
 
-/** Chart area berbasis SVG: garis + isi gradien, dengan tooltip saat hover. */
+/** SVG-based area chart: line + gradient fill, with a tooltip on hover. */
 export function AreaChart({
   data,
   height = 180,
@@ -201,7 +201,7 @@ export interface LineChartProps {
   showDots?: boolean;
 }
 
-/** Chart garis multi-seri dengan tooltip gabungan saat hover. */
+/** Multi-series line chart with a combined tooltip on hover. */
 export function LineChart({ series, height = 200, className, showDots = true }: LineChartProps) {
   const [hover, setHover] = React.useState<number | null>(null);
   const width = 640;
@@ -241,7 +241,7 @@ export function LineChart({ series, height = 200, className, showDots = true }: 
           preserveAspectRatio="none"
           className="absolute inset-0 h-full w-full"
           role="img"
-          aria-label="Grafik garis"
+          aria-label="Line chart"
         >
           {series.map((s, idx) => {
             const color = s.color ?? CHART_PALETTE[idx % CHART_PALETTE.length];
@@ -403,7 +403,7 @@ export interface HorizontalBarChartProps {
   className?: string;
 }
 
-/** Chart batang horizontal dengan hover highlight. */
+/** Horizontal bar chart with hover highlight. */
 export function HorizontalBarChart({
   data,
   color = CHART_PALETTE[0],
@@ -416,7 +416,7 @@ export function HorizontalBarChart({
     <div
       className={cn("flex w-full flex-col gap-3", className)}
       role="img"
-      aria-label="Grafik batang horizontal"
+      aria-label="Horizontal bar chart"
     >
       {data.map((d, i) => {
         const pct = Math.max((d.value / max) * 100, 4);
@@ -458,14 +458,14 @@ export function HorizontalBarChart({
 
 /* ============================ StackedBarChart ============================ */
 
-/** Satu segmen dalam batang bertumpuk. */
+/** One segment in a stacked bar. */
 export interface StackSegment {
   name: string;
   value: number;
   color?: string;
 }
 
-/** Satu batang (label + kumpulan segmen). */
+/** One bar (label + collection of segments). */
 export interface StackDatum {
   label: string;
   segments: StackSegment[];
@@ -477,7 +477,7 @@ export interface StackedBarChartProps {
   className?: string;
 }
 
-/** Chart batang bertumpuk dengan tooltip rincian saat hover. */
+/** Stacked bar chart with a detail tooltip on hover. */
 export function StackedBarChart({ data, height = 180, className }: StackedBarChartProps) {
   const [hover, setHover] = React.useState<number | null>(null);
   const totals = data.map((d) => d.segments.reduce((sum, s) => sum + s.value, 0));
@@ -490,7 +490,7 @@ export function StackedBarChart({ data, height = 180, className }: StackedBarCha
         className="flex items-end gap-3"
         style={{ height }}
         role="img"
-        aria-label="Grafik batang bertumpuk"
+        aria-label="Stacked bar chart"
       >
         {data.map((d, i) => {
           const total = totals[i] ?? 0;
@@ -565,24 +565,24 @@ export function StackedBarChart({ data, height = 180, className }: StackedBarCha
 
 export interface DonutChartProps {
   data: ChartPoint[];
-  /** Ukuran sisi (px). */
+  /** Size of each side (px). */
   size?: number;
-  /** Ketebalan cincin (px). */
+  /** Ring thickness (px). */
   thickness?: number;
   colors?: string[];
   className?: string;
-  /** Label di tengah (di bawah angka total). */
+  /** Center label (below the total value). */
   centerLabel?: string;
-  /** Sembunyikan legenda. */
+  /** Hide the legend. */
   hideLegend?: boolean;
 }
 
-/** Format angka total (tanpa desimal). */
+/** Format the total value (no decimals). */
 function formatTotal(value: number): string {
-  return value.toLocaleString("id-ID");
+  return value.toLocaleString("en-US");
 }
 
-/** Chart donat: hover segmen → cincin menebal + nilai di tengah berganti. */
+/** Donut chart: hovering a segment thickens its ring and swaps the center value. */
 export function DonutChart({
   data,
   size = 180,
@@ -610,7 +610,7 @@ export function DonutChart({
           width={size}
           height={size}
           role="img"
-          aria-label="Grafik donat"
+          aria-label="Donut chart"
           onPointerLeave={() => setHover(null)}
         >
           <circle
@@ -697,7 +697,7 @@ export interface SparklineProps {
   className?: string;
 }
 
-/** Mini chart tanpa sumbu untuk dipakai di dalam kartu metrik. */
+/** Axis-less mini chart for use inside a metric card. */
 export function Sparkline({ data, height = 40, color = CHART_PALETTE[0], className }: SparklineProps) {
   const gradientId = React.useId();
   const width = 160;

@@ -7,14 +7,15 @@ Run `bun run tokens:build` after editing. Outputs:
 | File | Purpose |
 | --- | --- |
 | `packages/tokens/dist/tokens.css` | CSS variables `--k-*` |
-| `packages/tokens/dist/base.css` | Base reset + typography |
+| `packages/tokens/dist/base.css` | Same CSS variables as `tokens.css` |
 | `packages/tokens/dist/index.js` | Typed JS token map |
 | `packages/tokens/dist/index.d.ts` | TypeScript types |
 | `packages/tokens/dist/tailwind-preset.js` | Tailwind preset (also copied to `@sofronzz/sekar-ui/tailwind-preset`) |
 
-The `@sofronzz/sekar-ui/styles.css` bundle inlines tokens, base, and surface CSS along
-with the bundled fonts and compiled component utilities. Consumers do not need
-Tailwind unless they want to extend it themselves.
+The `@sofronzz/sekar-ui/styles.css` bundle inlines tokens, base reset/typography and
+surface CSS (`packages/surface/src/`) along with the bundled fonts and compiled
+component utilities. Consumers do not need Tailwind unless they want to extend it
+themselves.
 
 ## Token groups
 

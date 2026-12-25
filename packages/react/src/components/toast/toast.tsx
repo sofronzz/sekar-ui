@@ -7,7 +7,7 @@ export interface ToastOptions {
   title: string;
   description?: string;
   variant?: "default" | "success" | "danger";
-  /** Durasi tampil (ms). Default 4000. */
+  /** Display duration (ms). Defaults to 4000. */
   duration?: number;
 }
 
@@ -16,13 +16,13 @@ interface ToastItem extends ToastOptions {
 }
 
 interface ToastContextValue {
-  /** Tampilkan toast. */
+  /** Show a toast. */
   toast: (options: ToastOptions) => void;
 }
 
 const ToastContext = React.createContext<ToastContextValue | null>(null);
 
-/** Provider untuk sistem toast. Bungkus aplikasi sekali. */
+/** Provider for the toast system. Wrap the app once. */
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = React.useState<ToastItem[]>([]);
   const idRef = React.useRef(0);
@@ -48,10 +48,10 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** Hook untuk memunculkan toast. Wajib di dalam <ToastProvider>. */
+/** Hook for showing toasts. Must be used within <ToastProvider>. */
 export function useToast(): ToastContextValue {
   const ctx = React.useContext(ToastContext);
-  if (!ctx) throw new Error("useToast harus dipakai di dalam <ToastProvider>");
+  if (!ctx) throw new Error("useToast must be used within <ToastProvider>");
   return ctx;
 }
 
@@ -61,13 +61,13 @@ const variantBar: Record<NonNullable<ToastOptions["variant"]>, string> = {
   danger: "bg-danger",
 };
 
-/** Container daftar toast (dipakai internal oleh ToastProvider). */
+/** Toast list container (used internally by ToastProvider). */
 function Toaster({ items, onDismiss }: { items: ToastItem[]; onDismiss: (id: number) => void }) {
   return (
     <div
       data-slot="toaster"
       role="region"
-      aria-label="Notifikasi"
+      aria-label="Notifications"
       className="pointer-events-none fixed bottom-5 right-5 z-[var(--k-z-toast)] flex w-full max-w-sm flex-col gap-2"
     >
       {items.map((item) => (
@@ -85,7 +85,7 @@ function Toaster({ items, onDismiss }: { items: ToastItem[]; onDismiss: (id: num
           </div>
           <button
             type="button"
-            aria-label="Tutup notifikasi"
+            aria-label="Dismiss notification"
             onClick={() => onDismiss(item.id)}
             className="rounded-sm text-content-muted transition hover:text-content focus-visible:outline-none focus-visible:shadow-pop-sm"
           >

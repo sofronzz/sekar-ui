@@ -44,8 +44,7 @@ export interface AlertProps
 }
 
 /**
- * Sekar Alert — one component for all status message needs
- * (replaces `InformationAlert` and `FeedbackBanner`).
+ * Sekar Alert — one component for all status message needs.
  *
  * Supports two usage styles:
  * 1. Compact props: `title`, `description`, `action`, `onClose`.
