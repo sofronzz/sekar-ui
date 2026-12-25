@@ -693,7 +693,7 @@ export function DataTable<T extends object>({
                   className={cn(
                     "border-b border-border transition-colors last:border-0 hover:bg-surface-alt",
                     onRowClick &&
-                      "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
+                      "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-strong focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
                     rowClassName?.(row),
                   )}
                 >
