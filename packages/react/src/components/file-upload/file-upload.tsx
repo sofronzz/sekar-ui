@@ -217,6 +217,7 @@ export const FileUpload = React.forwardRef<HTMLDivElement, FileUploadProps>(
         {...props}
       >
         <div
+          data-slot="file-upload-dropzone"
           onClick={openPicker}
           onDragOver={(event) => {
             event.preventDefault();
@@ -239,6 +240,8 @@ export const FileUpload = React.forwardRef<HTMLDivElement, FileUploadProps>(
             multiple={multiple}
             disabled={disabled}
             onChange={handleInputChange}
+            onClick={(event) => event.stopPropagation()}
+            aria-hidden="true"
             className="sr-only"
             tabIndex={-1}
           />
@@ -268,7 +271,15 @@ export const FileUpload = React.forwardRef<HTMLDivElement, FileUploadProps>(
             </p>
             <p className="text-xs text-content-muted">{hint ?? msg.hint}</p>
           </div>
-          <Button size="sm" variant="primary" disabled={disabled} tabIndex={-1}>
+          <Button
+            size="sm"
+            variant="primary"
+            disabled={disabled}
+            onClick={(event) => {
+              event.stopPropagation();
+              openPicker();
+            }}
+          >
             {buttonLabel ?? msg.button}
           </Button>
         </div>
