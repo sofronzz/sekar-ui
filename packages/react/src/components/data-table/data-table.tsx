@@ -167,6 +167,15 @@ function compareValues(a: string | number, b: string | number): number {
   return String(a).localeCompare(String(b), undefined, { numeric: true });
 }
 
+/** Kontrol interaktif yang tidak boleh memicu aksi klik baris. */
+const INTERACTIVE_SELECTOR =
+  'a, button, input, select, textarea, label, [role="button"], [role="checkbox"], [role="switch"], [contenteditable="true"]';
+
+/** Cek apakah target event berada di dalam kontrol interaktif. */
+function isInteractiveTarget(target: EventTarget | null): boolean {
+  return target instanceof Element && target.closest(INTERACTIVE_SELECTOR) !== null;
+}
+
 /**
  * Tabel data Sekar dengan fitur umum.
  *
@@ -370,6 +379,34 @@ export function DataTable<T extends object>({
   const hasToolbar = searchable || (resolvedFilters && resolvedFilters.length > 0) || toolbarActions;
   const colSpan = columns.length + (selectable ? 1 : 0);
 
+  /** Label checkbox baris yang mengidentifikasi baris terkait. */
+  const rowSelectionLabel = (row: T, key: string): string => {
+    const base = labels?.selectRow ?? "Pilih baris";
+    const firstColumn = columns[0];
+    const raw = firstColumn ? cellValue(row, firstColumn) : key;
+    const value = String(raw).trim();
+    return `${base}: ${value || key}`;
+  };
+
+  const handleRowClick = (
+    event: React.MouseEvent<HTMLTableRowElement>,
+    row: T,
+  ) => {
+    if (!onRowClick || isInteractiveTarget(event.target)) return;
+    onRowClick(row);
+  };
+
+  const handleRowKeyDown = (
+    event: React.KeyboardEvent<HTMLTableRowElement>,
+    row: T,
+  ) => {
+    if (!onRowClick || event.target !== event.currentTarget) return;
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      onRowClick(row);
+    }
+  };
+
   return (
     <div className={cn("flex flex-col gap-3", className)}>
       {hasToolbar ? (
@@ -424,7 +461,7 @@ export function DataTable<T extends object>({
           <thead>
             <tr className="border-b-2 border-border bg-surface-alt text-[11px] uppercase tracking-wider text-content-muted">
               {selectable ? (
-                <th className="w-10 px-3 py-3">
+                <th scope="col" className="w-10 px-3 py-3">
                   <Checkbox
                     checked={allOnPageSelected}
                     indeterminate={someOnPageSelected}
@@ -436,29 +473,37 @@ export function DataTable<T extends object>({
               {columns.map((column) => (
                 <th
                   key={column.key}
+                  scope="col"
                   aria-sort={
-                    sort?.key === column.key
-                      ? sort.dir === "asc"
-                        ? "ascending"
-                        : "descending"
-                      : undefined
+                    column.sortable === false
+                      ? undefined
+                      : sort?.key === column.key
+                        ? sort.dir === "asc"
+                          ? "ascending"
+                          : "descending"
+                        : "none"
                   }
                   style={column.width !== undefined ? { width: column.width } : undefined}
-                  onClick={column.sortable === false ? undefined : () => toggleSort(column.key)}
                   className={cn(
                     "px-4 py-3 font-semibold",
                     alignClass[column.align ?? "left"],
                     stickyHeader && "sticky top-0 z-10 bg-surface-alt",
-                    column.sortable !== false &&
-                      "cursor-pointer select-none hover:text-content",
                   )}
                 >
-                  <span className="inline-flex items-center gap-1.5">
-                    {column.header}
-                    {column.sortable !== false && (
+                  {column.sortable === false ? (
+                    <span className="inline-flex items-center gap-1.5">
+                      {column.header}
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => toggleSort(column.key)}
+                      className="inline-flex cursor-pointer select-none items-center gap-1.5 rounded-sm border-0 bg-transparent p-0 font-sans text-[11px] font-semibold uppercase leading-[1.55] tracking-wider text-content-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+                    >
+                      {column.header}
                       <SortArrow dir={sort?.key === column.key ? sort.dir : null} />
-                    )}
-                  </span>
+                    </button>
+                  )}
                 </th>
               ))}
             </tr>
@@ -489,10 +534,17 @@ export function DataTable<T extends object>({
               paged.map(({ row, key }) => (
                 <tr
                   key={key}
-                  onClick={onRowClick ? () => onRowClick(row) : undefined}
+                  tabIndex={onRowClick ? 0 : undefined}
+                  onClick={
+                    onRowClick ? (event) => handleRowClick(event, row) : undefined
+                  }
+                  onKeyDown={
+                    onRowClick ? (event) => handleRowKeyDown(event, row) : undefined
+                  }
                   className={cn(
                     "border-b border-border transition-colors last:border-0 hover:bg-surface-alt",
-                    onRowClick && "cursor-pointer",
+                    onRowClick &&
+                      "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
                     rowClassName?.(row),
                   )}
                 >
@@ -504,7 +556,7 @@ export function DataTable<T extends object>({
                       <Checkbox
                         checked={selected.has(key)}
                         onCheckedChange={() => toggleRow(key)}
-                        aria-label={labels?.selectRow ?? "Pilih baris"}
+                        aria-label={rowSelectionLabel(row, key)}
                       />
                     </td>
                   ) : null}
