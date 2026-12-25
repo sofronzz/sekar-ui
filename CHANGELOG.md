@@ -2,6 +2,47 @@
 
 All notable changes to Sekar are documented here.
 
+## [1.3.0] — 2026-12-26
+
+Stable release of the 1.3.0 line (supersedes `1.3.0-beta.1`).
+
+### Added
+
+- **DataTable — controlled & server-side data** — `sort` / `onSortChange` /
+  `manualSorting`, `page` / `onPageChange` / `pageSize` / `onPageSizeChange` /
+  `totalRows` / `manualPagination`, plus `search` / `onSearchChange` and
+  `filters` / `onFiltersChange` with `manualFiltering`. Controlled mode leaves
+  state ownership to the parent; manual modes render supplied rows without
+  re-sorting, re-slicing, or re-filtering locally. Uncontrolled client-side
+  behavior remains the default.
+- **Testing foundation** — Vitest + `@testing-library/react`,
+  `@testing-library/user-event`, and `@testing-library/jest-dom` with jsdom.
+- **Automated accessibility tests** — axe-core checks in jsdom for DataTable
+  states and representative components.
+- **Playwright browser accessibility suite** — real-browser keyboard,
+  focus-visibility, responsive, and axe checks against the built package CSS.
+
+### Changed
+
+- **DataTable generic types** — row generic constraint relaxed so both
+  `interface` and `type` row definitions work with `DataTable` and column
+  renderers infer the row type correctly.
+- **DataTable semantics & keyboard access** — native table semantics with
+  `scope="col"` headers, sortable headers expose a native `button` with
+  `aria-sort`, clickable rows are keyboard activatable without overriding row
+  semantics, and selection controls are keyboard operable with per-row
+  accessible names.
+- **DataTable responsive overflow** — table wrapper scrolls horizontally on
+  narrow viewports so trailing columns and controls stay reachable.
+- **Keyboard focus visibility** — consistent
+  `focus-visible:ring-2 focus-visible:ring-accent-strong` ring with offset on
+  `Button`, `Tabs`, `NavigationItem`, `CodeBlock`, and `RichTextEditor`.
+- **`FileUpload` keyboard accessibility** — upload control is focusable with
+  an accessible name, activatable with Enter/Space and pointer, and disabled
+  state blocks keyboard activation and dropped files.
+- **Package metadata** — `repository` and `homepage` URLs now point to
+  `github.com/sofronzz/sekar-ui` and `sofronzz.github.io/sekar-docs`.
+
 ## [1.3.0-beta.1] — 2026-12-26
 
 ### Added
