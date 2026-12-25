@@ -5,6 +5,9 @@ dist
 *.tsbuildinfo
 coverage
 .turbo
+test-results
+playwright-report
+blob-report
 *.tgz
 
 .env

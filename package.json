@@ -35,7 +35,8 @@
     "build:ui": "node packages/tokens/scripts/build.mjs && bun --filter @sofronzz/sekar-ui build",
     "build": "node packages/tokens/scripts/build.mjs && bun --filter @sofronzz/sekar-ui build",
     "typecheck": "bun --filter @sekar/react typecheck && bun --filter @sofronzz/sekar-ui typecheck",
-    "test": "bun --filter @sofronzz/sekar-ui test"
+    "test": "bun --filter @sofronzz/sekar-ui test",
+    "test:browser": "bun run build && bun --filter @sofronzz/sekar-ui test:browser"
   },
   "devDependencies": {
     "typescript": "^5.6.3"
