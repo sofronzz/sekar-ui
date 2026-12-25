@@ -10,7 +10,7 @@ import { cn } from "../../lib/cn";
  * sehingga shadow hitamnya terlihat membesar; saat ditekan kembali rata.
  */
 export const buttonVariants = cva(
-  "inline-flex select-none items-center justify-center gap-2 rounded-md border-[3px] border-border-strong font-display text-sm font-semibold leading-none shadow-pop-md transition-[transform,box-shadow,background-color,border-color] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-pop-lg active:translate-x-0 active:translate-y-0 active:shadow-pop-sm focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex select-none items-center justify-center gap-2 rounded-md border-[3px] border-border-strong font-display text-sm font-semibold leading-none shadow-pop-md transition-[transform,box-shadow,background-color,border-color] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-pop-lg active:translate-x-0 active:translate-y-0 active:shadow-pop-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {

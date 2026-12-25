@@ -170,7 +170,7 @@ export const CodeBlock = React.forwardRef<HTMLDivElement, CodeBlockProps>(
               onClick={() => void copy()}
               aria-label={copyAria}
               title={copied ? copyText : copyAria}
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-content-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-content-muted transition-colors hover:bg-surface hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
             >
               {copied ? (
                 <CheckIcon className="h-4 w-4 text-accent-strong" />
@@ -184,7 +184,7 @@ export const CodeBlock = React.forwardRef<HTMLDivElement, CodeBlockProps>(
               onClick={() => void copy()}
               aria-label={copyAria}
               title={copyAria}
-              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border-2 border-border-strong bg-surface px-2 font-display text-micro font-semibold text-content shadow-pop-sm transition-[transform,box-shadow,background-color] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-surface-alt hover:shadow-pop-md focus-visible:outline-none"
+              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border-2 border-border-strong bg-surface px-2 font-display text-micro font-semibold text-content shadow-pop-sm transition-[transform,box-shadow,background-color] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-surface-alt hover:shadow-pop-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
             >
               {copied ? (
                 <CheckIcon className="h-3.5 w-3.5 text-accent-strong" />

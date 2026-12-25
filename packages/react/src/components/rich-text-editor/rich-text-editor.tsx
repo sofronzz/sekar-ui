@@ -362,7 +362,7 @@ export const RichTextEditor = React.forwardRef<HTMLDivElement, RichTextEditorPro
                       onMouseDown={(event) => event.preventDefault()}
                       onClick={() => runAction(button.action)}
                       className={cn(
-                        "inline-flex h-8 min-w-8 items-center justify-center rounded-md border-2 px-1.5 font-display text-xs font-semibold leading-none transition-colors focus-visible:outline-none",
+                        "inline-flex h-8 min-w-8 items-center justify-center rounded-md border-2 px-1.5 font-display text-xs font-semibold leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
                         pressed
                           ? "border-border-strong bg-accent text-[color:var(--k-color-accent-text)] shadow-pop-sm"
                           : "border-transparent text-content-muted hover:border-border-strong hover:bg-surface-alt hover:text-content",

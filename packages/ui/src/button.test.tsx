@@ -41,4 +41,35 @@ describe("Button", () => {
 
     expect(handleClick).not.toHaveBeenCalled();
   });
+
+  it("is keyboard-focusable with a focus-visible ring", async () => {
+    const user = userEvent.setup();
+
+    render(<Button>Focus me</Button>);
+    const button = screen.getByRole("button", { name: "Focus me" });
+
+    await user.tab();
+
+    expect(button).toHaveFocus();
+    expect(button).toHaveClass("focus-visible:ring-2");
+    expect(button).toHaveClass("focus-visible:ring-accent-strong");
+    expect(button).toHaveClass("focus-visible:ring-offset-2");
+    expect(button).toHaveClass("focus-visible:ring-offset-surface");
+  });
+
+  it("is skipped by keyboard focus when disabled", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <>
+        <Button disabled>Disabled</Button>
+        <Button>Enabled</Button>
+      </>,
+    );
+
+    await user.tab();
+
+    expect(screen.getByRole("button", { name: "Enabled" })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Disabled" })).not.toHaveFocus();
+  });
 });

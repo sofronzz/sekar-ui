@@ -133,7 +133,7 @@ export const TabsTrigger = React.forwardRef<HTMLButtonElement, TabsTriggerProps>
           ctx.setValue(value);
         }}
         className={cn(
-          "flex h-8 items-center justify-center rounded-md border-2 px-3 font-display text-sm font-semibold transition-[background-color,border-color,color,box-shadow] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50",
+          "flex h-8 items-center justify-center rounded-md border-2 px-3 font-display text-sm font-semibold transition-[background-color,border-color,color,box-shadow] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-not-allowed disabled:opacity-50",
           active
             ? "border-border-strong bg-accent text-[color:var(--k-color-accent-text)] shadow-pop-sm"
             : "border-transparent text-content-muted hover:bg-surface-alt hover:text-content",
@@ -165,7 +165,10 @@ export const TabsContent = React.forwardRef<HTMLDivElement, TabsContentProps>(
         id={`${ctx.baseId}-panel-${value}`}
         aria-labelledby={`${ctx.baseId}-tab-${value}`}
         tabIndex={0}
-        className={cn("focus-visible:outline-none", className)}
+        className={cn(
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
+          className,
+        )}
         {...props}
       />
     );

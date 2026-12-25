@@ -26,7 +26,7 @@ export const NavigationItem = React.forwardRef<HTMLButtonElement, NavigationItem
       data-state={active ? "active" : "default"}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex h-10 w-full shrink-0 items-center gap-3 rounded-md border-2 px-3 font-display text-sm font-semibold transition-[transform,box-shadow,background-color,border-color,color] duration-150 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50",
+        "flex h-10 w-full shrink-0 items-center gap-3 rounded-md border-2 px-3 font-display text-sm font-semibold transition-[transform,box-shadow,background-color,border-color,color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:pointer-events-none disabled:opacity-50",
         active
           ? "border-border-strong bg-accent text-[color:var(--k-color-accent-text)] shadow-pop-sm"
           : "border-transparent text-content-muted hover:border-border-strong hover:bg-accent hover:text-[color:var(--k-color-accent-text)] hover:shadow-pop-sm",
