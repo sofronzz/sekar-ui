@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn } from "../../lib/cn";
+import { useSekarLocale } from "../../localization";
 
 /** Localizable labels for `Pagination`. */
 export interface PaginationLabels {
@@ -64,6 +65,7 @@ export const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
     },
     ref,
   ) => {
+    const { messages } = useSekarLocale();
     const safeTotal = Math.max(1, Math.floor(totalPages || 1));
     const safePage = Math.min(Math.max(1, page || 1), safeTotal);
     const pages = buildPages(safePage, safeTotal, siblings);
@@ -79,7 +81,7 @@ export const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
     return (
       <nav
         ref={ref}
-        aria-label={ariaLabel ?? labels?.navigation ?? "Pagination"}
+        aria-label={ariaLabel ?? labels?.navigation ?? messages.pagination.navigation}
         data-slot="pagination"
         className={cn("k-panel-alt inline-flex items-center gap-1 rounded-md p-1", className)}
         {...props}
@@ -88,7 +90,7 @@ export const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
           type="button"
           onClick={() => onPageChange(Math.max(safePage - 1, 1))}
           disabled={safePage <= 1}
-          aria-label={labels?.previous ?? "Previous page"}
+          aria-label={labels?.previous ?? messages.pagination.previous}
           className={itemClass(false)}
         >
           ‹
@@ -118,7 +120,7 @@ export const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
           type="button"
           onClick={() => onPageChange(Math.min(safePage + 1, safeTotal))}
           disabled={safePage >= safeTotal}
-          aria-label={labels?.next ?? "Next page"}
+          aria-label={labels?.next ?? messages.pagination.next}
           className={itemClass(false)}
         >
           ›

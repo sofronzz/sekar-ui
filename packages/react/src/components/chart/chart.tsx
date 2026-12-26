@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "../../lib/cn";
+import { useSekarLocale } from "../../localization";
 
 /** Chart series color palette (follows theme tokens). */
 export const CHART_PALETTE = [
@@ -132,6 +133,7 @@ export function AreaChart({
   showDots = true,
   ariaLabel,
 }: AreaChartProps) {
+  const intl = useSekarLocale();
   const gradientId = React.useId();
   const [hover, setHover] = React.useState<number | null>(null);
   const width = 640;
@@ -171,7 +173,7 @@ export function AreaChart({
         style={{ height }}
         tabIndex={0}
         role="group"
-        aria-label={ariaLabel ?? `Area chart: ${summarize(data)}`}
+        aria-label={ariaLabel ?? `${intl.messages.chart.area}: ${summarize(data)}`}
         onPointerMove={onMove}
         onPointerLeave={() => setHover(null)}
         onBlur={() => setHover(null)}
@@ -269,6 +271,7 @@ export function LineChart({
   showDots = true,
   ariaLabel,
 }: LineChartProps) {
+  const intl = useSekarLocale();
   const [hover, setHover] = React.useState<number | null>(null);
   const width = 640;
   const pad = 8;
@@ -292,9 +295,9 @@ export function LineChart({
   const guideX = hover !== null ? pad + hover * step : 0;
   const summary =
     ariaLabel ??
-    series
+    `${intl.messages.chart.line}: ${series
       .map((s) => `${s.name}: ${summarize(s.data)}`)
-      .join("; ");
+      .join("; ")}`;
 
   const onMove = (event: React.PointerEvent<HTMLDivElement>) => {
     if (count <= 1) return;
@@ -440,6 +443,7 @@ export function BarChart({
   showValues = false,
   ariaLabel,
 }: BarChartProps) {
+  const intl = useSekarLocale();
   const [hover, setHover] = React.useState<number | null>(null);
   let max = 1;
   for (const d of data) if (d.value > max) max = d.value;
@@ -455,7 +459,7 @@ export function BarChart({
         style={{ height }}
         tabIndex={0}
         role="group"
-        aria-label={ariaLabel ?? `Bar chart: ${summarize(data)}`}
+        aria-label={ariaLabel ?? `${intl.messages.chart.bar}: ${summarize(data)}`}
         onBlur={() => setHover(null)}
         onKeyDown={(event) => {
           const next = nextChartIndex(event, hover, data.length);
@@ -527,6 +531,7 @@ export function HorizontalBarChart({
   className,
   ariaLabel,
 }: HorizontalBarChartProps) {
+  const intl = useSekarLocale();
   const [hover, setHover] = React.useState<number | null>(null);
   let max = 1;
   for (const d of data) if (d.value > max) max = d.value;
@@ -543,7 +548,7 @@ export function HorizontalBarChart({
       )}
       tabIndex={0}
       role="group"
-      aria-label={ariaLabel ?? `Horizontal bar chart: ${summarize(data)}`}
+      aria-label={ariaLabel ?? `${intl.messages.chart.horizontalBar}: ${summarize(data)}`}
       onBlur={() => setHover(null)}
       onKeyDown={(event) => {
         const next = nextChartIndex(event, hover, data.length);
@@ -623,6 +628,7 @@ export function StackedBarChart({
   className,
   ariaLabel,
 }: StackedBarChartProps) {
+  const intl = useSekarLocale();
   const [hover, setHover] = React.useState<number | null>(null);
   const totals = data.map((d) => d.segments.reduce((sum, s) => sum + s.value, 0));
   let max = 1;
@@ -635,12 +641,12 @@ export function StackedBarChart({
 
   const summary =
     ariaLabel ??
-    data
+    `${intl.messages.chart.stackedBar}: ${data
       .map(
         (d) =>
           `${d.label}: ${d.segments.map((s) => `${s.name} ${s.value}`).join(", ")}`,
       )
-      .join("; ");
+      .join("; ")}`;
 
   return (
     <div className={cn("w-full", className)}>
@@ -770,11 +776,13 @@ export function DonutChart({
   thickness = 26,
   colors,
   className,
-  centerLabel = "Total",
+  centerLabel,
   hideLegend = false,
   ariaLabel,
   locale,
 }: DonutChartProps) {
+  const intl = useSekarLocale();
+  const resolvedCenterLabel = centerLabel ?? intl.messages.chart.total;
   const [hover, setHover] = React.useState<number | null>(null);
   const palette = colors ?? CHART_PALETTE;
   const sum = data.reduce((acc, d) => acc + d.value, 0);
@@ -798,7 +806,7 @@ export function DonutChart({
       )}
       tabIndex={0}
       role="group"
-      aria-label={ariaLabel ?? `Donut chart: ${summarize(data)}`}
+      aria-label={ariaLabel ?? `${intl.messages.chart.donut}: ${summarize(data)}`}
       onBlur={() => setHover(null)}
       onKeyDown={(event) => {
         const next = nextChartIndex(event, hover, data.length);
@@ -856,10 +864,10 @@ export function DonutChart({
         </svg>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
           <span className="k-metric text-content">
-            {active ? active.value : formatTotal(sum, locale)}
+            {active ? active.value : formatTotal(sum, locale ?? intl.locale)}
           </span>
           <span className="max-w-[70%] truncate font-display text-[10px] font-semibold uppercase tracking-wider text-content-muted">
-            {active ? active.label : centerLabel}
+            {active ? active.label : resolvedCenterLabel}
           </span>
         </div>
       </div>
@@ -911,6 +919,7 @@ export function Sparkline({
   className,
   ariaLabel,
 }: SparklineProps) {
+  const intl = useSekarLocale();
   const gradientId = React.useId();
   const width = 160;
   const pad = 3;
@@ -935,7 +944,7 @@ export function Sparkline({
       className={cn("block w-full", className)}
       style={{ height }}
       role="img"
-      aria-label={ariaLabel ?? `Sparkline: ${summarize(data)}`}
+      aria-label={ariaLabel ?? `${intl.messages.chart.sparkline}: ${summarize(data)}`}
     >
       <defs>
         <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">

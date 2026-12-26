@@ -3,6 +3,7 @@
 import * as React from "react";
 import { cn } from "../../lib/cn";
 import { useOutsideClose } from "../../lib/use-outside";
+import { useSekarLocale } from "../../localization";
 
 /** One option for Combobox. */
 export interface ComboboxOption {
@@ -76,8 +77,8 @@ export const Combobox = React.forwardRef<HTMLInputElement, ComboboxProps>(
       options,
       value,
       onChange,
-      placeholder = "Search…",
-      emptyMessage = "No results",
+      placeholder,
+      emptyMessage,
       className,
       disabled,
       id,
@@ -91,6 +92,9 @@ export const Combobox = React.forwardRef<HTMLInputElement, ComboboxProps>(
     },
     ref,
   ) => {
+    const { messages } = useSekarLocale();
+    const resolvedPlaceholder = placeholder ?? messages.combobox.placeholder;
+    const resolvedEmptyMessage = emptyMessage ?? messages.combobox.empty;
     const [open, setOpen] = React.useState(false);
     const [query, setQuery] = React.useState("");
     const [active, setActive] = React.useState(0);
@@ -188,7 +192,7 @@ export const Combobox = React.forwardRef<HTMLInputElement, ComboboxProps>(
             autoComplete="off"
             disabled={disabled}
             value={displayValue}
-            placeholder={placeholder}
+            placeholder={resolvedPlaceholder}
             onFocus={() => setOpen(true)}
             onClick={() => setOpen(true)}
             onBlur={(event) => {
@@ -215,7 +219,7 @@ export const Combobox = React.forwardRef<HTMLInputElement, ComboboxProps>(
             className="k-panel absolute left-0 right-0 top-full z-[var(--k-z-popover)] mt-1 max-h-60 overflow-y-auto rounded-md p-1"
           >
             {filtered.length === 0 ? (
-              <p className="px-2.5 py-2 text-sm text-content-muted">{emptyMessage}</p>
+              <p className="px-2.5 py-2 text-sm text-content-muted">{resolvedEmptyMessage}</p>
             ) : (
               filtered.map((option, index) => {
                 const isSelected = option.value === value;

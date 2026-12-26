@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "../../lib/cn";
+import { useSekarLocale } from "../../localization";
 
 export interface RichTextEditorProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "onChange" | "defaultValue"> {
@@ -47,34 +48,53 @@ interface ToolbarButton {
   action: ToolbarAction;
   /** Glyph displayed on the button. */
   glyph: string;
-  /** Accessible name. */
-  label: string;
+  /** Message key for the accessible name. */
+  labelKey:
+    | "bold"
+    | "italic"
+    | "underline"
+    | "strikethrough"
+    | "heading2"
+    | "heading3"
+    | "bulletList"
+    | "numberedList"
+    | "quote"
+    | "codeBlock"
+    | "insertLink"
+    | "clearFormatting"
+    | "undo"
+    | "redo";
   /** Extra classes for the glyph (e.g. bold/italic). */
   glyphClassName?: string;
 }
 
 const TOOLBAR: ToolbarButton[][] = [
   [
-    { action: "bold", glyph: "B", label: "Bold", glyphClassName: "font-bold" },
-    { action: "italic", glyph: "I", label: "Italic", glyphClassName: "italic" },
-    { action: "underline", glyph: "U", label: "Underline", glyphClassName: "underline" },
-    { action: "strikeThrough", glyph: "S", label: "Strikethrough", glyphClassName: "line-through" },
+    { action: "bold", glyph: "B", labelKey: "bold", glyphClassName: "font-bold" },
+    { action: "italic", glyph: "I", labelKey: "italic", glyphClassName: "italic" },
+    { action: "underline", glyph: "U", labelKey: "underline", glyphClassName: "underline" },
+    {
+      action: "strikeThrough",
+      glyph: "S",
+      labelKey: "strikethrough",
+      glyphClassName: "line-through",
+    },
   ],
   [
-    { action: "formatH2", glyph: "H2", label: "Heading 2" },
-    { action: "formatH3", glyph: "H3", label: "Heading 3" },
+    { action: "formatH2", glyph: "H2", labelKey: "heading2" },
+    { action: "formatH3", glyph: "H3", labelKey: "heading3" },
   ],
   [
-    { action: "unorderedList", glyph: "•≡", label: "Bullet list" },
-    { action: "orderedList", glyph: "1≡", label: "Numbered list" },
-    { action: "blockquote", glyph: "❝", label: "Quote" },
-    { action: "pre", glyph: "</>", label: "Code block" },
+    { action: "unorderedList", glyph: "•≡", labelKey: "bulletList" },
+    { action: "orderedList", glyph: "1≡", labelKey: "numberedList" },
+    { action: "blockquote", glyph: "❝", labelKey: "quote" },
+    { action: "pre", glyph: "</>", labelKey: "codeBlock" },
   ],
   [
-    { action: "link", glyph: "🔗", label: "Insert link" },
-    { action: "clear", glyph: "⌫", label: "Clear formatting" },
-    { action: "undo", glyph: "↶", label: "Undo" },
-    { action: "redo", glyph: "↷", label: "Redo" },
+    { action: "link", glyph: "🔗", labelKey: "insertLink" },
+    { action: "clear", glyph: "⌫", labelKey: "clearFormatting" },
+    { action: "undo", glyph: "↶", labelKey: "undo" },
+    { action: "redo", glyph: "↷", labelKey: "redo" },
   ],
 ];
 
@@ -319,7 +339,7 @@ export const RichTextEditor = React.forwardRef<HTMLDivElement, RichTextEditorPro
       sanitize = true,
       className,
       id,
-      "aria-label": ariaLabel = "Rich text editor",
+      "aria-label": ariaLabel,
       "aria-describedby": ariaDescribedBy,
       "aria-invalid": ariaInvalid,
       "aria-required": ariaRequired,
@@ -328,6 +348,9 @@ export const RichTextEditor = React.forwardRef<HTMLDivElement, RichTextEditorPro
     },
     ref,
   ) => {
+    const { messages } = useSekarLocale();
+    const rte = messages.richTextEditor;
+    const resolvedAriaLabel = ariaLabel ?? rte.label;
     const editorRef = React.useRef<HTMLDivElement | null>(null);
     const [uncontrolled, setUncontrolled] = React.useState(defaultValue);
     const html = controlled ?? uncontrolled;
@@ -475,7 +498,7 @@ export const RichTextEditor = React.forwardRef<HTMLDivElement, RichTextEditorPro
     const applyLink = () => {
       const href = sanitizeUrl(linkUrl, "href");
       if (!href) {
-        setLinkError("Enter a valid URL (http, https, mailto, or tel).");
+        setLinkError(rte.invalidUrl);
         return;
       }
       if (typeof document !== "undefined") {
@@ -557,7 +580,7 @@ export const RichTextEditor = React.forwardRef<HTMLDivElement, RichTextEditorPro
         {!readOnly ? (
           <div
             role="toolbar"
-            aria-label="Text formatting"
+            aria-label={rte.toolbar}
             onKeyDown={handleToolbarKeyDown}
             className="flex flex-wrap items-center gap-1 border-b-2 border-border bg-surface p-1.5"
           >
@@ -567,6 +590,7 @@ export const RichTextEditor = React.forwardRef<HTMLDivElement, RichTextEditorPro
                   <span aria-hidden className="mx-0.5 h-6 w-px bg-border" />
                 ) : null}
                 {group.map((button, index) => {
+                  const label = rte[button.labelKey];
                   const pressed =
                     active[button.action] === true ||
                     (button.action === "formatH2" && block === "h2") ||
@@ -577,8 +601,8 @@ export const RichTextEditor = React.forwardRef<HTMLDivElement, RichTextEditorPro
                     <button
                       key={button.action}
                       type="button"
-                      title={button.label}
-                      aria-label={button.label}
+                      title={label}
+                      aria-label={label}
                       aria-pressed={pressed}
                       disabled={disabled}
                       tabIndex={groupIndex === 0 && index === 0 ? 0 : -1}
@@ -606,7 +630,7 @@ export const RichTextEditor = React.forwardRef<HTMLDivElement, RichTextEditorPro
             className="flex flex-wrap items-center gap-2 border-b-2 border-border bg-surface p-1.5"
           >
             <label htmlFor={`${id ?? "rte"}-link-url`} className="sr-only">
-              Link URL
+              {rte.linkUrl}
             </label>
             <input
               ref={linkInputRef}
@@ -636,14 +660,14 @@ export const RichTextEditor = React.forwardRef<HTMLDivElement, RichTextEditorPro
               onClick={applyLink}
               className="inline-flex h-8 items-center justify-center rounded-md border-2 border-border-strong bg-accent px-2.5 font-display text-xs font-semibold text-[color:var(--k-color-accent-text)] shadow-pop-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
             >
-              Apply
+              {rte.apply}
             </button>
             <button
               type="button"
               onClick={closeLinkPanel}
               className="inline-flex h-8 items-center justify-center rounded-md border-2 border-transparent px-2.5 font-display text-xs font-semibold text-content-muted hover:border-border-strong hover:bg-surface-alt hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
             >
-              Cancel
+              {rte.cancel}
             </button>
             {linkError ? (
               <span
@@ -671,7 +695,7 @@ export const RichTextEditor = React.forwardRef<HTMLDivElement, RichTextEditorPro
             id={id}
             role="textbox"
             aria-multiline="true"
-            aria-label={ariaLabel}
+            aria-label={resolvedAriaLabel}
             aria-labelledby={ariaLabelledBy}
             aria-describedby={ariaDescribedBy}
             aria-invalid={ariaInvalid}

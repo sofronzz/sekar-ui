@@ -3,6 +3,7 @@
 import * as React from "react";
 import { cn } from "../../lib/cn";
 import { useOutsideClose } from "../../lib/use-outside";
+import { useSekarLocale } from "../../localization";
 
 export interface DateInputProps
   extends Omit<
@@ -39,12 +40,15 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
       defaultValue,
       onChange,
       disabled,
-      placeholder = "Select date",
+      placeholder,
       "aria-label": ariaLabel,
       ...props
     },
     ref,
   ) => {
+    const intl = useSekarLocale();
+    const { messages } = intl;
+    const resolvedPlaceholder = placeholder ?? messages.dateInput.placeholder;
     const [uncontrolled, setUncontrolled] = React.useState(defaultValue ?? "");
     const value = controlled ?? uncontrolled;
 
@@ -120,7 +124,8 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
       inputRef.current?.focus();
     };
 
-    const display = formatDate(value);
+    const displayDate = parseISO(value);
+    const display = displayDate ? intl.date.formatDate(displayDate) : "";
 
     const commit = (iso: string) => {
       if (controlled === undefined) setUncontrolled(iso);
@@ -191,7 +196,21 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
       }
     };
 
-    const rows = React.useMemo(() => buildWeeks(view), [view]);
+    const rows = React.useMemo(
+      () => buildWeeks(view, intl.date.firstDayOfWeek),
+      [view, intl.date.firstDayOfWeek],
+    );
+    const weekdayHeaders = React.useMemo(
+      () =>
+        Array.from({ length: 7 }, (_, i) => {
+          const index = (intl.date.firstDayOfWeek + i) % 7;
+          return {
+            short: intl.date.weekdaysShort[index] ?? "",
+            long: intl.date.weekdaysLong[index] ?? "",
+          };
+        }),
+      [intl.date.firstDayOfWeek, intl.date.weekdaysShort, intl.date.weekdaysLong],
+    );
 
     return (
       <div ref={rootRef} data-slot="date-input" className={cn("relative", className)}>
@@ -206,7 +225,7 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
             id={id}
             readOnly
             disabled={disabled}
-            placeholder={placeholder}
+            placeholder={resolvedPlaceholder}
             value={display}
             aria-label={ariaLabel}
             aria-haspopup="dialog"
@@ -238,7 +257,7 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
         {open ? (
           <div
             role="dialog"
-            aria-label="Select date"
+            aria-label={messages.dateInput.dialog}
             onKeyDown={onPopoverKeyDown}
             className={cn(
               "k-panel absolute z-[var(--k-z-popover)] w-64 rounded-md p-2",
@@ -247,28 +266,28 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
             )}
           >
             <div className="flex items-center justify-between px-1 pb-2">
-              <NavButton label="Previous month" onClick={() => shiftMonth(-1)} dir="left" />
+              <NavButton label={messages.dateInput.previousMonth} onClick={() => shiftMonth(-1)} dir="left" />
               <span
                 id={monthLabelId}
                 aria-live="polite"
                 aria-atomic="true"
                 className="font-display text-sm font-bold text-content"
               >
-                {MONTHS[view.getMonth()]} {view.getFullYear()}
+                {intl.date.months[view.getMonth()]} {view.getFullYear()}
               </span>
-              <NavButton label="Next month" onClick={() => shiftMonth(1)} dir="right" />
+              <NavButton label={messages.dateInput.nextMonth} onClick={() => shiftMonth(1)} dir="right" />
             </div>
 
             <div role="grid" aria-labelledby={monthLabelId} onKeyDown={onGridKeyDown}>
               <div role="row" className="grid grid-cols-7 gap-0.5 pb-1">
-                {WEEKDAYS.map((day, index) => (
+                {weekdayHeaders.map((day, index) => (
                   <span
-                    key={day}
+                    key={index}
                     role="columnheader"
-                    aria-label={WEEKDAY_FULL[index]}
+                    aria-label={day.long}
                     className="text-center font-display text-[10px] font-semibold uppercase tracking-wide text-content-muted"
                   >
-                    {day}
+                    {day.short}
                   </span>
                 ))}
               </div>
@@ -286,7 +305,7 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
                           type="button"
                           data-day-iso={iso}
                           tabIndex={isFocused ? 0 : -1}
-                          aria-label={formatAccessibleDate(cell.date)}
+                          aria-label={`${cell.date.getDate()} ${intl.date.months[cell.date.getMonth()]} ${cell.date.getFullYear()}`}
                           aria-current={isToday ? "date" : undefined}
                           onClick={() => commit(iso)}
                           className={cn(
@@ -315,32 +334,6 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
 DateInput.displayName = "DateInput";
 
 /* ============================ Internal helpers ============================ */
-
-const MONTHS = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
-
-const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const WEEKDAY_FULL = [
-  "Sunday",
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
-];
 
 /** Convert a `Date` to ISO `yyyy-mm-dd` (local time). */
 function toISO(date: Date): string {
@@ -386,26 +379,13 @@ function parseISO(value?: string): Date | null {
   return date;
 }
 
-/** Display format `dd / mm / yyyy`. */
-function formatDate(value?: string): string {
-  const date = parseISO(value);
-  if (!date) return "";
-  const d = String(date.getDate()).padStart(2, "0");
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  return `${d} / ${m} / ${date.getFullYear()}`;
-}
-
-/** Accessible day name, e.g. "15 December 2026". */
-function formatAccessibleDate(date: Date): string {
-  return `${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
-}
-
-/** Build 42 cells (6 weeks) grouped into weeks of 7. */
-function buildWeeks(view: Date): { date: Date; inMonth: boolean }[][] {
+/** Build 42 cells (6 weeks) grouped into weeks of 7, honoring the locale week start. */
+function buildWeeks(view: Date, firstDayOfWeek: number): { date: Date; inMonth: boolean }[][] {
   const year = view.getFullYear();
   const month = view.getMonth();
   const firstWeekday = new Date(year, month, 1).getDay();
-  const start = new Date(year, month, 1 - firstWeekday);
+  const offset = (firstWeekday - firstDayOfWeek + 7) % 7;
+  const start = new Date(year, month, 1 - offset);
   const cells = Array.from({ length: 42 }, (_, i) => {
     const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
     return { date, inMonth: date.getMonth() === month };

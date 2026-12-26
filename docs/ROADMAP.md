@@ -14,9 +14,9 @@
 - [x] Test infrastructure: Vitest + React Testing Library, axe-core accessibility tests, Playwright browser tests, and CI workflow
 - [x] Keyboard accessibility and visible focus states across interactive components
 - [x] Layered token architecture (primitives → semantic → components) with light/dark/system modes
+- [x] Library-level localization (`en-US` / `id-ID`, Intl formatting, component messages, RTL dir)
 
 ## Next
 
-- [ ] Library-level localization (DateInput month/day names, Combobox defaults)
 - [ ] Visual regression testing
 - [ ] Alternate component level accent presets

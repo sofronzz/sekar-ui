@@ -4,6 +4,23 @@ All notable changes to Sekar are documented here.
 
 ## [Unreleased]
 
+### Added — Phase 4 (localization)
+
+- **Locale infrastructure** — `SekarLocaleProvider`, `useSekarLocale`,
+  `createSekarLocale`, `resolveMessages` with `en-US` and `id-ID` catalogs and
+  deep-merge message overrides. Provider renders a `display: contents` wrapper
+  with `data-sekar-locale` and `dir` (auto RTL for `ar`/`he`/`fa`/`ur`/…).
+- **Formatting helpers** — `date.formatDate`, `formatDateTime`, `formatTime`,
+  `formatRelativeTime`, calendar metadata (`firstDayOfWeek`, months, weekdays,
+  `timeFormat`), and `number.formatNumber`, `formatCurrency`, `formatPercent`,
+  `formatCompact`.
+- **Localized components** — DateInput (month/weekday names, Monday week start
+  for `id-ID`, nav labels), TimeInput, Combobox, DataTable, Pagination, Toast,
+  RichTextEditor (toolbar + link panel), Dialog, Sheet, Alert, FileUpload,
+  Carousel, Charts, Tabs, MetricCard, Spinner, CodeBlock. Component props still
+  take precedence over provider messages and catalog defaults.
+- **Docs** — new `docs/localization.md`; README theming/localization sections.
+
 ### Added — Phase 3 (accessibility & API consistency)
 
 - **Tooltip** works without an explicit `TooltipProvider` (falls back to a local

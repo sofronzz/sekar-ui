@@ -3,6 +3,7 @@
 import * as React from "react";
 import { cn } from "../../lib/cn";
 import { useOutsideClose } from "../../lib/use-outside";
+import { useSekarLocale } from "../../localization";
 
 export interface TimeInputProps
   extends Omit<
@@ -46,12 +47,14 @@ export const TimeInput = React.forwardRef<HTMLInputElement, TimeInputProps>(
       defaultValue,
       onChange,
       disabled,
-      placeholder = "Select time",
+      placeholder,
       "aria-label": ariaLabel,
       ...props
     },
     ref,
   ) => {
+    const { messages } = useSekarLocale();
+    const resolvedPlaceholder = placeholder ?? messages.timeInput.placeholder;
     const [uncontrolled, setUncontrolled] = React.useState(defaultValue ?? "");
     const value = controlled ?? uncontrolled;
     const { hour, minute } = value ? splitTime(value) : { hour: "", minute: "" };
@@ -143,7 +146,7 @@ export const TimeInput = React.forwardRef<HTMLInputElement, TimeInputProps>(
             id={id}
             readOnly
             disabled={disabled}
-            placeholder={placeholder}
+            placeholder={resolvedPlaceholder}
             value={display}
             aria-label={ariaLabel}
             aria-haspopup="dialog"
@@ -173,7 +176,7 @@ export const TimeInput = React.forwardRef<HTMLInputElement, TimeInputProps>(
           <div
             id={dialogId}
             role="dialog"
-            aria-label="Select time"
+            aria-label={messages.timeInput.dialog}
             onKeyDown={onPopoverKeyDown}
             className="k-panel absolute right-0 top-full z-[var(--k-z-popover)] mt-1 flex gap-1 rounded-md p-2"
           >
@@ -182,7 +185,7 @@ export const TimeInput = React.forwardRef<HTMLInputElement, TimeInputProps>(
                 id={hourLabelId}
                 className="px-2 pb-1 font-display text-[10px] font-semibold uppercase tracking-wide text-content-muted"
               >
-                Hour
+                {messages.timeInput.hour}
               </span>
               <div
                 role="listbox"
@@ -207,7 +210,7 @@ export const TimeInput = React.forwardRef<HTMLInputElement, TimeInputProps>(
                 id={minuteLabelId}
                 className="px-2 pb-1 font-display text-[10px] font-semibold uppercase tracking-wide text-content-muted"
               >
-                Minute
+                {messages.timeInput.minute}
               </span>
               <div
                 role="listbox"

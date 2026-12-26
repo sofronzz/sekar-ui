@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "../../lib/cn";
+import { useSekarLocale } from "../../localization";
 
 export interface SpinnerProps extends React.SVGProps<SVGSVGElement> {
   /** Spinner side length in px. Default: 16. */
@@ -20,7 +21,9 @@ export interface SpinnerProps extends React.SVGProps<SVGSVGElement> {
  * `motion-reduce:animate-none`.
  */
 export const Spinner = React.forwardRef<SVGSVGElement, SpinnerProps>(
-  ({ className, size = 16, label = "Loading", tone = "accent", ...props }, ref) => {
+  ({ className, size = 16, label, tone = "accent", ...props }, ref) => {
+    const { messages } = useSekarLocale();
+    const resolvedLabel = label ?? messages.common.loading;
     const arcColor = tone === "current" ? "stroke-current" : "stroke-accent";
     const pixelFill = tone === "current" ? "fill-current" : "fill-accent";
     return (
@@ -28,7 +31,7 @@ export const Spinner = React.forwardRef<SVGSVGElement, SpinnerProps>(
         ref={ref}
         data-slot="spinner"
         role="status"
-        aria-label={label}
+        aria-label={resolvedLabel}
         width={size}
         height={size}
         viewBox="0 0 24 24"

@@ -4,6 +4,7 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 import type { SemanticTone } from "../../lib/tone";
+import { useSekarLocale } from "../../localization";
 
 /** Status tone for the `Alert` component. */
 export type AlertVariant = SemanticTone;
@@ -62,7 +63,7 @@ export const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
       description,
       action,
       onClose,
-      closeLabel = "Close",
+      closeLabel,
       icon = true,
       role,
       children,
@@ -70,6 +71,8 @@ export const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
     },
     ref,
   ) => {
+    const { messages } = useSekarLocale();
+    const resolvedCloseLabel = closeLabel ?? messages.common.close;
     const style = ICON_STYLE[variant ?? "info"];
     const resolvedRole = role ?? (variant === "danger" ? "alert" : "status");
     return (
@@ -112,7 +115,7 @@ export const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
           <button
             type="button"
             onClick={onClose}
-            aria-label={closeLabel}
+            aria-label={resolvedCloseLabel}
             className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-sm text-content-muted transition hover:text-content focus-visible:outline-none focus-visible:shadow-pop-sm"
           >
             ✕

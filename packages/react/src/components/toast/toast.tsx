@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "../../lib/cn";
+import { useSekarLocale } from "../../localization";
 
 export interface ToastOptions {
   title: string;
@@ -52,6 +53,7 @@ export function ToastProvider({
 }: ToastProviderProps) {
   const [items, setItems] = React.useState<ToastItem[]>([]);
   const idRef = React.useRef(0);
+  const { messages: localeMessages } = useSekarLocale();
 
   const toast = React.useCallback(
     (options: ToastOptions) => {
@@ -73,7 +75,14 @@ export function ToastProvider({
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <Toaster items={items} onDismiss={dismiss} messages={messages} />
+      <Toaster
+        items={items}
+        onDismiss={dismiss}
+        messages={{
+          notifications: messages?.notifications ?? localeMessages.toast.notifications,
+          dismiss: messages?.dismiss ?? localeMessages.toast.dismiss,
+        }}
+      />
     </ToastContext.Provider>
   );
 }
@@ -99,13 +108,13 @@ function Toaster({
 }: {
   items: ToastItem[];
   onDismiss: (id: number) => void;
-  messages?: ToastMessages;
+  messages: Required<ToastMessages>;
 }) {
   return (
     <div
       data-slot="toaster"
       role="region"
-      aria-label={messages?.notifications ?? "Notifications"}
+      aria-label={messages.notifications}
       aria-live="polite"
       aria-atomic="false"
       className="pointer-events-none fixed bottom-5 right-5 z-[var(--k-z-toast)] flex w-full max-w-sm flex-col gap-2"
@@ -115,7 +124,7 @@ function Toaster({
           key={item.id}
           item={item}
           onDismiss={onDismiss}
-          dismissLabel={messages?.dismiss ?? "Dismiss notification"}
+          dismissLabel={messages.dismiss}
         />
       ))}
     </div>

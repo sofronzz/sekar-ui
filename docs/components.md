@@ -86,7 +86,8 @@ accepts `locale` and renders `0` for empty data.
 ## Utilities
 
 - `cn` — class name merger (clsx + tailwind-merge)
-- `SekarProvider`, `themeToCssVars`, `SekarTheme` — runtime theming
+- `SekarProvider`, `themeToCssVars`, `themeToCssText`, `getThemeInitScript`, `createSekarTheme`, `SekarTheme` — runtime theming, dark/system modes, SSR helpers
+- `SekarLocaleProvider`, `useSekarLocale`, `createSekarLocale`, `resolveMessages`, `enUS`, `idID` — localization (`en-US`/`id-ID`), `Intl` date/number/currency helpers; see [`localization.md`](./localization.md)
 - `./tailwind-preset` — Tailwind preset for consumers extending Tailwind
 
 ## Adding a component

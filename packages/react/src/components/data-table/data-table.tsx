@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "../../lib/cn";
+import { useSekarLocale } from "../../localization";
 import { Button } from "../button/button";
 import { SearchField } from "../search-field/search-field";
 import {
@@ -267,10 +268,10 @@ export function DataTable<T extends object>({
   columns,
   data,
   className,
-  emptyMessage = "No data",
+  emptyMessage,
   emptyState,
   searchable = false,
-  searchPlaceholder = "Search…",
+  searchPlaceholder,
   filters,
   search: controlledSearch,
   onSearchChange,
@@ -303,12 +304,11 @@ export function DataTable<T extends object>({
   labels,
   rowKey,
 }: DataTableProps<T>) {
-  const labelAll = labels?.all ?? ((label: string) => `All ${label}`);
-  const labelFilterAria = labels?.filterAria ?? ((label: string) => `Filter ${label}`);
-  const labelShowing =
-    labels?.showing ??
-    ((from: number, to: number, total: number) =>
-      `Showing ${from}–${to} of ${total} rows`);
+  const { messages: localeMessages } = useSekarLocale();
+  const dt = localeMessages.dataTable;
+  const labelAll = labels?.all ?? dt.all;
+  const labelFilterAria = labels?.filterAria ?? dt.filterAria;
+  const labelShowing = labels?.showing ?? dt.showing;
   const [uncontrolledSort, setUncontrolledSort] = React.useState<DataTableSort | null>(
     defaultSort ?? null,
   );
@@ -575,7 +575,7 @@ export function DataTable<T extends object>({
 
   /** Row-checkbox label that identifies the related row. */
   const rowSelectionLabel = (row: T, key: string): string => {
-    const base = labels?.selectRow ?? "Select row";
+    const base = labels?.selectRow ?? dt.selectRow;
     const firstColumn = columns[0];
     const raw = firstColumn ? cellValue(row, firstColumn) : key;
     const value = String(raw).trim();
@@ -609,9 +609,9 @@ export function DataTable<T extends object>({
             <SearchField
               value={activeQuery}
               onChange={(event) => handleSearchChange(event.target.value)}
-              placeholder={searchPlaceholder}
+              placeholder={searchPlaceholder ?? dt.searchPlaceholder}
               containerClassName="w-64"
-              aria-label={labels?.searchAria ?? "Search table"}
+              aria-label={labels?.searchAria ?? dt.searchAria}
             />
           ) : null}
           {resolvedFilters?.map((filter) => (
@@ -635,7 +635,7 @@ export function DataTable<T extends object>({
           ))}
           {hasActiveFilter ? (
             <Button variant="ghost" size="sm" onClick={resetFilters}>
-              {labels?.resetFilters ?? "Reset filters"}
+              {labels?.resetFilters ?? dt.resetFilters}
             </Button>
           ) : null}
           {toolbarActions ? <div className="ml-auto flex items-center gap-2">{toolbarActions}</div> : null}
@@ -663,7 +663,7 @@ export function DataTable<T extends object>({
                     checked={allOnPageSelected}
                     indeterminate={someOnPageSelected}
                     onCheckedChange={toggleAllOnPage}
-                    aria-label={labels?.selectAll ?? "Select all rows on this page"}
+                    aria-label={labels?.selectAll ?? dt.selectAll}
                   />
                 </th>
               ) : null}
@@ -726,7 +726,7 @@ export function DataTable<T extends object>({
             ) : paged.length === 0 ? (
               <tr>
                 <td colSpan={colSpan} className="px-4 py-10 text-center text-content-muted">
-                  {emptyState ?? emptyMessage}
+                  {emptyState ?? emptyMessage ?? dt.noData}
                 </td>
               </tr>
             ) : (
@@ -784,7 +784,7 @@ export function DataTable<T extends object>({
           <div className="flex flex-wrap items-center gap-3 text-sm text-content-muted">
             <span>
               {totalRowCount === 0
-                ? (labels?.zeroData ?? "0 rows")
+                ? (labels?.zeroData ?? dt.zeroData)
                 : labelShowing(
                     (currentPage - 1) * activePageSize + 1,
                     Math.min(currentPage * activePageSize, totalRowCount),
@@ -793,14 +793,14 @@ export function DataTable<T extends object>({
             </span>
             {pageSizeOptions?.length ? (
               <label className="flex items-center gap-2">
-                <span>{labels?.rows ?? "Rows"}</span>
+                <span>{labels?.rows ?? dt.rows}</span>
                 <Select
                   value={String(activePageSize)}
                   onValueChange={(value) => handlePageSizeChange(Number(value))}
                 >
                   <SelectTrigger
                     className="h-8 w-20"
-                    aria-label={labels?.pageSizeAria ?? "Rows per page"}
+                    aria-label={labels?.pageSizeAria ?? dt.pageSizeAria}
                   >
                     <SelectValue />
                   </SelectTrigger>

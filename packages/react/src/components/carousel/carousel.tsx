@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "../../lib/cn";
+import { useSekarLocale } from "../../localization";
 import { Button } from "../button/button";
 
 /** Accessibility labels for Carousel controls (optional, for localization). */
@@ -93,6 +94,7 @@ export const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
   ) => {
     const scrollRef = React.useRef<HTMLDivElement | null>(null);
     const rafRef = React.useRef<number | null>(null);
+    const { messages } = useSekarLocale();
     const [canPrev, setCanPrev] = React.useState(false);
     const [canNext, setCanNext] = React.useState(false);
     const [count, setCount] = React.useState(0);
@@ -100,11 +102,11 @@ export const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
 
     const resolvedLabels = React.useMemo<Required<CarouselLabels>>(
       () => ({
-        previous: labels?.previous ?? "Previous slide",
-        next: labels?.next ?? "Next slide",
-        goTo: labels?.goTo ?? "Go to slide",
+        previous: labels?.previous ?? messages.carousel.previous,
+        next: labels?.next ?? messages.carousel.next,
+        goTo: labels?.goTo ?? messages.carousel.goTo,
       }),
-      [labels],
+      [labels, messages],
     );
 
     const getItems = React.useCallback((): HTMLElement[] => {

@@ -3,6 +3,7 @@
 import * as React from "react";
 import { cn } from "../../lib/cn";
 import { toSafeId } from "../../lib/id";
+import { useSekarLocale } from "../../localization";
 
 type TabsOrientation = "horizontal" | "vertical";
 
@@ -105,6 +106,7 @@ export const TabsList = React.forwardRef<HTMLDivElement, TabsListProps>(
     ref,
   ) => {
     const ctx = useTabsContext();
+    const { messages } = useSekarLocale();
     const listRef = React.useRef<HTMLDivElement | null>(null);
 
     const setListRef = React.useCallback(
@@ -133,7 +135,7 @@ export const TabsList = React.forwardRef<HTMLDivElement, TabsListProps>(
         ref={setListRef}
         role="tablist"
         aria-orientation={ctx.orientation}
-        aria-label={ariaLabel ?? (ariaLabelledBy ? undefined : "Tabs")}
+        aria-label={ariaLabel ?? (ariaLabelledBy ? undefined : messages.tabs.label)}
         aria-labelledby={ariaLabelledBy}
         className={cn(
           "k-panel-alt inline-flex w-fit max-w-full flex-wrap items-center gap-1 rounded-md p-1",

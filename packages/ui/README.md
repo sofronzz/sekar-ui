@@ -159,6 +159,24 @@ You can still import `@sofronzz/sekar-ui/styles.css` for tokens/base CSS.
 - Utilities: `cn`, `SekarProvider`, `themeToCssVars`, `createSekarTheme`, `deriveAccentTokens`
 - Editor: `RichTextEditor`, `sanitizeRichText` + `.k-prose` / `.k-editor-content` styles (Quill/TinyMCE/Summernote compatible)
 
+## Localization
+
+Built-in catalogs: `en-US` (default) and `id-ID`.
+
+```tsx
+import { SekarLocaleProvider, useSekarLocale } from "@sofronzz/sekar-ui";
+
+<SekarLocaleProvider locale="id-ID">
+  <App />
+</SekarLocaleProvider>;
+```
+
+Components use the active locale for dates/calendar (month & weekday names, week
+start), numbers/currency, and internal text. Override individual strings with
+`messages`, or per-component `labels`/`messages` props. `useSekarLocale()`
+exposes `Intl` helpers (`date.formatDate`, `number.formatCurrency`, …) and `dir`
+(`ltr`/`rtl`). See [`docs/localization.md`](../../docs/localization.md).
+
 ## Notes
 
 - Passing only `accent` to `SekarProvider` automatically derives the remaining

@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn } from "../../lib/cn";
+import { useSekarLocale } from "../../localization";
 import { Badge } from "../badge/badge";
 
 export interface MetricCardProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -27,7 +28,9 @@ export const MetricCard = React.forwardRef<HTMLDivElement, MetricCardProps>(
   (
     { className, label, value, trend, trendDirection = "up", icon, sparkline, ...props },
     ref,
-  ) => (
+  ) => {
+    const { messages } = useSekarLocale();
+    return (
     <div
       ref={ref}
       data-slot="metric-card"
@@ -56,7 +59,7 @@ export const MetricCard = React.forwardRef<HTMLDivElement, MetricCardProps>(
           >
             <span aria-hidden>{trendDirection === "up" ? "▲" : "▼"}</span>
             <span className="sr-only">
-              {trendDirection === "up" ? "Up" : "Down"}:{" "}
+              {trendDirection === "up" ? messages.metricCard.up : messages.metricCard.down}:{" "}
             </span>
             {trend}
           </Badge>
@@ -66,6 +69,7 @@ export const MetricCard = React.forwardRef<HTMLDivElement, MetricCardProps>(
         {sparkline ? <span className="h-8 w-20 shrink-0">{sparkline}</span> : null}
       </div>
     </div>
-  ),
+    );
+  },
 );
 MetricCard.displayName = "MetricCard";

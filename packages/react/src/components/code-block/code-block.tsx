@@ -3,6 +3,7 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
+import { useSekarLocale } from "../../localization";
 
 /** Text labels for the copy button in `CodeBlock` (optional, for localization). */
 export interface CodeBlockLabels {
@@ -134,10 +135,13 @@ export interface CodeBlockProps
  */
 export const CodeBlock = React.forwardRef<HTMLDivElement, CodeBlockProps>(
   ({ code, lang = "tsx", variant = "panel", labels, className, ...props }, ref) => {
+    const { messages } = useSekarLocale();
     const { copied, copy } = useCopyStatus(code);
     const flat = variant === "flat";
-    const copyText = copied ? (labels?.copied ?? "Copied!") : (labels?.copy ?? "Copy");
-    const copyAria = labels?.copyAria ?? "Copy to clipboard";
+    const copyText = copied
+      ? (labels?.copied ?? messages.codeBlock.copied)
+      : (labels?.copy ?? messages.codeBlock.copy);
+    const copyAria = labels?.copyAria ?? messages.codeBlock.copyAria;
 
     return (
       <div

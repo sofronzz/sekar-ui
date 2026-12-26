@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "../../lib/cn";
+import { useSekarLocale } from "../../localization";
 import { Button } from "../button/button";
 
 /** Localizable messages for `FileUpload` (placeholders: `{name}`, `{max}`, `{maxFiles}`). */
@@ -20,6 +21,8 @@ export interface FileUploadMessages {
   invalidType?: string;
   /** Message when the file count limit is exceeded. */
   maxFiles?: string;
+  /** Badge text shown when a file has no extension. Default: "FILE". */
+  fileBadge?: string;
 }
 
 export interface FileUploadProps
@@ -56,16 +59,6 @@ export interface FileUploadProps
   onValidationError?: (errors: string[]) => void;
 }
 
-const DEFAULT_MESSAGES: Required<FileUploadMessages> = {
-  dropzone: "Drag & drop files here or",
-  button: "Choose file",
-  hint: "Click or drag files to upload",
-  remove: "Remove file",
-  tooLarge: "{name} is larger than {max} MB",
-  invalidType: "{name} is not an accepted file type",
-  maxFiles: "You can add at most {maxFiles} files",
-};
-
 /** Format a file size (bytes) into a compact KB/MB string. */
 export function formatFileSize(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return "0 KB";
@@ -91,9 +84,9 @@ export function matchesAccept(file: File, accept?: string): boolean {
 }
 
 /** Get the file extension for the badge (max 4 characters). */
-function fileExtension(name: string): string {
+function fileExtension(name: string, fallback: string): string {
   const ext = name.includes(".") ? name.split(".").pop() ?? "" : "";
-  return ext.slice(0, 4).toUpperCase() || "FILE";
+  return ext.slice(0, 4).toUpperCase() || fallback;
 }
 
 /** Fill `{key}` placeholders in a message template. */
@@ -151,7 +144,8 @@ export const FileUpload = React.forwardRef<HTMLDivElement, FileUploadProps>(
     const [dragging, setDragging] = React.useState(false);
     const [errors, setErrors] = React.useState<string[]>([]);
 
-    const msg = { ...DEFAULT_MESSAGES, ...messages };
+    const { messages: localeMessages } = useSekarLocale();
+    const msg = { ...localeMessages.fileUpload, ...messages };
 
     const commit = (next: File[]) => {
       if (controlled === undefined) setUncontrolled(next);
@@ -339,7 +333,7 @@ export const FileUpload = React.forwardRef<HTMLDivElement, FileUploadProps>(
                 className="k-panel flex items-center gap-2 rounded-md p-2"
               >
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border-2 border-border bg-surface-alt font-display text-[10px] font-bold uppercase tracking-wide text-content-muted">
-                  {fileExtension(file.name)}
+                  {fileExtension(file.name, msg.fileBadge)}
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-display text-sm font-semibold text-content">
