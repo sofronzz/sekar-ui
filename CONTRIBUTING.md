@@ -28,9 +28,11 @@ The browser tests require the Playwright Chromium binary; see
 
 - **Design tokens first.** Never hardcode colors, radii, or shadows in
   components. Use existing tokens/utilities or add a token to
-  `packages/tokens/src/core.tokens.json` and run `bun run tokens:build`.
-- **Keep the visual language.** Light only, single purple accent, radius 10px,
-  hard pop shadows. Avoid glass/blur/translucent gradients.
+  `packages/tokens/src/primitives.tokens.json` / `semantic.tokens.json` /
+  `components.tokens.json` and run `bun run tokens:build`.
+- **Keep the visual language.** Single purple accent, radius 10px, hard pop
+  shadows. Avoid glass/blur/translucent gradients. Light and dark themes share
+  the same identity (cream/ink in light, deep ink in dark).
 - **Component pattern.** New React components live in
   `packages/react/src/components/<name>/`, are exported from
   `packages/react/src/index.ts` (and therefore re-exported by `@sofronzz/sekar-ui`).

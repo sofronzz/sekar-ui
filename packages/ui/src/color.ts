@@ -7,6 +7,19 @@
  * their default values.
  */
 
+import semanticTokens from "../../tokens/src/semantic.tokens.json";
+
+type SemanticPalette = Record<string, string>;
+const SEMANTIC = semanticTokens as {
+  light: SemanticPalette;
+  dark: SemanticPalette;
+};
+
+const LIGHT_BACKGROUND = SEMANTIC.light.bg ?? "#fff8ec";
+const LIGHT_INK = SEMANTIC.light.text ?? "#1b1530";
+const DARK_BACKGROUND = SEMANTIC.dark.bg ?? "#141021";
+const DARK_INK = SEMANTIC.dark.text ?? "#f7f3ff";
+
 /** RGB color with 0–255 channels. */
 export interface Rgb {
   r: number;
@@ -116,7 +129,7 @@ export function contrastRatio(a: Rgb, b: Rgb): number {
  * @param background Solid background color.
  * @param ink Dark text color (default `#1b1530`).
  */
-export function contrastText(background: Rgb, ink: Rgb = { r: 0x1b, g: 0x15, b: 0x30 }): string {
+export function contrastText(background: Rgb, ink: Rgb = parseColor(LIGHT_INK) ?? { r: 0x1b, g: 0x15, b: 0x30 }): string {
   const white: Rgb = { r: 255, g: 255, b: 255 };
   return contrastRatio(background, white) >= contrastRatio(background, ink)
     ? "#ffffff"
@@ -125,10 +138,12 @@ export function contrastText(background: Rgb, ink: Rgb = { r: 0x1b, g: 0x15, b: 
 
 /** Context options for accent token derivation. */
 export interface DeriveAccentOptions {
-  /** Page background; used to build `accentSoft`. Default `#fff8ec`. */
+  /** Page background; used to build `accentSoft`. Default from the light/dark palette. */
   background?: string;
-  /** Dark text color for contrast. Default `#1b1530`. */
+  /** Dark text color for contrast. Default from the light/dark palette. */
   ink?: string;
+  /** Theme mode used when selecting default background/ink. Default `light`. */
+  mode?: "light" | "dark";
 }
 
 /**
@@ -151,12 +166,19 @@ export function deriveAccentTokens(
 
   const white: Rgb = { r: 255, g: 255, b: 255 };
   const black: Rgb = { r: 0, g: 0, b: 0 };
-  const background = parseColor(options.background ?? "#fff8ec") ?? {
+  const isDark = options.mode === "dark";
+  const defaultBackground = isDark ? DARK_BACKGROUND : LIGHT_BACKGROUND;
+  const defaultInk = isDark ? DARK_INK : LIGHT_INK;
+  const background = parseColor(options.background ?? defaultBackground) ?? {
     r: 0xff,
     g: 0xf8,
     b: 0xec,
   };
-  const ink = parseColor(options.ink ?? "#1b1530") ?? { r: 0x1b, g: 0x15, b: 0x30 };
+  const ink = parseColor(options.ink ?? defaultInk) ?? {
+    r: 0x1b,
+    g: 0x15,
+    b: 0x30,
+  };
 
   const strong = toHex(mixColor(base, white, 0.18));
   const alt = toHex(mixColor(base, black, 0.3));

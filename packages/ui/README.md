@@ -87,7 +87,47 @@ Available theme keys: `fontDisplay`, `fontBody`, `fontMono`, `accent`,
 `accentStrong`, `accentAlt`, `accentSoft`, `accentText`, `accentHover`, `ring`,
 `switchOnBg`, `switchOffBg`, `switchThumb`, `background`,
 `surface`, `surfaceAlt`, `surfaceInset`, `text`, `textMuted`, `border`,
-`borderStrong`, `shadow`, `radius`.
+`borderStrong`, `borderSubtle`, `shadow`, `stateHover`, `stateActive`,
+`stateSelected`, `overlayBackdrop`, `lav`, `pink`, `gold`, `success`,
+`successSoft`, `successText`, `warning`, `warningSoft`, `warningText`, `danger`,
+`dangerSoft`, `dangerText`, `info`, `infoSoft`, `infoText`, `radius`.
+
+### Dark and system modes
+
+```tsx
+<SekarProvider mode="dark" theme={{ accent: "#2563eb" }}>
+  <App />
+</SekarProvider>
+```
+
+`mode` accepts `"light" | "dark" | "system"` (`system` follows
+`prefers-color-scheme`). Omitting `mode` leaves the document mode untouched so
+existing light-theme apps keep their current behavior. Custom accent tokens in
+dark mode are derived against the dark palette.
+
+For nested or island theming use `scope="local"`, which renders an inline-scoped
+wrapper with `display: contents` and works during SSR without a flash:
+
+```tsx
+<SekarProvider scope="local" mode="dark" theme={{ accent: "#2563eb" }}>
+  <DarkIsland />
+</SekarProvider>
+```
+
+### SSR / no theme flash
+
+Emit the variables in your document head and restore the persisted mode before
+paint:
+
+```tsx
+import { themeToCssText, getThemeInitScript } from "@sofronzz/sekar-ui";
+
+const css = themeToCssText({ accent: "#2563eb" }); // ":root{--k-color-accent:#2563eb;…}"
+const script = getThemeInitScript({ defaultMode: "system" }); // reads localStorage["sekar-theme"]
+```
+
+Render `<style dangerouslySetInnerHTML={{ __html: css }} />` and the init script
+in the document head before the app hydrates.
 
 ## Tailwind users
 

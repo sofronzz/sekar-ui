@@ -4,6 +4,28 @@ All notable changes to Sekar are documented here.
 
 ## [Unreleased]
 
+### Added — Phase 2 (token architecture & theme system)
+
+- **Layered token sources** — `packages/tokens/src/` now splits
+  `primitives.tokens.json`, `semantic.tokens.json` (light + dark) and
+  `components.tokens.json` (component aliases). `core.tokens.json` was replaced.
+- **Dark & system themes** — generated CSS includes `[data-sekar-theme="dark"]`
+  and `[data-sekar-theme="system"]` (via `prefers-color-scheme`). All legacy
+  `--k-*` light variables keep their names and values.
+- **New token groups** — motion durations/easings, focus-ring width/offset,
+  disabled opacity, state hover/active/selected colors, raw `--k-palette-*`
+  scale, component aliases (`--k-button-*`, `--k-input-*`, `--k-dialog-*`, …).
+  Tailwind preset exposes `spacing`, `transitionDuration`,
+  `transitionTimingFunction`, `zIndex`, `state` colors and disabled opacity.
+- **`SekarProvider` modes** — `mode="light" | "dark" | "system"` (default leaves
+  the document mode untouched), `scope="local"` inline-scoped wrapper with
+  `display: contents` (SSR-friendly), nested mode composition and restoration,
+  dark-aware accent derivation, and new helpers `themeToCssText`,
+  `getThemeInitScript`, plus extended `SekarTheme` semantic keys.
+- **Token tests** — light/dark key parity, required token groups, and WCAG AA
+  contrast checks for key light/dark text pairs. Light `successText` adjusted to
+  `#0e7345` to meet AA on `successSoft`.
+
 ### Security
 
 - **RichTextEditor sanitization hardened** — `sanitizeRichText` now strips ASCII

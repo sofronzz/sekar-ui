@@ -1,0 +1,43 @@
+{
+  "button": {
+    "bg": "var(--k-color-accent)",
+    "text": "var(--k-color-accent-text)",
+    "border": "var(--k-color-border-strong)",
+    "radius": "var(--k-radius-md)",
+    "shadow": "var(--k-pop-md)"
+  },
+  "input": {
+    "bg": "var(--k-color-surface-alt)",
+    "text": "var(--k-color-text)",
+    "placeholder": "var(--k-color-text-muted)",
+    "border": "var(--k-color-border)",
+    "radius": "var(--k-radius-md)"
+  },
+  "dialog": {
+    "bg": "var(--k-color-surface)",
+    "border": "var(--k-color-border)",
+    "radius": "var(--k-radius-lg)",
+    "shadow": "var(--k-pop-lg)"
+  },
+  "sheet": {
+    "bg": "var(--k-color-surface)",
+    "border": "var(--k-color-border)",
+    "radius": "var(--k-radius-lg)",
+    "shadow": "var(--k-pop-lg)"
+  },
+  "dataTable": {
+    "bg": "var(--k-color-surface)",
+    "headerBg": "var(--k-color-surface-alt)",
+    "rowHover": "var(--k-color-state-hover)",
+    "border": "var(--k-color-border)",
+    "radius": "var(--k-radius-lg)"
+  },
+  "badge": {
+    "radius": "var(--k-radius-full)"
+  },
+  "focus": {
+    "color": "var(--k-color-ring)",
+    "width": "var(--k-focus-ring-width)",
+    "offset": "var(--k-focus-ring-offset)"
+  }
+}

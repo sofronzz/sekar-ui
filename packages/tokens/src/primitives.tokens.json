@@ -75,13 +75,6 @@
     "tooltip": "68",
     "toast": "70"
   },
-  "elevation": {
-    "1": "2px 2px 0 var(--k-color-shadow)",
-    "2": "4px 4px 0 var(--k-color-shadow)",
-    "3": "6px 6px 0 var(--k-color-shadow)",
-    "4": "8px 8px 0 var(--k-color-shadow)",
-    "panel": "4px 4px 0 var(--k-color-shadow)"
-  },
   "pop": {
     "sm": "2px 2px 0 var(--k-color-shadow)",
     "md": "4px 4px 0 var(--k-color-shadow)",
@@ -89,55 +82,50 @@
     "xl": "8px 8px 0 var(--k-color-shadow)",
     "xxl": "10px 10px 0 var(--k-color-shadow)"
   },
+  "motion": {
+    "duration-fast": "120ms",
+    "duration-base": "200ms",
+    "duration-slow": "300ms",
+    "easing-standard": "cubic-bezier(0.2, 0, 0, 1)",
+    "easing-emphasized": "cubic-bezier(0.2, 0, 0, 1.2)"
+  },
+  "focusRing": {
+    "width": "2px",
+    "offset": "2px"
+  },
+  "state": {
+    "disabled-opacity": "0.5"
+  },
   "gradient": {
     "accent": "linear-gradient(180deg, var(--k-color-accent-strong) 0%, var(--k-color-accent) 100%)",
     "accentSoft": "linear-gradient(180deg, rgba(124, 77, 255, 0.16) 0%, rgba(124, 77, 255, 0) 100%)"
   },
-  "color": {
-    "base": {
-      "bg": "#fff8ec",
-      "bgAlt": "#ffffff",
-      "bgGradient": "radial-gradient(circle at 90% -10%, rgba(124,77,255,0.10), transparent 42%), linear-gradient(180deg, #fffdf8 0%, #fff4e3 100%)",
-      "surface": "#ffffff",
-      "surfaceAlt": "#f3eeff",
-      "surfaceInset": "#fbf6ec",
-      "border": "#1b1530",
-      "borderStrong": "#000000",
-      "borderSubtle": "rgba(27, 21, 48, 0.14)",
-      "shadow": "#1b1530",
-      "text": "#1b1530",
-      "textMuted": "#4a4363",
-      "accent": "#7c4dff",
-      "accentStrong": "#9469ff",
-      "accentAlt": "#5724d1",
-      "accentSoft": "#f3eeff",
-      "accentText": "#ffffff",
-      "accentHover": "#6a35f0",
-      "ring": "#7c4dff",
-      "lav": "#cdb8ff",
-      "pink": "#ff6fb5",
-      "gold": "#ffcb1f",
+  "palette": {
+    "white": "#ffffff",
+    "cream": {
+      "50": "#fffdf8",
+      "100": "#fff8ec",
+      "200": "#fff4e3",
+      "300": "#fbf6ec"
+    },
+    "ink": {
+      "50": "#4a4363",
+      "500": "#1b1530",
+      "900": "#000000"
+    },
+    "purple": {
+      "50": "#f3eeff",
+      "100": "#cdb8ff",
+      "400": "#9469ff",
+      "500": "#7c4dff",
+      "600": "#6a35f0",
+      "700": "#5724d1"
+    },
+    "status": {
       "success": "#2fd18a",
-      "successSoft": "#d9f9ea",
-      "successText": "#13804f",
       "warning": "#ffcb1f",
-      "warningSoft": "#fff5cc",
-      "warningText": "#8a6800",
       "danger": "#ff4d6d",
-      "dangerSoft": "#ffe0e6",
-      "dangerText": "#b81d3b",
-      "error": "#ff4d6d",
-      "errorSoft": "#ffe0e6",
-      "errorText": "#b81d3b",
-      "info": "#549ccd",
-      "infoSoft": "#dce7f4",
-      "infoText": "#2f5f86",
-      "switchOnBg": "#7c4dff",
-      "switchOffBg": "#e6dff2",
-      "switchThumb": "#ffffff",
-      "overlayBackdrop": "rgba(27,21,48,0.45)",
-      "star": "rgba(27,21,48,0.12)",
-      "pixel": "rgba(27,21,48,0.05)"
+      "info": "#549ccd"
     }
   }
 }

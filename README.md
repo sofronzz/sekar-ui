@@ -421,7 +421,9 @@ Design rules enforced across the library:
 3. One accent (`--k-color-accent*`).
 4. Radius is 10px everywhere.
 
-Token source of truth: `packages/tokens/src/core.tokens.json`. See
+Token source of truth lives in `packages/tokens/src/`:
+`primitives.tokens.json` → `semantic.tokens.json` (light & dark) →
+`components.tokens.json`. See
 [`docs/design-tokens.md`](docs/design-tokens.md).
 
 ## Repository structure

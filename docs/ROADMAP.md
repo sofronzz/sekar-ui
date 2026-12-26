@@ -13,9 +13,10 @@
 - [x] Publish `@sofronzz/sekar-ui` to npm (1.2.0) with tag-driven release automation (`.github/workflows/publish.yml`)
 - [x] Test infrastructure: Vitest + React Testing Library, axe-core accessibility tests, Playwright browser tests, and CI workflow
 - [x] Keyboard accessibility and visible focus states across interactive components
+- [x] Layered token architecture (primitives → semantic → components) with light/dark/system modes
 
 ## Next
 
 - [ ] Library-level localization (DateInput month/day names, Combobox defaults)
 - [ ] Visual regression testing
-- [ ] Dark mode / alternate accent themes
+- [ ] Alternate component level accent presets
