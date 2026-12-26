@@ -55,6 +55,9 @@ export const MetricCard = React.forwardRef<HTMLDivElement, MetricCardProps>(
             className="gap-1"
           >
             <span aria-hidden>{trendDirection === "up" ? "▲" : "▼"}</span>
+            <span className="sr-only">
+              {trendDirection === "up" ? "Up" : "Down"}:{" "}
+            </span>
             {trend}
           </Badge>
         ) : (

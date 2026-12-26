@@ -1,7 +1,17 @@
 import * as React from "react";
 import { cn } from "../../lib/cn";
 
-export interface PaginationProps extends React.HTMLAttributes<HTMLDivElement> {
+/** Localizable labels for `Pagination`. */
+export interface PaginationLabels {
+  /** Accessible name of the navigation landmark. Default: `"Pagination"`. */
+  navigation?: string;
+  /** Accessible label of the previous button. Default: `"Previous page"`. */
+  previous?: string;
+  /** Accessible label of the next button. Default: `"Next page"`. */
+  next?: string;
+}
+
+export interface PaginationProps extends React.HTMLAttributes<HTMLElement> {
   /** Active page (1-based). */
   page: number;
   /** Total number of pages. */
@@ -10,21 +20,25 @@ export interface PaginationProps extends React.HTMLAttributes<HTMLDivElement> {
   onPageChange: (page: number) => void;
   /** Number of page buttons around the active page. */
   siblings?: number;
+  /** Localizable labels. */
+  labels?: PaginationLabels;
 }
 
 /** Build a compact page list with ellipses ("…"). */
 function buildPages(page: number, totalPages: number, siblings: number): Array<number | "…"> {
+  const safeTotal = Math.max(1, Math.floor(totalPages || 1));
+  const safePage = Math.min(Math.max(1, page || 1), safeTotal);
   const totalSlots = siblings * 2 + 5;
-  if (totalPages <= totalSlots) {
-    return Array.from({ length: totalPages }, (_, i) => i + 1);
+  if (safeTotal <= totalSlots) {
+    return Array.from({ length: safeTotal }, (_, i) => i + 1);
   }
-  const left = Math.max(page - siblings, 1);
-  const right = Math.min(page + siblings, totalPages);
+  const left = Math.max(safePage - siblings, 1);
+  const right = Math.min(safePage + siblings, safeTotal);
   const items: Array<number | "…"> = [1];
   if (left > 2) items.push("…");
-  for (let i = Math.max(left, 2); i <= Math.min(right, totalPages - 1); i += 1) items.push(i);
-  if (right < totalPages - 1) items.push("…");
-  items.push(totalPages);
+  for (let i = Math.max(left, 2); i <= Math.min(right, safeTotal - 1); i += 1) items.push(i);
+  if (right < safeTotal - 1) items.push("…");
+  items.push(safeTotal);
   return items;
 }
 
@@ -32,11 +46,27 @@ function buildPages(page: number, totalPages: number, siblings: number): Array<n
  * Pixel-panel style pagination.
  *
  * The active page uses violet + glow; other buttons are transparent with a
- * secondary surface hover.
+ * secondary surface hover. Renders a labelled `<nav>` landmark, marks the
+ * current page with `aria-current="page"`, and hides decorative ellipses from
+ * assistive technology.
  */
-export const Pagination = React.forwardRef<HTMLDivElement, PaginationProps>(
-  ({ className, page, totalPages, onPageChange, siblings = 1, ...props }, ref) => {
-    const pages = buildPages(page, totalPages, siblings);
+export const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
+  (
+    {
+      className,
+      page,
+      totalPages,
+      onPageChange,
+      siblings = 1,
+      labels,
+      "aria-label": ariaLabel,
+      ...props
+    },
+    ref,
+  ) => {
+    const safeTotal = Math.max(1, Math.floor(totalPages || 1));
+    const safePage = Math.min(Math.max(1, page || 1), safeTotal);
+    const pages = buildPages(safePage, safeTotal, siblings);
 
     const itemClass = (active: boolean) =>
       cn(
@@ -47,24 +77,29 @@ export const Pagination = React.forwardRef<HTMLDivElement, PaginationProps>(
       );
 
     return (
-      <div
+      <nav
         ref={ref}
+        aria-label={ariaLabel ?? labels?.navigation ?? "Pagination"}
         data-slot="pagination"
         className={cn("k-panel-alt inline-flex items-center gap-1 rounded-md p-1", className)}
         {...props}
       >
         <button
           type="button"
-          onClick={() => onPageChange(Math.max(page - 1, 1))}
-          disabled={page <= 1}
-          aria-label="Previous page"
+          onClick={() => onPageChange(Math.max(safePage - 1, 1))}
+          disabled={safePage <= 1}
+          aria-label={labels?.previous ?? "Previous page"}
           className={itemClass(false)}
         >
           ‹
         </button>
         {pages.map((item, index) =>
           item === "…" ? (
-            <span key={`e-${index}`} className="px-1 text-sm text-content-muted">
+            <span
+              key={`e-${index}`}
+              aria-hidden
+              className="px-1 text-sm text-content-muted"
+            >
               …
             </span>
           ) : (
@@ -72,8 +107,8 @@ export const Pagination = React.forwardRef<HTMLDivElement, PaginationProps>(
               key={item}
               type="button"
               onClick={() => onPageChange(item)}
-              aria-current={item === page ? "page" : undefined}
-              className={itemClass(item === page)}
+              aria-current={item === safePage ? "page" : undefined}
+              className={itemClass(item === safePage)}
             >
               {item}
             </button>
@@ -81,14 +116,14 @@ export const Pagination = React.forwardRef<HTMLDivElement, PaginationProps>(
         )}
         <button
           type="button"
-          onClick={() => onPageChange(Math.min(page + 1, totalPages))}
-          disabled={page >= totalPages}
-          aria-label="Next page"
+          onClick={() => onPageChange(Math.min(safePage + 1, safeTotal))}
+          disabled={safePage >= safeTotal}
+          aria-label={labels?.next ?? "Next page"}
           className={itemClass(false)}
         >
           ›
         </button>
-      </div>
+      </nav>
     );
   },
 );

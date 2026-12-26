@@ -19,7 +19,7 @@ export const buttonVariants = cva(
         outline: "bg-surface text-content",
         ghost:
           "border-transparent bg-transparent text-content shadow-none hover:translate-x-0 hover:translate-y-0 hover:bg-surface-alt hover:shadow-none active:shadow-none",
-        danger: "bg-danger text-white",
+        danger: "bg-danger text-[color:var(--k-color-accent-text)]",
       },
       size: {
         sm: "h-8 px-2.5 text-xs",

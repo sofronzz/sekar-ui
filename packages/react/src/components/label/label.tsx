@@ -11,7 +11,7 @@ export const Label = React.forwardRef<HTMLLabelElement, LabelProps>(
       ref={ref}
       data-slot="label"
       className={cn(
-        "font-display text-[11px] font-semibold uppercase tracking-wider text-content-muted peer-disabled:cursor-not-allowed peer-disabled:opacity-70",
+        "font-display text-[11px] font-semibold uppercase tracking-wider text-content-muted",
         className,
       )}
       {...props}

@@ -20,8 +20,19 @@ export {
   CardDescription,
   CardContent,
   CardFooter,
+  type CardProps,
+  type CardHeaderProps,
+  type CardTitleProps,
+  type CardDescriptionProps,
+  type CardContentProps,
+  type CardFooterProps,
 } from "./components/card/card";
-export { Badge, badgeVariants, type BadgeProps } from "./components/badge/badge";
+export {
+  Badge,
+  badgeVariants,
+  type BadgeProps,
+  type BadgeVariant,
+} from "./components/badge/badge";
 export {
   CodeBlock,
   type CodeBlockProps,
@@ -72,7 +83,9 @@ export {
 export { Separator, type SeparatorProps } from "./components/separator/separator";
 export { Spinner, type SpinnerProps } from "./components/spinner/spinner";
 export { Skeleton, type SkeletonProps } from "./components/skeleton/skeleton";
-export { ToggleButton, Toggle, type ToggleButtonProps } from "./components/toggle/toggle";
+export { ToggleButton, type ToggleButtonProps } from "./components/toggle/toggle";
+/** @deprecated Use `ToggleButton` (button) or `Switch` (switch). */
+export { Toggle } from "./components/toggle/toggle";
 export { Switch, type SwitchProps } from "./components/switch/switch";
 export {
   Tabs,
@@ -201,6 +214,7 @@ export {
 } from "./components/chart/chart";
 
 export { cn } from "./lib/cn";
+export type { SemanticTone } from "./lib/tone";
 
 // Layout
 export {
@@ -220,7 +234,7 @@ export {
   type ContentStateKind,
 } from "./components/content-state/content-state";
 export { Progress, type ProgressProps } from "./components/progress/progress";
-export { Pagination, type PaginationProps } from "./components/pagination/pagination";
+export { Pagination, type PaginationProps, type PaginationLabels } from "./components/pagination/pagination";
 export {
   NavigationItem,
   type NavigationItemProps,

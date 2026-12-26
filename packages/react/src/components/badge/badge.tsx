@@ -31,7 +31,8 @@ export const badgeVariants = cva(
   },
 );
 
-type BadgeVariant = NonNullable<VariantProps<typeof badgeVariants>["variant"]>;
+/** Badge visual variants. */
+export type BadgeVariant = NonNullable<VariantProps<typeof badgeVariants>["variant"]>;
 
 /** Map from status variant to token tint/border/text colors. */
 const statusStyle: Partial<Record<BadgeVariant, React.CSSProperties>> = {
@@ -67,16 +68,19 @@ export interface BadgeProps
 
 /** Badge with one visual language: 3px ink border, 10px radius, pop shadow. */
 export const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
-  ({ className, variant = "neutral", size, style, children, ...props }, ref) => (
-    <span
-      ref={ref}
-      data-slot="badge"
-      className={cn(badgeVariants({ variant, size }), className)}
-      style={{ ...statusStyle[variant ?? "neutral"], ...style }}
-      {...props}
-    >
-      {children}
-    </span>
-  ),
+  ({ className, variant = "neutral", size, style, children, ...props }, ref) => {
+    const resolvedVariant = variant ?? "neutral";
+    return (
+      <span
+        ref={ref}
+        data-slot="badge"
+        className={cn(badgeVariants({ variant: resolvedVariant, size }), className)}
+        style={{ ...statusStyle[resolvedVariant], ...style }}
+        {...props}
+      >
+        {children}
+      </span>
+    );
+  },
 );
 Badge.displayName = "Badge";

@@ -3,9 +3,10 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
+import type { SemanticTone } from "../../lib/tone";
 
 /** Status tone for the `Alert` component. */
-export type AlertVariant = "info" | "success" | "warning" | "danger";
+export type AlertVariant = SemanticTone;
 
 const alertVariants = cva("k-panel-alt flex items-start gap-3 rounded-md border-l-4 p-4", {
   variants: {
@@ -63,16 +64,19 @@ export const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
       onClose,
       closeLabel = "Close",
       icon = true,
+      role,
       children,
       ...props
     },
     ref,
   ) => {
     const style = ICON_STYLE[variant ?? "info"];
+    const resolvedRole = role ?? (variant === "danger" ? "alert" : "status");
     return (
       <div
         ref={ref}
-        role="alert"
+        role={resolvedRole}
+        aria-live={resolvedRole === "alert" ? "assertive" : undefined}
         data-slot="alert"
         data-variant={variant}
         className={cn(alertVariants({ variant }), className)}
@@ -109,7 +113,7 @@ export const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
             type="button"
             onClick={onClose}
             aria-label={closeLabel}
-            className="shrink-0 rounded-sm text-content-muted transition hover:text-content focus-visible:outline-none focus-visible:shadow-pop-sm"
+            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-sm text-content-muted transition hover:text-content focus-visible:outline-none focus-visible:shadow-pop-sm"
           >
             ✕
           </button>

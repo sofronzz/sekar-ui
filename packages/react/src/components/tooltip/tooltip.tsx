@@ -4,8 +4,40 @@ import * as React from "react";
 import * as TooltipPrimitive from "@radix-ui/react-tooltip";
 import { cn } from "../../lib/cn";
 
-export const TooltipProvider = TooltipPrimitive.Provider;
-export const Tooltip = TooltipPrimitive.Root;
+/** Tracks whether a Sekar `TooltipProvider` is already mounted above. */
+const SekarTooltipProviderContext = React.createContext(false);
+
+/**
+ * Tooltip provider. Wrap the app once to configure delay/dismiss behavior for
+ * all tooltips below it.
+ */
+export function TooltipProvider({
+  children,
+  ...props
+}: React.ComponentProps<typeof TooltipPrimitive.Provider>) {
+  return (
+    <SekarTooltipProviderContext.Provider value={true}>
+      <TooltipPrimitive.Provider {...props}>{children}</TooltipPrimitive.Provider>
+    </SekarTooltipProviderContext.Provider>
+  );
+}
+
+/**
+ * Tooltip root. Works standalone (falls back to a local provider) or inside a
+ * shared `TooltipProvider` for shared delay configuration.
+ */
+export function Tooltip({
+  children,
+  ...props
+}: React.ComponentProps<typeof TooltipPrimitive.Root>) {
+  const hasProvider = React.useContext(SekarTooltipProviderContext);
+  const root = (
+    <TooltipPrimitive.Root {...props}>{children}</TooltipPrimitive.Root>
+  );
+  if (hasProvider) return root;
+  return <TooltipPrimitive.Provider>{root}</TooltipPrimitive.Provider>;
+}
+
 export const TooltipTrigger = TooltipPrimitive.Trigger;
 
 /** Tooltip content in the pixel-panel style. */

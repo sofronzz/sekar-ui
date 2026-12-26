@@ -166,7 +166,7 @@ export const Combobox = React.forwardRef<HTMLInputElement, ComboboxProps>(
     const displayValue = open && query !== "" ? query : (selected?.label ?? "");
 
     return (
-      <div ref={rootRef} className={cn("relative", className)}>
+      <div ref={rootRef} data-slot="combobox" className={cn("relative", className)}>
         <div className="k-panel-alt flex h-10 items-center gap-2 rounded-md px-3 transition-[box-shadow,border-color] duration-150 focus-within:border-accent-strong focus-within:shadow-pop-lg">
           <input
             ref={(node) => {

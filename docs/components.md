@@ -20,8 +20,8 @@ import { Button, DataTable, Plus } from "@sofronzz/sekar-ui";
   `aria-activedescendant`
 - `DateInput` — custom calendar, ISO `yyyy-mm-dd` value, auto-flips when near viewport edge; calendar grid follows the ARIA datepicker pattern (arrow/Home/End/PageUp/PageDown, Enter/Space, Escape restores focus); `name` submits the ISO value
 - `TimeInput` — `HH:mm` picker with labelled Hour/Minute listboxes, ArrowUp/Down/Home/End navigation, and Escape focus restore
-- `Checkbox` — checked / indeterminate / disabled
-- `Switch`, `ToggleButton` (`Toggle` is a deprecated alias)
+- `Checkbox` — checked / indeterminate / disabled; `name`/`value`/`required` submit through a hidden input when checked
+- `Switch`, `ToggleButton` (`Toggle` is a deprecated alias); `Switch` supports `name`/`value`/`required` form submission
 - `Progress`, `Separator`, `Skeleton`
 - `Spinner` — Sekar-style loading ring (ink outline + accent arc + pixel block); props `size`, `label`, `tone`: `accent` (default) | `current`
 - `FileUpload` — file upload dropzone + file list (`value`, `onChange(files)`, `accept`, `multiple`, `maxSizeMb`, `maxFiles`, `disabled`, `messages`, `onValidationError`); client validation is UX-only — re-validate on the server
@@ -44,11 +44,12 @@ import { Button, DataTable, Plus } from "@sofronzz/sekar-ui";
   `totalRows`. Accessible `caption`/`aria-label`, `defaultPageSize`, loading
   `aria-busy`, and a development warning when `selectable` is used without `rowKey`.
 - `MetricCard`, `Card` (+ `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`)
-- `Pagination`, `NavigationItem`
-- `Tabs` (`TabsList`, `TabsTrigger`, `TabsContent`) — keyboard accessible
+- `Pagination` — `page`, `totalPages`, `onPageChange`, `siblings`, `labels` (`navigation`, `previous`, `next`); renders a labelled `<nav>` landmark
+- `Tabs` (`TabsList`, `TabsTrigger`, `TabsContent`) — keyboard accessible; `orientation`: `horizontal` (default) | `vertical`; `TabsContent forceMount` keeps inactive panels hidden + inert
+- `NavigationItem` — supports `asChild` to render router links
 - `DescriptionList` & `DescriptionItem`
 - `Timeline` & `TimelineItem` — tones: `default`, `success`, `warning`, `danger`
-- `ContentState` — `loading`, `empty`, `error`
+- `ContentState` — `loading`, `empty`, `error`; titles/descriptions accept `ReactNode`; loading uses `role="status"`
 
 ## Charts
 
@@ -66,11 +67,11 @@ accepts `locale` and renders `0` for empty data.
 
 ## Feedback & overlays
 
-- `Alert` (`AlertTitle`, `AlertDescription`, `AlertAction`) — single unified alert. Props: `variant`: `info` | `success` | `warning` | `danger`, `title`, `description`, `action`, `onClose`, `closeLabel`, `icon` (default `true`); or compose children with `AlertTitle`/`AlertDescription`/`AlertAction`. Replaces the former `InformationAlert` and `FeedbackBanner`.
+- `Alert` (`AlertTitle`, `AlertDescription`, `AlertAction`) — single unified alert. Props: `variant`: `info` | `success` | `warning` | `danger`, `title`, `description`, `action`, `onClose`, `closeLabel`, `icon` (default `true`), `role` (defaults to `status`, or `alert` for danger); or compose children with `AlertTitle`/`AlertDescription`/`AlertAction`. Replaces the former `InformationAlert` and `FeedbackBanner`.
 - `Dialog` (`DialogTrigger`, `DialogContent`, `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogFooter`) — `DialogContent` accepts `closeLabel` and `hideClose`
 - `Sheet` (`SheetTrigger`, `SheetContent`, `SheetHeader`, `SheetTitle`, `SheetDescription`, `SheetFooter`) — `SheetContent` accepts `closeLabel` and `hideClose`
 - `DropdownMenu` (`DropdownMenuTrigger`, `DropdownMenuContent`, `DropdownMenuItem`, `DropdownMenuLabel`, `DropdownMenuSeparator`, `DropdownMenuShortcut`, `DropdownMenuSubTrigger`, `DropdownMenuSubContent`, `DropdownMenuRadioGroup`, `DropdownMenuRadioItem`, `DropdownMenuCheckboxItem`, `DropdownMenuItemIndicator`)
-- `Tooltip` (`TooltipProvider`, `TooltipTrigger`, `TooltipContent`)
+- `Tooltip` (`TooltipProvider`, `TooltipTrigger`, `TooltipContent`) — works standalone or inside a shared `TooltipProvider`
 - `ToastProvider` + `useToast()` — `ToastProvider` accepts `maxToasts` and `messages` (`notifications`, `dismiss`); toasts pause on hover/focus and accept `duration: 0` to stay until dismissed
 
 > Overlay components require the relevant provider at the app root

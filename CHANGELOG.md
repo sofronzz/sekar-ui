@@ -4,6 +4,34 @@ All notable changes to Sekar are documented here.
 
 ## [Unreleased]
 
+### Added — Phase 3 (accessibility & API consistency)
+
+- **Tooltip** works without an explicit `TooltipProvider` (falls back to a local
+  provider) while still sharing configuration inside `TooltipProvider`.
+- **Tabs** — `orientation` (`horizontal`/`vertical`) with `aria-orientation`,
+  safe ARIA ids for values containing spaces/slashes, fallback tab stop when the
+  active tab is disabled, `defaultPrevented` click guard, default tablist
+  `aria-label`, and `TabsContent forceMount` (hidden + inert when inactive).
+- **Checkbox / Switch** — `name`, `value`, `required` support via a hidden input
+  (submits only when checked/on) and `aria-required`.
+- **Pagination** — renders a labelled `<nav>` landmark, adds `labels`
+  (`navigation`/`previous`/`next`), hides ellipses from AT, guards invalid
+  `totalPages`.
+- **ContentState** — `title`/`description` accept `ReactNode`; loading state
+  exposes `role="status"`/`aria-live="polite"`; respects reduced motion.
+- **Alert** — `role` defaults to `status` for non-danger variants and `alert`
+  for danger, with custom `role` override; larger close hit target.
+- **MetricCard** — trend direction is announced to screen readers.
+- **NavigationItem** — `asChild` to render router links with matching state;
+  dead ternary removed.
+- **API consistency** — exported `Card*` prop types, `BadgeVariant`,
+  `PaginationLabels`, `SemanticTone`; `Toggle` deprecated in barrel exports;
+  `Skeleton` now forwards refs; `data-slot` added to Combobox/DateInput/
+  TimeInput/DataTable/Tabs; removed dead `peer-disabled` classes from `Label`;
+  Button danger uses the accent text token; Badge variant fallback cleaned up.
+- **Tests** — 17 behavior tests + 7 axe tests for overlays, combobox, tabs,
+  pagination, alerts, metric/content states.
+
 ### Added — Phase 2 (token architecture & theme system)
 
 - **Layered token sources** — `packages/tokens/src/` now splits

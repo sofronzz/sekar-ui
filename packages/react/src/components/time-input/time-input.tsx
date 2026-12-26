@@ -131,7 +131,7 @@ export const TimeInput = React.forwardRef<HTMLInputElement, TimeInputProps>(
     const display = value ? splitTime(value).hour + ":" + splitTime(value).minute : "";
 
     return (
-      <div ref={rootRef} className={cn("relative", className)}>
+      <div ref={rootRef} data-slot="time-input" className={cn("relative", className)}>
         <div
           className={cn(
             "k-panel-alt flex h-10 items-center gap-2 rounded-md px-3 transition-[box-shadow,border-color] duration-150 focus-within:border-accent-strong focus-within:shadow-pop-lg",

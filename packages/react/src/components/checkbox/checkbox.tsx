@@ -13,6 +13,20 @@ export interface CheckboxProps
   indeterminate?: boolean;
   /** Callback when the state changes. */
   onCheckedChange?: (checked: boolean) => void;
+  /**
+   * Form field name. When provided, a hidden input submits the value while
+   * checked (using `value`, default `"on"`).
+   */
+  name?: string;
+  /** Submitted value when checked. Default `"on"`. */
+  value?: string;
+  /** Marks the checkbox as required for form validation. */
+  required?: boolean;
+}
+
+/** Convert a checkbox value prop to a string (undefined -> "on"). */
+function formValue(value: string | number | readonly string[] | undefined): string {
+  return value === undefined ? "on" : String(value);
 }
 
 /** Inline check icon. */
@@ -40,6 +54,9 @@ export const Checkbox = React.forwardRef<HTMLButtonElement, CheckboxProps>(
       onCheckedChange,
       onClick,
       disabled,
+      name,
+      value,
+      required,
       ...props
     },
     ref,
@@ -48,40 +65,52 @@ export const Checkbox = React.forwardRef<HTMLButtonElement, CheckboxProps>(
     const isChecked = controlled ?? uncontrolled;
 
     return (
-      <button
-        ref={ref}
-        type="button"
-        role="checkbox"
-        data-slot="checkbox"
-        aria-checked={indeterminate ? "mixed" : isChecked}
-        data-state={indeterminate ? "indeterminate" : isChecked ? "checked" : "unchecked"}
-        disabled={disabled}
-        onClick={(event) => {
-          onClick?.(event);
-          if (indeterminate) {
-            onCheckedChange?.(true);
-            if (controlled === undefined) setUncontrolled(true);
-            return;
-          }
-          const next = !isChecked;
-          if (controlled === undefined) setUncontrolled(next);
-          onCheckedChange?.(next);
-        }}
-        className={cn(
-          "flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-sm border-2 border-border-strong shadow-pop-sm transition-[background-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:shadow-pop-lg disabled:cursor-not-allowed disabled:opacity-50",
-          isChecked || indeterminate
-            ? "bg-accent text-[color:var(--k-color-accent-text)]"
-            : "bg-surface-alt text-transparent hover:-translate-y-0.5",
-          className,
-        )}
-        {...props}
-      >
-        {indeterminate ? (
-          <span aria-hidden className="h-0.5 w-2 bg-current" />
-        ) : (
-          <CheckIcon />
-        )}
-      </button>
+      <>
+        <button
+          ref={ref}
+          type="button"
+          role="checkbox"
+          data-slot="checkbox"
+          aria-checked={indeterminate ? "mixed" : isChecked}
+          aria-required={required || undefined}
+          data-state={indeterminate ? "indeterminate" : isChecked ? "checked" : "unchecked"}
+          disabled={disabled}
+          onClick={(event) => {
+            onClick?.(event);
+            if (event.defaultPrevented) return;
+            if (indeterminate) {
+              onCheckedChange?.(true);
+              if (controlled === undefined) setUncontrolled(true);
+              return;
+            }
+            const next = !isChecked;
+            if (controlled === undefined) setUncontrolled(next);
+            onCheckedChange?.(next);
+          }}
+          className={cn(
+            "flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-sm border-2 border-border-strong shadow-pop-sm transition-[background-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:shadow-pop-lg disabled:cursor-not-allowed disabled:opacity-50",
+            isChecked || indeterminate
+              ? "bg-accent text-[color:var(--k-color-accent-text)]"
+              : "bg-surface-alt text-transparent hover:-translate-y-0.5",
+            className,
+          )}
+          {...props}
+        >
+          {indeterminate ? (
+            <span aria-hidden className="h-0.5 w-2 bg-current" />
+          ) : (
+            <CheckIcon />
+          )}
+        </button>
+        {name ? (
+          <input
+            type="hidden"
+            name={name}
+            value={formValue(value)}
+            disabled={!isChecked || disabled}
+          />
+        ) : null}
+      </>
     );
   },
 );

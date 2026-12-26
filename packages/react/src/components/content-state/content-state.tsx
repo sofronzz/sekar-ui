@@ -3,13 +3,14 @@ import { cn } from "../../lib/cn";
 
 export type ContentStateKind = "loading" | "empty" | "error";
 
-export interface ContentStateProps extends React.HTMLAttributes<HTMLDivElement> {
+export interface ContentStateProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
   /** Kind of state to display. */
   state: ContentStateKind;
-  /** Main title. */
-  title: string;
-  /** Additional description. */
-  description?: string;
+  /** Main title (text or rich node). */
+  title: React.ReactNode;
+  /** Additional description (text or rich node). */
+  description?: React.ReactNode;
   /** Action slot (e.g. a retry button). */
   action?: React.ReactNode;
 }
@@ -32,10 +33,24 @@ const TONE: Record<ContentStateKind, string> = {
  * Renders a panel with a large glyph, a title, a description, and an action slot.
  */
 export const ContentState = React.forwardRef<HTMLDivElement, ContentStateProps>(
-  ({ className, state, title, description, action, ...props }, ref) => (
+  (
+    {
+      className,
+      state,
+      title,
+      description,
+      action,
+      role,
+      "aria-live": ariaLive,
+      ...props
+    },
+    ref,
+  ) => (
     <div
       ref={ref}
       data-slot="content-state"
+      role={role ?? (state === "loading" ? "status" : undefined)}
+      aria-live={ariaLive ?? (state === "loading" ? "polite" : undefined)}
       className={cn(
         "k-panel flex flex-col items-center justify-center gap-2 rounded-lg px-6 py-8 text-center",
         className,
@@ -47,14 +62,14 @@ export const ContentState = React.forwardRef<HTMLDivElement, ContentStateProps>(
         className={cn(
           "text-3xl leading-none",
           TONE[state],
-          state === "loading" && "animate-pulse",
+          state === "loading" && "motion-safe:animate-pulse motion-reduce:animate-none",
         )}
       >
         {GLYPH[state]}
       </span>
-      <p className="font-display text-sm font-bold text-content">{title}</p>
+      <div className="font-display text-sm font-bold text-content">{title}</div>
       {description ? (
-        <p className="max-w-sm text-sm text-content-muted">{description}</p>
+        <div className="max-w-sm text-sm text-content-muted">{description}</div>
       ) : null}
       {action ? <div className="mt-2">{action}</div> : null}
     </div>

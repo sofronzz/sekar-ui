@@ -602,7 +602,7 @@ export function DataTable<T extends object>({
   };
 
   return (
-    <div className={cn("flex flex-col gap-3", className)}>
+    <div data-slot="data-table" className={cn("flex flex-col gap-3", className)}>
       {hasToolbar ? (
         <div className="flex flex-wrap items-center gap-2">
           {searchable ? (
