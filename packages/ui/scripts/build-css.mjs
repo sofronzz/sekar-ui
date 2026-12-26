@@ -80,7 +80,6 @@ const read = (path) => readFileSync(resolve(repo, path), "utf8");
 
 const fontsCss = buildFontsCss();
 const tokensCss = read("packages/tokens/dist/tokens.css");
-const baseCss = read("packages/tokens/dist/base.css");
 const surfaceCss = ["base.css", "panel.css", "effects.css", "prose.css"]
   .map((file) => read(`packages/surface/src/${file}`))
   .join("\n");
@@ -101,7 +100,6 @@ const styles = [
   "/* @sofronzz/sekar-ui styles — generated. Includes fonts, tokens, surface, and component utilities. */",
   fontsCss,
   tokensCss,
-  baseCss,
   surfaceCss,
   minimalReset,
   tailwindCss,

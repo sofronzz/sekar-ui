@@ -1,5 +1,19 @@
 # Rich Text Editor
 
+The editor sanitizes content that enters it from outside the editing session:
+
+- `sanitizeRichText()` strips dangerous elements, non-allowlisted attributes and
+  unsafe URL protocols (`javascript:`, `data:`, `vbscript:`), limits nesting, and
+  fails closed when `DOMParser` is unavailable.
+- Pasted and dropped HTML is sanitized; plain text is inserted as text.
+- `value` / `defaultValue` are sanitized before rendering. Pass
+  `sanitize={false}` if you supply fully trusted, server-sanitized HTML.
+- The link toolbar opens an inline URL field, validates the protocol, and
+  escapes anchor text instead of injecting raw HTML.
+
+Sanitize stored HTML on the server as well before rendering content from other
+users (`dangerouslySetInnerHTML` is never used by Sekar itself).
+
 `RichTextEditor` is a dependency-free rich text editor built on
 `contenteditable` with a toolbar styled using Sekar tokens.
 

@@ -11,7 +11,7 @@ export const SheetClose = SheetPrimitive.Close;
 export const SheetPortal = SheetPrimitive.Portal;
 
 const sheetVariants = cva(
-  "k-panel fixed z-[var(--k-z-modal)] flex flex-col gap-4 p-5 focus:outline-none",
+  "k-panel fixed z-[var(--k-z-modal)] flex flex-col gap-4 p-5 pr-12 focus:outline-none motion-reduce:animate-none",
   {
     variants: {
       side: {
@@ -38,7 +38,7 @@ export const SheetOverlay = React.forwardRef<
     ref={ref}
     data-slot="sheet-overlay"
     className={cn(
-      "fixed inset-0 z-[var(--k-z-overlay)] bg-backdrop data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0",
+      "fixed inset-0 z-[var(--k-z-overlay)] bg-backdrop data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 motion-reduce:animate-none",
       className,
     )}
     {...props}
@@ -48,13 +48,18 @@ SheetOverlay.displayName = "SheetOverlay";
 
 export interface SheetContentProps
   extends React.ComponentPropsWithoutRef<typeof SheetPrimitive.Content>,
-    VariantProps<typeof sheetVariants> {}
+    VariantProps<typeof sheetVariants> {
+  /** Accessible label for the built-in close button. Default: "Close". */
+  closeLabel?: string;
+  /** Hide the built-in close button. */
+  hideClose?: boolean;
+}
 
 /** Sheet (drawer) content anchored to a screen edge. */
 export const SheetContent = React.forwardRef<
   React.ElementRef<typeof SheetPrimitive.Content>,
   SheetContentProps
->(({ className, side = "right", children, ...props }, ref) => (
+>(({ className, side = "right", children, closeLabel = "Close", hideClose = false, ...props }, ref) => (
   <SheetPortal>
     <SheetOverlay />
     <SheetPrimitive.Content
@@ -64,14 +69,16 @@ export const SheetContent = React.forwardRef<
       {...props}
     >
       {children}
-      <SheetPrimitive.Close
-        aria-label="Close"
-        className="absolute right-4 top-4 rounded-sm text-content-muted transition hover:text-content focus-visible:outline-none focus-visible:shadow-pop-sm"
-      >
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-          <path d="M18 6 6 18M6 6l12 12" />
-        </svg>
-      </SheetPrimitive.Close>
+      {hideClose ? null : (
+        <SheetPrimitive.Close
+          aria-label={closeLabel}
+          className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-sm text-content-muted transition hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </SheetPrimitive.Close>
+      )}
     </SheetPrimitive.Content>
   </SheetPortal>
 ));

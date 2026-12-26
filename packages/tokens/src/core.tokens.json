@@ -71,6 +71,8 @@
     "nav": "40",
     "overlay": "50",
     "modal": "60",
+    "popover": "65",
+    "tooltip": "68",
     "toast": "70"
   },
   "elevation": {
@@ -88,7 +90,8 @@
     "xxl": "10px 10px 0 var(--k-color-shadow)"
   },
   "gradient": {
-    "accent": "linear-gradient(180deg, var(--k-color-accent-strong) 0%, var(--k-color-accent) 100%)"
+    "accent": "linear-gradient(180deg, var(--k-color-accent-strong) 0%, var(--k-color-accent) 100%)",
+    "accentSoft": "linear-gradient(180deg, rgba(124, 77, 255, 0.16) 0%, rgba(124, 77, 255, 0) 100%)"
   },
   "color": {
     "base": {

@@ -170,6 +170,9 @@ const preset = {
           thumb: c("switchThumb"),
         },
       },
+      spacing: Object.fromEntries(
+        Object.keys(tokens.space).map((key) => [key, v(`--k-space-${kebab(key)}`)]),
+      ),
       borderRadius: {
         xs: v("--k-radius-xs"),
         sm: v("--k-radius-sm"),
@@ -212,17 +215,26 @@ const preset = {
         "gradient-accent": v("--k-gradient-accent"),
         "gradient-accent-soft": v("--k-gradient-accent-soft"),
       },
+      zIndex: {
+        base: v("--k-z-base"),
+        nav: v("--k-z-nav"),
+        overlay: v("--k-z-overlay"),
+        modal: v("--k-z-modal"),
+        popover: v("--k-z-popover"),
+        tooltip: v("--k-z-tooltip"),
+        toast: v("--k-z-toast"),
+      },
     },
   },
 };
 
 writeFileSync(
   resolve(dist, "tailwind-preset.js"),
-  `/* Sekar Tailwind preset — generated */\n/** @type {import('tailwindcss').Config} */\nconst preset = ${JSON.stringify(
+  `/* Sekar Tailwind preset — generated */\nimport animate from "tailwindcss-animate";\n/** @type {import('tailwindcss').Config} */\nconst preset = ${JSON.stringify(
     preset,
     null,
     2,
-  )};\n\nexport default preset;\n`,
+  )};\npreset.plugins = [animate];\n\nexport default preset;\n`,
 );
 
 console.log("Sekar tokens generated →", dist);

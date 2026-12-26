@@ -67,9 +67,48 @@ function Baseline() {
 
 /** Value bounds used to normalize the y-axis. */
 function domain(values: number[]): { min: number; max: number; range: number } {
-  const max = Math.max(...values, 1);
-  const min = Math.min(...values, 0);
+  let max = 1;
+  let min = 0;
+  for (const value of values) {
+    if (value > max) max = value;
+    if (value < min) min = value;
+  }
   return { min, max, range: max - min || 1 };
+}
+
+/** Build a readable text summary of the data for screen readers. */
+function summarize(points: ChartPoint[]): string {
+  return points.map((point) => `${point.label}: ${point.value}`).join(", ");
+}
+
+/** Detect whether reduced motion is requested (safe on the server). */
+function shouldReduceMotion(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
+/** Handle arrow/Home/End navigation for an interactive chart index. */
+function nextChartIndex(event: React.KeyboardEvent, current: number | null, length: number): number | null {
+  if (length === 0) return current;
+  switch (event.key) {
+    case "ArrowRight":
+    case "ArrowDown":
+      return current === null ? 0 : Math.min(current + 1, length - 1);
+    case "ArrowLeft":
+    case "ArrowUp":
+      return current === null ? length - 1 : Math.max(current - 1, 0);
+    case "Home":
+      return 0;
+    case "End":
+      return length - 1;
+    case "Escape":
+      return null;
+    default:
+      return current;
+  }
 }
 
 /* ============================ AreaChart ============================ */
@@ -80,6 +119,8 @@ export interface AreaChartProps {
   color?: string;
   className?: string;
   showDots?: boolean;
+  /** Accessible name / description for the chart. */
+  ariaLabel?: string;
 }
 
 /** SVG-based area chart: line + gradient fill, with a tooltip on hover. */
@@ -89,6 +130,7 @@ export function AreaChart({
   color = CHART_PALETTE[0],
   className,
   showDots = true,
+  ariaLabel,
 }: AreaChartProps) {
   const gradientId = React.useId();
   const [hover, setHover] = React.useState<number | null>(null);
@@ -111,6 +153,10 @@ export function AreaChart({
 
   const hoverPoint = hover !== null ? points[hover] : undefined;
 
+  React.useEffect(() => {
+    if (hover !== null && hover >= data.length) setHover(null);
+  }, [data.length, hover]);
+
   const onMove = (event: React.PointerEvent<HTMLDivElement>) => {
     if (data.length === 0) return;
     const rect = event.currentTarget.getBoundingClientRect();
@@ -121,17 +167,29 @@ export function AreaChart({
   return (
     <div className={cn("w-full", className)}>
       <div
-        className="relative"
+        className="relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
         style={{ height }}
+        tabIndex={0}
+        role="group"
+        aria-label={ariaLabel ?? `Area chart: ${summarize(data)}`}
         onPointerMove={onMove}
         onPointerLeave={() => setHover(null)}
+        onBlur={() => setHover(null)}
+        onKeyDown={(event) => {
+          const next = nextChartIndex(event, hover, data.length);
+          if (next === hover) return;
+          event.preventDefault();
+          setHover(next);
+        }}
       >
+        <span className="sr-only" aria-live="polite">
+          {hover !== null && data[hover] ? `${data[hover]!.label}: ${data[hover]!.value}` : ""}
+        </span>
         <svg
           viewBox={`0 0 ${width} ${height}`}
           preserveAspectRatio="none"
           className="absolute inset-0 h-full w-full"
-          role="img"
-          aria-label="Grafik area"
+          aria-hidden
         >
           <defs>
             <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
@@ -199,10 +257,18 @@ export interface LineChartProps {
   height?: number;
   className?: string;
   showDots?: boolean;
+  /** Accessible name / description for the chart. */
+  ariaLabel?: string;
 }
 
 /** Multi-series line chart with a combined tooltip on hover. */
-export function LineChart({ series, height = 200, className, showDots = true }: LineChartProps) {
+export function LineChart({
+  series,
+  height = 200,
+  className,
+  showDots = true,
+  ariaLabel,
+}: LineChartProps) {
   const [hover, setHover] = React.useState<number | null>(null);
   const width = 640;
   const pad = 8;
@@ -210,6 +276,10 @@ export function LineChart({ series, height = 200, className, showDots = true }: 
   const { min, range } = domain(all);
   const count = Math.max(...series.map((s) => s.data.length), 1);
   const step = count > 1 ? (width - pad * 2) / (count - 1) : 0;
+
+  React.useEffect(() => {
+    if (hover !== null && hover >= count) setHover(null);
+  }, [count, hover]);
 
   const toPoints = (data: ChartPoint[]) =>
     data.map((d, i) => {
@@ -220,6 +290,11 @@ export function LineChart({ series, height = 200, className, showDots = true }: 
 
   const labels = series[0]?.data.map((d) => d.label) ?? [];
   const guideX = hover !== null ? pad + hover * step : 0;
+  const summary =
+    ariaLabel ??
+    series
+      .map((s) => `${s.name}: ${summarize(s.data)}`)
+      .join("; ");
 
   const onMove = (event: React.PointerEvent<HTMLDivElement>) => {
     if (count <= 1) return;
@@ -231,17 +306,33 @@ export function LineChart({ series, height = 200, className, showDots = true }: 
   return (
     <div className={cn("w-full", className)}>
       <div
-        className="relative"
+        className="relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
         style={{ height }}
+        tabIndex={0}
+        role="group"
+        aria-label={summary}
         onPointerMove={onMove}
         onPointerLeave={() => setHover(null)}
+        onBlur={() => setHover(null)}
+        onKeyDown={(event) => {
+          const next = nextChartIndex(event, hover, count);
+          if (next === hover) return;
+          event.preventDefault();
+          setHover(next);
+        }}
       >
+        <span className="sr-only" aria-live="polite">
+          {hover !== null && labels[hover]
+            ? `${labels[hover]}: ${series
+                .map((s) => `${s.name} ${s.data[hover]?.value ?? ""}`)
+                .join(", ")}`
+            : ""}
+        </span>
         <svg
           viewBox={`0 0 ${width} ${height}`}
           preserveAspectRatio="none"
           className="absolute inset-0 h-full w-full"
-          role="img"
-          aria-label="Line chart"
+          aria-hidden
         >
           {series.map((s, idx) => {
             const color = s.color ?? CHART_PALETTE[idx % CHART_PALETTE.length];
@@ -336,6 +427,8 @@ export interface BarChartProps {
   color?: string;
   className?: string;
   showValues?: boolean;
+  /** Accessible name / description for the chart. */
+  ariaLabel?: string;
 }
 
 /** Chart batang vertikal: border ink + shadow pop, membesar saat hover. */
@@ -345,13 +438,35 @@ export function BarChart({
   color = CHART_PALETTE[0],
   className,
   showValues = false,
+  ariaLabel,
 }: BarChartProps) {
   const [hover, setHover] = React.useState<number | null>(null);
-  const max = Math.max(...data.map((d) => d.value), 1);
+  let max = 1;
+  for (const d of data) if (d.value > max) max = d.value;
+
+  React.useEffect(() => {
+    if (hover !== null && hover >= data.length) setHover(null);
+  }, [data.length, hover]);
 
   return (
     <div className={cn("w-full", className)}>
-      <div className="flex items-end gap-2" style={{ height }} role="img" aria-label="Grafik batang">
+      <div
+        className="flex items-end gap-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
+        style={{ height }}
+        tabIndex={0}
+        role="group"
+        aria-label={ariaLabel ?? `Bar chart: ${summarize(data)}`}
+        onBlur={() => setHover(null)}
+        onKeyDown={(event) => {
+          const next = nextChartIndex(event, hover, data.length);
+          if (next === hover) return;
+          event.preventDefault();
+          setHover(next);
+        }}
+      >
+        <span className="sr-only" aria-live="polite">
+          {hover !== null && data[hover] ? `${data[hover]!.label}: ${data[hover]!.value}` : ""}
+        </span>
         {data.map((d, i) => {
           const pct = Math.max((d.value / max) * 100, 4);
           return (
@@ -401,6 +516,8 @@ export interface HorizontalBarChartProps {
   data: ChartPoint[];
   color?: string;
   className?: string;
+  /** Accessible name / description for the chart. */
+  ariaLabel?: string;
 }
 
 /** Horizontal bar chart with hover highlight. */
@@ -408,16 +525,36 @@ export function HorizontalBarChart({
   data,
   color = CHART_PALETTE[0],
   className,
+  ariaLabel,
 }: HorizontalBarChartProps) {
   const [hover, setHover] = React.useState<number | null>(null);
-  const max = Math.max(...data.map((d) => d.value), 1);
+  let max = 1;
+  for (const d of data) if (d.value > max) max = d.value;
+
+  React.useEffect(() => {
+    if (hover !== null && hover >= data.length) setHover(null);
+  }, [data.length, hover]);
 
   return (
     <div
-      className={cn("flex w-full flex-col gap-3", className)}
-      role="img"
-      aria-label="Horizontal bar chart"
+      className={cn(
+        "flex w-full flex-col gap-3 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong",
+        className,
+      )}
+      tabIndex={0}
+      role="group"
+      aria-label={ariaLabel ?? `Horizontal bar chart: ${summarize(data)}`}
+      onBlur={() => setHover(null)}
+      onKeyDown={(event) => {
+        const next = nextChartIndex(event, hover, data.length);
+        if (next === hover) return;
+        event.preventDefault();
+        setHover(next);
+      }}
     >
+      <span className="sr-only" aria-live="polite">
+        {hover !== null && data[hover] ? `${data[hover]!.label}: ${data[hover]!.value}` : ""}
+      </span>
       {data.map((d, i) => {
         const pct = Math.max((d.value / max) * 100, 4);
         const active = hover === i;
@@ -475,23 +612,59 @@ export interface StackedBarChartProps {
   data: StackDatum[];
   height?: number;
   className?: string;
+  /** Accessible name / description for the chart. */
+  ariaLabel?: string;
 }
 
 /** Stacked bar chart with a detail tooltip on hover. */
-export function StackedBarChart({ data, height = 180, className }: StackedBarChartProps) {
+export function StackedBarChart({
+  data,
+  height = 180,
+  className,
+  ariaLabel,
+}: StackedBarChartProps) {
   const [hover, setHover] = React.useState<number | null>(null);
   const totals = data.map((d) => d.segments.reduce((sum, s) => sum + s.value, 0));
-  const max = Math.max(...totals, 1);
+  let max = 1;
+  for (const total of totals) if (total > max) max = total;
   const names = Array.from(new Set(data.flatMap((d) => d.segments.map((s) => s.name))));
+
+  React.useEffect(() => {
+    if (hover !== null && hover >= data.length) setHover(null);
+  }, [data.length, hover]);
+
+  const summary =
+    ariaLabel ??
+    data
+      .map(
+        (d) =>
+          `${d.label}: ${d.segments.map((s) => `${s.name} ${s.value}`).join(", ")}`,
+      )
+      .join("; ");
 
   return (
     <div className={cn("w-full", className)}>
       <div
-        className="flex items-end gap-3"
+        className="flex items-end gap-3 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
         style={{ height }}
-        role="img"
-        aria-label="Stacked bar chart"
+        tabIndex={0}
+        role="group"
+        aria-label={summary}
+        onBlur={() => setHover(null)}
+        onKeyDown={(event) => {
+          const next = nextChartIndex(event, hover, data.length);
+          if (next === hover) return;
+          event.preventDefault();
+          setHover(next);
+        }}
       >
+        <span className="sr-only" aria-live="polite">
+          {hover !== null && data[hover]
+            ? `${data[hover]!.label}: ${data[hover]!.segments
+                .map((s) => `${s.name} ${s.value}`)
+                .join(", ")}`
+            : ""}
+        </span>
         {data.map((d, i) => {
           const total = totals[i] ?? 0;
           const active = hover === i;
@@ -575,11 +748,19 @@ export interface DonutChartProps {
   centerLabel?: string;
   /** Hide the legend. */
   hideLegend?: boolean;
+  /** Accessible name / description for the chart. */
+  ariaLabel?: string;
+  /** BCP-47 locale used to format the total. Default `en-US`. */
+  locale?: string;
 }
 
 /** Format the total value (no decimals). */
-function formatTotal(value: number): string {
-  return value.toLocaleString("en-US");
+function formatTotal(value: number, locale?: string): string {
+  try {
+    return new Intl.NumberFormat(locale ?? "en-US").format(value);
+  } catch {
+    return value.toLocaleString("en-US");
+  }
 }
 
 /** Donut chart: hovering a segment thickens its ring and swaps the center value. */
@@ -591,26 +772,50 @@ export function DonutChart({
   className,
   centerLabel = "Total",
   hideLegend = false,
+  ariaLabel,
+  locale,
 }: DonutChartProps) {
   const [hover, setHover] = React.useState<number | null>(null);
   const palette = colors ?? CHART_PALETTE;
-  const total = data.reduce((sum, d) => sum + d.value, 0) || 1;
+  const sum = data.reduce((acc, d) => acc + d.value, 0);
+  const total = sum || 1;
   const radius = 50 - thickness / 2;
   const circumference = 2 * Math.PI * radius;
+
+  React.useEffect(() => {
+    if (hover !== null && hover >= data.length) setHover(null);
+  }, [data.length, hover]);
 
   let offset = 0;
 
   const active = hover !== null ? data[hover] : undefined;
 
   return (
-    <div className={cn("flex flex-wrap items-center gap-5", className)}>
+    <div
+      className={cn(
+        "flex flex-wrap items-center gap-5 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong",
+        className,
+      )}
+      tabIndex={0}
+      role="group"
+      aria-label={ariaLabel ?? `Donut chart: ${summarize(data)}`}
+      onBlur={() => setHover(null)}
+      onKeyDown={(event) => {
+        const next = nextChartIndex(event, hover, data.length);
+        if (next === hover) return;
+        event.preventDefault();
+        setHover(next);
+      }}
+    >
+      <span className="sr-only" aria-live="polite">
+        {active ? `${active.label}: ${active.value}` : ""}
+      </span>
       <div className="relative shrink-0" style={{ width: size, height: size }}>
         <svg
           viewBox="0 0 100 100"
           width={size}
           height={size}
-          role="img"
-          aria-label="Donut chart"
+          aria-hidden
           onPointerLeave={() => setHover(null)}
         >
           <circle
@@ -639,9 +844,8 @@ export function DonutChart({
                 strokeDashoffset={-offset}
                 transform="rotate(-90 50 50)"
                 style={{
-                  transition: "stroke-width 120ms, opacity 120ms",
+                  transition: shouldReduceMotion() ? "none" : "stroke-width 120ms, opacity 120ms",
                   opacity: hover === null || activeSeg ? 1 : 0.5,
-                  cursor: "pointer",
                 }}
                 onPointerEnter={() => setHover(i)}
               />
@@ -652,7 +856,7 @@ export function DonutChart({
         </svg>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
           <span className="k-metric text-content">
-            {active ? active.value : formatTotal(total)}
+            {active ? active.value : formatTotal(sum, locale)}
           </span>
           <span className="max-w-[70%] truncate font-display text-[10px] font-semibold uppercase tracking-wider text-content-muted">
             {active ? active.label : centerLabel}
@@ -695,10 +899,18 @@ export interface SparklineProps {
   height?: number;
   color?: string;
   className?: string;
+  /** Accessible name / description for the chart. */
+  ariaLabel?: string;
 }
 
 /** Axis-less mini chart for use inside a metric card. */
-export function Sparkline({ data, height = 40, color = CHART_PALETTE[0], className }: SparklineProps) {
+export function Sparkline({
+  data,
+  height = 40,
+  color = CHART_PALETTE[0],
+  className,
+  ariaLabel,
+}: SparklineProps) {
   const gradientId = React.useId();
   const width = 160;
   const pad = 3;
@@ -723,7 +935,7 @@ export function Sparkline({ data, height = 40, color = CHART_PALETTE[0], classNa
       className={cn("block w-full", className)}
       style={{ height }}
       role="img"
-      aria-label="Sparkline"
+      aria-label={ariaLabel ?? `Sparkline: ${summarize(data)}`}
     >
       <defs>
         <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">

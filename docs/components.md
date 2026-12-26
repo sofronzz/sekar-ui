@@ -15,15 +15,17 @@ import { Button, DataTable, Plus } from "@sofronzz/sekar-ui";
 - `Input`, `Textarea`, `Label`
 - `SearchField` — icon + optional `shortcut`
 - `Select` (`SelectTrigger`, `SelectValue`, `SelectContent`, `SelectItem`) — Radix-based
-- `Combobox` — searchable select with keyboard navigation
-- `DateInput` — custom calendar, ISO `yyyy-mm-dd` value, auto-flips when near viewport edge
-- `TimeInput` — `HH:mm` picker
+- `Combobox` — searchable select with keyboard navigation; supports `name`,
+  standard `aria-*` props, `onBlur`, and announces the active option via
+  `aria-activedescendant`
+- `DateInput` — custom calendar, ISO `yyyy-mm-dd` value, auto-flips when near viewport edge; calendar grid follows the ARIA datepicker pattern (arrow/Home/End/PageUp/PageDown, Enter/Space, Escape restores focus); `name` submits the ISO value
+- `TimeInput` — `HH:mm` picker with labelled Hour/Minute listboxes, ArrowUp/Down/Home/End navigation, and Escape focus restore
 - `Checkbox` — checked / indeterminate / disabled
 - `Switch`, `ToggleButton` (`Toggle` is a deprecated alias)
 - `Progress`, `Separator`, `Skeleton`
 - `Spinner` — Sekar-style loading ring (ink outline + accent arc + pixel block); props `size`, `label`, `tone`: `accent` (default) | `current`
-- `FileUpload` — file upload dropzone + file list (`value`, `onChange(files)`, `accept`, `multiple`, `maxSizeMb`, `maxFiles`, `disabled`, `messages`)
-- `RichTextEditor` — dependency-free rich text editor (`value`, `onChange(html)`, `placeholder`, `readOnly`, `disabled`, `minHeight`); content styling via `.k-prose`/`.k-editor-content` and adapters for Quill/TinyMCE/Summernote
+- `FileUpload` — file upload dropzone + file list (`value`, `onChange(files)`, `accept`, `multiple`, `maxSizeMb`, `maxFiles`, `disabled`, `messages`, `onValidationError`); client validation is UX-only — re-validate on the server
+- `RichTextEditor` — dependency-free rich text editor (`value`, `onChange(html)`, `placeholder`, `readOnly`, `disabled`, `minHeight`, `sanitize`); externally supplied and dropped HTML is sanitized by default (`sanitize={false}` for trusted HTML); toolbar uses roving focus; inline link panel validates URLs
 - `Grid` & `GridItem` — responsive 12-column grid (`cols`, `sm/md/lg/xl`, `gap`, `span`)
 - `CodeBlock` — code block with language label + built-in copy button; `variant`: `panel` (default), `flat`; `labels` for localization
 
@@ -39,7 +41,8 @@ import { Button, DataTable, Plus } from "@sofronzz/sekar-ui";
   `page`/`onPageChange`, `pageSize`/`onPageSizeChange`,
   `search`/`onSearchChange`, `filterValues`/`onFilterChange`) or driven by the
   server with `manualSorting`, `manualPagination`, `manualFiltering`, and
-  `totalRows`.
+  `totalRows`. Accessible `caption`/`aria-label`, `defaultPageSize`, loading
+  `aria-busy`, and a development warning when `selectable` is used without `rowKey`.
 - `MetricCard`, `Card` (+ `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`)
 - `Pagination`, `NavigationItem`
 - `Tabs` (`TabsList`, `TabsTrigger`, `TabsContent`) — keyboard accessible
@@ -51,7 +54,9 @@ import { Button, DataTable, Plus } from "@sofronzz/sekar-ui";
 
 `AreaChart`, `LineChart`, `BarChart`, `HorizontalBarChart`, `StackedBarChart`,
 `DonutChart`, `Sparkline`, `CHART_PALETTE` — lightweight SVG/HTML charts with
-hover tooltips and guide lines.
+hover tooltips and guide lines. Charts accept `ariaLabel`, expose a text summary
+of their data, and support Arrow/Home/End keyboard inspection; `DonutChart`
+accepts `locale` and renders `0` for empty data.
 
 ## Disclosure & carousel
 
@@ -62,11 +67,11 @@ hover tooltips and guide lines.
 ## Feedback & overlays
 
 - `Alert` (`AlertTitle`, `AlertDescription`, `AlertAction`) — single unified alert. Props: `variant`: `info` | `success` | `warning` | `danger`, `title`, `description`, `action`, `onClose`, `closeLabel`, `icon` (default `true`); or compose children with `AlertTitle`/`AlertDescription`/`AlertAction`. Replaces the former `InformationAlert` and `FeedbackBanner`.
-- `Dialog` (`DialogTrigger`, `DialogContent`, `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogFooter`)
-- `Sheet` (`SheetTrigger`, `SheetContent`, `SheetHeader`, `SheetTitle`, `SheetDescription`, `SheetFooter`)
-- `DropdownMenu` (`DropdownMenuTrigger`, `DropdownMenuContent`, `DropdownMenuItem`, `DropdownMenuLabel`, `DropdownMenuSeparator`, `DropdownMenuShortcut`)
+- `Dialog` (`DialogTrigger`, `DialogContent`, `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogFooter`) — `DialogContent` accepts `closeLabel` and `hideClose`
+- `Sheet` (`SheetTrigger`, `SheetContent`, `SheetHeader`, `SheetTitle`, `SheetDescription`, `SheetFooter`) — `SheetContent` accepts `closeLabel` and `hideClose`
+- `DropdownMenu` (`DropdownMenuTrigger`, `DropdownMenuContent`, `DropdownMenuItem`, `DropdownMenuLabel`, `DropdownMenuSeparator`, `DropdownMenuShortcut`, `DropdownMenuSubTrigger`, `DropdownMenuSubContent`, `DropdownMenuRadioGroup`, `DropdownMenuRadioItem`, `DropdownMenuCheckboxItem`, `DropdownMenuItemIndicator`)
 - `Tooltip` (`TooltipProvider`, `TooltipTrigger`, `TooltipContent`)
-- `ToastProvider` + `useToast()`
+- `ToastProvider` + `useToast()` — `ToastProvider` accepts `maxToasts` and `messages` (`notifications`, `dismiss`); toasts pause on hover/focus and accept `duration: 0` to stay until dismissed
 
 > Overlay components require the relevant provider at the app root
 > (`ToastProvider`, `TooltipProvider`) and must be used inside a client

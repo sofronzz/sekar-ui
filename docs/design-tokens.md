@@ -15,7 +15,8 @@ Run `bun run tokens:build` after editing. Outputs:
 The `@sofronzz/sekar-ui/styles.css` bundle inlines tokens, base reset/typography and
 surface CSS (`packages/surface/src/`) along with the bundled fonts and compiled
 component utilities. Consumers do not need Tailwind unless they want to extend it
-themselves.
+themselves. The Tailwind preset includes `tailwindcss-animate` for overlay enter/
+exit utilities.
 
 ## Token groups
 
@@ -26,8 +27,10 @@ themselves.
 - `font`, `fontSize`, `fontWeight`, `lineHeight`, `letterSpacing` — typography
   (Fredoka display, Plus Jakarta Sans body)
 - `pop` / `elevation` — hard offset shadows (`--k-pop-sm` … `--k-pop-xxl`)
-- `z` — z-index scale
-- `gradient` — accent/background gradients
+- `z` — z-index scale (`base`, `nav`, `overlay`, `modal`, `popover`, `tooltip`, `toast`);
+  overlays portaled from inside a modal use `popover`/`tooltip`
+- `gradient` — accent gradients (`accent`, `accentSoft`)
+- `space` — spacing scale, exposed to the Tailwind preset as `spacing`
 
 ## Color highlights
 

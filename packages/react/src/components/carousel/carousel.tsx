@@ -79,8 +79,20 @@ export interface CarouselProps extends React.HTMLAttributes<HTMLDivElement> {
  * `CarouselDots` manually.
  */
 export const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
-  ({ loop = false, labels, controls = "none", children, className, ...props }, ref) => {
+  (
+    {
+      loop = false,
+      labels,
+      controls = "none",
+      children,
+      className,
+      "aria-label": ariaLabel,
+      ...props
+    },
+    ref,
+  ) => {
     const scrollRef = React.useRef<HTMLDivElement | null>(null);
+    const rafRef = React.useRef<number | null>(null);
     const [canPrev, setCanPrev] = React.useState(false);
     const [canNext, setCanNext] = React.useState(false);
     const [count, setCount] = React.useState(0);
@@ -131,19 +143,46 @@ export const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
       const track = scrollRef.current;
       if (!track) return;
       update();
-      track.addEventListener("scroll", update, { passive: true });
-      window.addEventListener("resize", update);
+      const scheduleUpdate = () => {
+        if (rafRef.current !== null) return;
+        if (typeof requestAnimationFrame !== "function") {
+          update();
+          return;
+        }
+        rafRef.current = requestAnimationFrame(() => {
+          rafRef.current = null;
+          update();
+        });
+      };
+      const onResize = () => scheduleUpdate();
+      track.addEventListener("scroll", scheduleUpdate, { passive: true });
+      window.addEventListener("resize", onResize);
       let observer: ResizeObserver | undefined;
       if (typeof ResizeObserver !== "undefined") {
-        observer = new ResizeObserver(update);
+        observer = new ResizeObserver(onResize);
         observer.observe(track);
       }
       return () => {
-        track.removeEventListener("scroll", update);
-        window.removeEventListener("resize", update);
+        track.removeEventListener("scroll", scheduleUpdate);
+        window.removeEventListener("resize", onResize);
         observer?.disconnect();
+        if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
       };
     }, [update]);
+
+    const scrollBehavior = React.useCallback<
+      () => ScrollBehavior
+    >(() => {
+      if (
+        typeof window !== "undefined" &&
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        return "auto";
+      }
+      return "smooth";
+    }, []);
 
     const step = React.useCallback(
       (direction: 1 | -1) => {
@@ -154,9 +193,9 @@ export const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
         const first = items[0]!;
         const second = items[1];
         const distance = second ? second.offsetLeft - first.offsetLeft : first.offsetWidth;
-        track.scrollBy({ left: direction * distance, behavior: "smooth" });
+        track.scrollBy({ left: direction * distance, behavior: scrollBehavior() });
       },
-      [getItems],
+      [getItems, scrollBehavior],
     );
 
     const scrollPrev = React.useCallback(() => {
@@ -164,22 +203,22 @@ export const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
       if (!track) return;
       if (!loop && !canPrev) return;
       if (loop && !canPrev) {
-        track.scrollTo({ left: track.scrollWidth, behavior: "smooth" });
+        track.scrollTo({ left: track.scrollWidth, behavior: scrollBehavior() });
         return;
       }
       step(-1);
-    }, [loop, canPrev, step]);
+    }, [loop, canPrev, step, scrollBehavior]);
 
     const scrollNext = React.useCallback(() => {
       const track = scrollRef.current;
       if (!track) return;
       if (!loop && !canNext) return;
       if (loop && !canNext) {
-        track.scrollTo({ left: 0, behavior: "smooth" });
+        track.scrollTo({ left: 0, behavior: scrollBehavior() });
         return;
       }
       step(1);
-    }, [loop, canNext, step]);
+    }, [loop, canNext, step, scrollBehavior]);
 
     const goTo = React.useCallback(
       (index: number) => {
@@ -189,9 +228,12 @@ export const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
         const target = items[index];
         const first = items[0];
         if (!target || !first) return;
-        track.scrollTo({ left: target.offsetLeft - first.offsetLeft, behavior: "smooth" });
+        track.scrollTo({
+          left: target.offsetLeft - first.offsetLeft,
+          behavior: scrollBehavior(),
+        });
       },
-      [getItems],
+      [getItems, scrollBehavior],
     );
 
     const context = React.useMemo<CarouselContextValue>(
@@ -219,6 +261,7 @@ export const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
           ref={ref}
           role="region"
           aria-roledescription="carousel"
+          aria-label={ariaLabel ?? "Carousel"}
           data-slot="carousel"
           className={cn("relative", className)}
           {...props}
@@ -242,7 +285,7 @@ export interface CarouselContentProps extends React.HTMLAttributes<HTMLDivElemen
 
 /** Horizontal scroll track with scroll-snap. */
 export const CarouselContent = React.forwardRef<HTMLDivElement, CarouselContentProps>(
-  ({ className, ...props }, ref) => {
+  ({ className, onKeyDown, ...props }, ref) => {
     const ctx = useCarouselContext("CarouselContent");
     return (
       <div
@@ -251,8 +294,29 @@ export const CarouselContent = React.forwardRef<HTMLDivElement, CarouselContentP
           if (typeof ref === "function") ref(node);
           else if (ref) (ref as React.MutableRefObject<HTMLDivElement | null>).current = node;
         }}
+        tabIndex={0}
         data-slot="carousel-content"
-        className={cn("flex touch-pan-x snap-x snap-mandatory overflow-x-auto", className)}
+        onKeyDown={(event) => {
+          onKeyDown?.(event);
+          if (event.defaultPrevented) return;
+          if (event.key === "ArrowLeft") {
+            event.preventDefault();
+            ctx.scrollPrev();
+          } else if (event.key === "ArrowRight") {
+            event.preventDefault();
+            ctx.scrollNext();
+          } else if (event.key === "Home") {
+            event.preventDefault();
+            ctx.goTo(0);
+          } else if (event.key === "End") {
+            event.preventDefault();
+            ctx.goTo(ctx.count - 1);
+          }
+        }}
+        className={cn(
+          "flex touch-pan-x snap-x snap-mandatory overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong",
+          className,
+        )}
         {...props}
       />
     );
@@ -357,11 +421,16 @@ export const CarouselDots = React.forwardRef<HTMLDivElement, CarouselDotsProps>(
             aria-label={`${ctx.labels.goTo} ${index + 1}`}
             aria-current={index === ctx.current ? "true" : undefined}
             onClick={() => ctx.goTo(index)}
-            className={cn(
-              "h-2.5 w-2.5 rounded-full border-2 border-border-strong transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong",
-              index === ctx.current ? "bg-accent" : "bg-surface hover:bg-surface-alt",
-            )}
-          />
+            className="inline-flex h-6 w-6 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
+          >
+            <span
+              aria-hidden
+              className={cn(
+                "block h-2.5 w-2.5 rounded-full border-2 border-border-strong transition-colors",
+                index === ctx.current ? "bg-accent" : "bg-surface hover:bg-surface-alt",
+              )}
+            />
+          </button>
         ))}
       </div>
     );

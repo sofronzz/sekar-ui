@@ -17,7 +17,13 @@ jobs:
       - run: bun run typecheck
       - run: bun run test
       - run: bun run build
+      - name: Verify build artifacts
+        run: |
+          test -f packages/ui/dist/index.d.ts
+          grep -q '"use client"' packages/ui/dist/index.js
+          test -f packages/ui/dist/styles.css
+          grep -q '@keyframes' packages/ui/dist/styles.css
       - name: Install Playwright Chromium
         working-directory: packages/ui
         run: ./node_modules/.bin/playwright install --with-deps chromium
-      - run: bun run test:browser
+      - run: bun --filter @sofronzz/sekar-ui test:browser

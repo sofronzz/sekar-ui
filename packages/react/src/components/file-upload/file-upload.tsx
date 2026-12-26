@@ -52,6 +52,8 @@ export interface FileUploadProps
   showFileList?: boolean;
   /** `name` attribute for the file input (useful for native form submission). */
   name?: string;
+  /** Called with the validation error messages whenever they change. */
+  onValidationError?: (errors: string[]) => void;
 }
 
 const DEFAULT_MESSAGES: Required<FileUploadMessages> = {
@@ -110,6 +112,11 @@ function template(text: string, vars: Record<string, string | number>): string {
  *
  * Supports controlled (`value` + `onChange`) and uncontrolled (`defaultValue`)
  * modes. Accepts click, drag & drop, and keyboard via the choose-file button.
+ *
+ * Security note: `accept` and `maxSizeMb` validation runs in the browser for
+ * UX only — both file MIME types and sizes are client-controlled. Always
+ * re-validate type, size, and count on the server before storing or serving
+ * uploaded files.
  */
 export const FileUpload = React.forwardRef<HTMLDivElement, FileUploadProps>(
   (
@@ -128,15 +135,19 @@ export const FileUpload = React.forwardRef<HTMLDivElement, FileUploadProps>(
       messages,
       showFileList = true,
       name,
+      onValidationError,
       className,
       ...props
     },
     ref,
   ) => {
     const inputId = React.useId();
+    const errorId = React.useId();
     const inputRef = React.useRef<HTMLInputElement | null>(null);
     const [uncontrolled, setUncontrolled] = React.useState<File[]>(defaultValue);
     const files = controlled ?? uncontrolled;
+    const filesRef = React.useRef(files);
+    filesRef.current = files;
     const [dragging, setDragging] = React.useState(false);
     const [errors, setErrors] = React.useState<string[]>([]);
 
@@ -145,6 +156,11 @@ export const FileUpload = React.forwardRef<HTMLDivElement, FileUploadProps>(
     const commit = (next: File[]) => {
       if (controlled === undefined) setUncontrolled(next);
       onChange?.(next);
+    };
+
+    const publishErrors = (nextErrors: string[]) => {
+      setErrors(nextErrors);
+      onValidationError?.(nextErrors);
     };
 
     const addFiles = (incoming: FileList | File[]) => {
@@ -168,22 +184,29 @@ export const FileUpload = React.forwardRef<HTMLDivElement, FileUploadProps>(
       }
 
       if (accepted.length === 0) {
-        setErrors(nextErrors);
+        publishErrors(nextErrors);
         return;
       }
 
+      const current = filesRef.current;
       let next: File[];
       if (multiple) {
-        next = [...files, ...accepted];
+        next = [...current, ...accepted];
         if (maxFiles !== undefined && next.length > maxFiles) {
           next = next.slice(0, maxFiles);
           nextErrors.push(template(msg.maxFiles, { maxFiles }));
         }
       } else {
+        if (maxFiles !== undefined && maxFiles < 1) {
+          nextErrors.push(template(msg.maxFiles, { maxFiles }));
+          publishErrors(nextErrors);
+          return;
+        }
         next = [accepted[0]!];
       }
 
-      setErrors(nextErrors);
+      publishErrors(nextErrors);
+      filesRef.current = next;
       commit(next);
     };
 
@@ -197,7 +220,7 @@ export const FileUpload = React.forwardRef<HTMLDivElement, FileUploadProps>(
       event.target.value = "";
     };
 
-    const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
+    const handleDrop = (event: React.DragEvent<HTMLElement>) => {
       event.preventDefault();
       setDragging(false);
       if (event.dataTransfer?.files) addFiles(event.dataTransfer.files);
@@ -205,8 +228,10 @@ export const FileUpload = React.forwardRef<HTMLDivElement, FileUploadProps>(
 
     const removeAt = (index: number) => {
       if (disabled) return;
-      setErrors([]);
-      commit(files.filter((_, i) => i !== index));
+      publishErrors([]);
+      const next = filesRef.current.filter((_, i) => i !== index);
+      filesRef.current = next;
+      commit(next);
     };
 
     return (
@@ -216,14 +241,24 @@ export const FileUpload = React.forwardRef<HTMLDivElement, FileUploadProps>(
         className={cn("flex flex-col gap-2", className)}
         {...props}
       >
-        <div
+        <label
+          htmlFor={inputId}
           data-slot="file-upload-dropzone"
-          onClick={openPicker}
+          onClick={(event) => {
+            if (disabled) return;
+            const target = event.target as HTMLElement;
+            if (target.closest("button, input")) return;
+            event.preventDefault();
+            openPicker();
+          }}
           onDragOver={(event) => {
             event.preventDefault();
             if (!disabled) setDragging(true);
           }}
-          onDragLeave={() => setDragging(false)}
+          onDragLeave={(event) => {
+            if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
+            setDragging(false);
+          }}
           onDrop={handleDrop}
           className={cn(
             "k-panel-alt flex cursor-pointer flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed px-4 py-6 text-center transition-[border-color,background-color,box-shadow] duration-150 focus-within:border-accent-strong focus-within:shadow-pop-lg",
@@ -240,7 +275,8 @@ export const FileUpload = React.forwardRef<HTMLDivElement, FileUploadProps>(
             multiple={multiple}
             disabled={disabled}
             onChange={handleInputChange}
-            onClick={(event) => event.stopPropagation()}
+            aria-describedby={errors.length > 0 ? errorId : undefined}
+            aria-invalid={errors.length > 0 || undefined}
             aria-hidden="true"
             className="sr-only"
             tabIndex={-1}
@@ -276,16 +312,17 @@ export const FileUpload = React.forwardRef<HTMLDivElement, FileUploadProps>(
             variant="primary"
             disabled={disabled}
             onClick={(event) => {
+              event.preventDefault();
               event.stopPropagation();
               openPicker();
             }}
           >
             {buttonLabel ?? msg.button}
           </Button>
-        </div>
+        </label>
 
         {errors.length > 0 ? (
-          <div role="alert" className="flex flex-col gap-1">
+          <div id={errorId} role="alert" className="flex flex-col gap-1">
             {errors.map((error, index) => (
               <p key={index} className="text-xs font-semibold text-danger-text">
                 {error}

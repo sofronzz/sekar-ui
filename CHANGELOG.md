@@ -2,6 +2,59 @@
 
 All notable changes to Sekar are documented here.
 
+## [Unreleased]
+
+### Security
+
+- **RichTextEditor sanitization hardened** — `sanitizeRichText` now strips ASCII
+  control characters before URL protocol checks, allowlists `http:`/`https:`
+  (`mailto:`/`tel:` for links), uses per-tag attribute allowlists, limits
+  nesting/node count, and fails closed when `DOMParser` is unavailable.
+  Dropped HTML and externally supplied `value`/`defaultValue` are sanitized by
+  default (`sanitize={false}` opts out for trusted HTML).
+- **RichTextEditor link insertion** — replaced `window.prompt` + raw
+  `insertHTML` with an inline accessible link panel that validates URLs and
+  escapes anchor text.
+- **FileUpload trust boundary** — documented that `accept`/`maxSizeMb` are UX
+  validation only and must be re-validated on the server.
+
+### Fixed
+
+- **Overlay stacking** — Select, DropdownMenu, Combobox and popovers now render
+  above Dialog/Sheet via new `--k-z-popover` / `--k-z-tooltip` tokens.
+- **Dead animations** — Tailwind preset now includes `tailwindcss-animate` so
+  dialog/sheet/select/dropdown/tooltip/toast enter/exit animations work, with
+  `motion-reduce` guards.
+- **SekarProvider** — SSR-safe effect (no `useLayoutEffect` warning), nested
+  providers compose and restore in any unmount order, theme serialization
+  memoized, `createSekarTheme` no longer lets explicit `undefined` erase
+  derived tokens.
+- **Accessibility** — Combobox `aria-activedescendant`/listbox wiring; DateInput
+  calendar grid with roving tabindex, arrow/Home/End/PageUp/PageDown navigation,
+  focus restore, strict ISO parsing, hidden ISO form value; TimeInput labelled
+  listboxes with keyboard navigation; Toast pause-on-hover/focus, timer cleanup,
+  max stack and live region; Accordion/Collapsible `forceMount` closed content
+  is `inert`/`aria-hidden`; Carousel keyboard track, 24px dot targets, rAF
+  throttling and reduced-motion scroll; Progress forwards ARIA attributes to the
+  progressbar; Charts expose data summaries, keyboard navigation, locale-aware
+  totals, and empty donuts render `0`.
+- **DataTable** — caption/`aria-label`, `aria-busy`, `defaultPageSize`, selection
+  pruning, no mount-time `onSelectionChange`, stable sort/filter columns,
+  locale-stable collation, `rowKey` development warning, loading skeleton row
+  count uses active page size, controlled search applies when search field is
+  hidden, collision-safe filter sentinel.
+- **Tokens/build** — `--k-gradient-accent-soft` defined, `space` scale exposed
+  to Tailwind preset, duplicate `:root` block removed from `styles.css`,
+  `@sekar/*` devDependencies no longer use the `workspace:` protocol for npm
+  publish, `packages/ui` build regenerates tokens first, CI asserts build
+  artifacts and avoids a duplicate build.
+- **Dialog/Sheet** — `closeLabel` and `hideClose` props, 32px close hit target.
+- **DropdownMenu** — added `SubTrigger`, `SubContent`, `RadioItem`,
+  `CheckboxItem`, `ItemIndicator` exports; shortcuts are `aria-hidden`.
+- **New tests** — sanitizer/XSS matrix, provider SSR/nesting, Combobox,
+  DateInput, TimeInput, Toast, Charts, disclosure inertness, DataTable and
+  FileUpload regressions.
+
 ## [1.3.0] — 2026-12-26
 
 Stable release of the 1.3.0 line (supersedes `1.3.0-beta.1`).

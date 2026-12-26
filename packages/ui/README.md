@@ -123,6 +123,11 @@ You can still import `@sofronzz/sekar-ui/styles.css` for tokens/base CSS.
 
 - Passing only `accent` to `SekarProvider` automatically derives the remaining
   accent tokens.
+- `SekarProvider` applies CSS variables on mount and restores them on unmount.
+  Nested providers compose in mount order and restore the parent theme in any
+  unmount order. The provider is SSR-safe (no `useLayoutEffect` warning); to
+  avoid a theme flash on the server, emit the `themeToCssVars(theme)` map in
+  your root stylesheet/markup.
 - Light theme, single accent, 10px radius, hard pop shadows are the default
   Sekar v1 visual language.
 - `"use client"` is set on the package entry for Next.js app router.

@@ -60,7 +60,7 @@ export const SelectContent = React.forwardRef<
       sideOffset={sideOffset}
       data-slot="select-content"
       className={cn(
-        "k-panel relative z-[var(--k-z-overlay)] max-h-72 min-w-[8rem] overflow-hidden rounded-md text-content data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0",
+        "k-panel relative z-[var(--k-z-popover)] max-h-72 min-w-[8rem] overflow-hidden rounded-md text-content data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 motion-reduce:animate-none",
         className,
       )}
       {...props}

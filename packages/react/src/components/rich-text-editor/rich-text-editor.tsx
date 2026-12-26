@@ -19,6 +19,12 @@ export interface RichTextEditorProps
   readOnly?: boolean;
   /** Minimum content area height (px or CSS length). Default 180. */
   minHeight?: number | string;
+  /**
+   * Sanitize externally supplied HTML (`value` / `defaultValue`) and dropped
+   * content before it enters the editor. Defaults to `true`. Set to `false`
+   * only when you fully trust the HTML source.
+   */
+  sanitize?: boolean;
 }
 
 type ToolbarAction =
@@ -72,62 +78,189 @@ const TOOLBAR: ToolbarButton[][] = [
   ],
 ];
 
-const ALLOWED_TAGS = new Set([
-  "P", "BR", "STRONG", "B", "EM", "I", "U", "S", "STRIKE", "DEL",
-  "H1", "H2", "H3", "H4", "H5", "H6", "UL", "OL", "LI", "BLOCKQUOTE",
-  "PRE", "CODE", "A", "IMG", "HR", "TABLE", "THEAD", "TBODY", "TR", "TH", "TD",
+const ALLOWED_TAG_ATTRS: Record<string, ReadonlySet<string>> = {
+  P: new Set(),
+  BR: new Set(),
+  STRONG: new Set(),
+  B: new Set(),
+  EM: new Set(),
+  I: new Set(),
+  U: new Set(),
+  S: new Set(),
+  STRIKE: new Set(),
+  DEL: new Set(),
+  H1: new Set(),
+  H2: new Set(),
+  H3: new Set(),
+  H4: new Set(),
+  H5: new Set(),
+  H6: new Set(),
+  UL: new Set(),
+  OL: new Set(),
+  LI: new Set(),
+  BLOCKQUOTE: new Set(),
+  PRE: new Set(),
+  CODE: new Set(),
+  HR: new Set(),
+  A: new Set(["href", "title", "target", "rel"]),
+  IMG: new Set(["src", "alt", "title"]),
+  TABLE: new Set(),
+  THEAD: new Set(),
+  TBODY: new Set(),
+  TR: new Set(),
+  TH: new Set(["colspan", "rowspan"]),
+  TD: new Set(["colspan", "rowspan"]),
+};
+
+const DANGEROUS_TAGS = new Set([
+  "SCRIPT",
+  "STYLE",
+  "IFRAME",
+  "OBJECT",
+  "EMBED",
+  "LINK",
+  "META",
+  "FORM",
+  "INPUT",
+  "BUTTON",
+  "TEXTAREA",
+  "SELECT",
+  "SVG",
+  "MATH",
+  "BASE",
 ]);
 
-const SAFE_ATTRS = new Set(["href", "src", "alt", "title", "target", "rel", "colspan", "rowspan"]);
+const SAFE_HREF_PROTOCOLS = new Set(["http:", "https:", "mailto:", "tel:"]);
+const SAFE_SRC_PROTOCOLS = new Set(["http:", "https:"]);
+
+/** Maximum element nesting and node count accepted by the sanitizer. */
+const MAX_SANITIZE_DEPTH = 100;
+const MAX_SANITIZE_NODES = 5000;
 
 /**
- * Sanitize pasted HTML so it is safe to render in the editor.
+ * Normalize and validate a URL against an allowlist of protocols.
  *
- * Removes dangerous elements (script/style/iframe/object/embed), unknown tags
- * (their text content is kept), plus `on*` attributes and `javascript:` URLs.
+ * ASCII control characters and whitespace are stripped everywhere first
+ * (browsers ignore them when resolving URLs, which is how `java\tscript:`
+ * bypasses naive checks). Relative URLs are allowed; any other scheme must be
+ * in the allowlist for the given attribute kind.
+ *
+ * @param raw Raw attribute value.
+ * @param kind Whether the URL is used as `href` or `src`.
+ * @returns The normalized URL, or `null` when it must be rejected.
+ */
+function sanitizeUrl(raw: string, kind: "href" | "src"): string | null {
+  // Strip ASCII control characters (0x00-0x1F, 0x7F) and surrounding whitespace.
+  const cleaned = raw.replace(/[\u0000-\u001f\u007f]+/g, "").trim();
+  if (!cleaned) return null;
+
+  const schemeMatch = cleaned.match(/^([a-z][a-z0-9+.-]*):/i);
+  if (!schemeMatch) return cleaned; // relative URL (path, fragment, query, ./x, //host)
+
+  const scheme = `${schemeMatch[1]!.toLowerCase()}:`;
+  const allowed = kind === "href" ? SAFE_HREF_PROTOCOLS : SAFE_SRC_PROTOCOLS;
+  return allowed.has(scheme) ? cleaned : null;
+}
+
+/** Escape text for safe inclusion in an HTML string. */
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+/** Lift all children of `el` into its parent, then remove `el`. */
+function unwrapElement(el: Element): void {
+  const parent = el.parentNode;
+  if (!parent) {
+    el.remove();
+    return;
+  }
+  while (el.firstChild) parent.insertBefore(el.firstChild, el);
+  el.remove();
+}
+
+/**
+ * Sanitize HTML so it is safe to render inside the editor.
+ *
+ * Removes dangerous elements (script/style/iframe/object/embed/form controls),
+ * unknown tags (their text content is kept), attributes that are not allowed
+ * for the specific tag, and unsafe URL schemes (`javascript:`, `data:`,
+ * `vbscript:`, …). Fails closed: when `DOMParser` is unavailable the function
+ * returns an empty string instead of raw HTML.
+ *
  * This is only a baseline layer; consumers must still sanitize on the server.
  *
- * @param html Raw pasted HTML.
+ * @param html Raw HTML.
  * @returns Clean HTML that is safe to insert into the editor.
  */
 export function sanitizeRichText(html: string): string {
-  if (typeof DOMParser === "undefined") return html;
+  if (typeof DOMParser === "undefined") return "";
   const doc = new DOMParser().parseFromString(`<div>${html}</div>`, "text/html");
   const root = doc.body.firstElementChild;
   if (!root) return "";
 
-  const clean = (node: Element) => {
-    for (const child of Array.from(node.children)) {
-      const tag = child.tagName;
-      if (["SCRIPT", "STYLE", "IFRAME", "OBJECT", "EMBED", "LINK", "META"].includes(tag)) {
-        child.remove();
+  const budget = { count: 0 };
+
+  const cleanTree = (parent: Node, depth: number): void => {
+    if (depth > MAX_SANITIZE_DEPTH) {
+      while (parent.firstChild) parent.removeChild(parent.firstChild);
+      return;
+    }
+    for (const child of Array.from(parent.childNodes)) {
+      if (child.nodeType === 8) {
+        // Comment node.
+        child.parentNode?.removeChild(child);
         continue;
       }
-      clean(child);
-      if (!ALLOWED_TAGS.has(tag)) {
-        const parent = child.parentNode;
-        if (parent) {
-          while (child.firstChild) parent.insertBefore(child.firstChild, child);
-          child.remove();
+      if (child.nodeType !== 1) continue;
+      const el = child as Element;
+      budget.count += 1;
+      if (budget.count > MAX_SANITIZE_NODES) {
+        el.remove();
+        continue;
+      }
+      if (DANGEROUS_TAGS.has(el.tagName)) {
+        el.remove();
+        continue;
+      }
+      cleanTree(el, depth + 1);
+
+      const allowedAttrs = ALLOWED_TAG_ATTRS[el.tagName];
+      if (!allowedAttrs) {
+        unwrapElement(el);
+        continue;
+      }
+
+      for (const attr of Array.from(el.attributes)) {
+        const name = attr.name.toLowerCase();
+        if (!allowedAttrs.has(name)) {
+          el.removeAttribute(attr.name);
           continue;
         }
-      }
-      for (const attr of Array.from(child.attributes)) {
-        const name = attr.name.toLowerCase();
-        const value = attr.value.trim().toLowerCase();
-        if (!SAFE_ATTRS.has(name)) {
-          child.removeAttribute(attr.name);
-        } else if ((name === "href" || name === "src") && value.startsWith("javascript:")) {
-          child.removeAttribute(attr.name);
+        if (name === "href") {
+          const safe = sanitizeUrl(attr.value, "href");
+          if (safe) el.setAttribute("href", safe);
+          else el.removeAttribute("href");
+        } else if (name === "src") {
+          const safe = sanitizeUrl(attr.value, "src");
+          if (safe) el.setAttribute("src", safe);
+          else el.removeAttribute("src");
+        } else if (name === "target") {
+          if (attr.value.toLowerCase() !== "_blank") el.removeAttribute("target");
         }
       }
-      if (tag === "A") {
-        child.setAttribute("rel", "noopener noreferrer");
+
+      if (el.tagName === "A") {
+        el.setAttribute("rel", "noopener noreferrer");
       }
     }
   };
 
-  clean(root);
+  cleanTree(root, 0);
   return root.innerHTML;
 }
 
@@ -169,8 +302,9 @@ function queryBlock(): string {
  * Content is an HTML string that can be rendered outside the editor using the
  * `.k-prose` / `.k-editor-content` classes.
  *
- * Security note: the generated HTML is not sanitized for storage; sanitize on
- * the server before rendering content from other users.
+ * Security note: externally supplied and dropped HTML is sanitized with
+ * {@link sanitizeRichText} by default (`sanitize` prop). Stored HTML should
+ * still be sanitized on the server before rendering content from other users.
  */
 export const RichTextEditor = React.forwardRef<HTMLDivElement, RichTextEditorProps>(
   (
@@ -182,8 +316,14 @@ export const RichTextEditor = React.forwardRef<HTMLDivElement, RichTextEditorPro
       disabled = false,
       readOnly = false,
       minHeight = 180,
+      sanitize = true,
       className,
+      id,
       "aria-label": ariaLabel = "Rich text editor",
+      "aria-describedby": ariaDescribedBy,
+      "aria-invalid": ariaInvalid,
+      "aria-required": ariaRequired,
+      "aria-labelledby": ariaLabelledBy,
       ...props
     },
     ref,
@@ -193,6 +333,11 @@ export const RichTextEditor = React.forwardRef<HTMLDivElement, RichTextEditorPro
     const html = controlled ?? uncontrolled;
     const [active, setActive] = React.useState<Record<string, boolean>>({});
     const [block, setBlock] = React.useState("");
+    const [linkOpen, setLinkOpen] = React.useState(false);
+    const [linkUrl, setLinkUrl] = React.useState("https://");
+    const [linkError, setLinkError] = React.useState<string | null>(null);
+    const savedRangeRef = React.useRef<Range | null>(null);
+    const linkInputRef = React.useRef<HTMLInputElement | null>(null);
     const editable = !disabled && !readOnly;
 
     const setEditorRef = React.useCallback(
@@ -205,13 +350,14 @@ export const RichTextEditor = React.forwardRef<HTMLDivElement, RichTextEditorPro
     );
 
     // Sync external HTML into the DOM only when different (prevents caret jumps).
+    // Externally supplied content is sanitized unless the consumer opts out.
     React.useEffect(() => {
       const el = editorRef.current;
       if (!el) return;
-      if (el.innerHTML !== html) {
-        el.innerHTML = html;
-      }
-    }, [html]);
+      if (el.innerHTML === html) return;
+      const next = sanitize ? sanitizeRichText(html) : html;
+      if (el.innerHTML !== next) el.innerHTML = next;
+    }, [html, sanitize]);
 
     const syncFromEditor = React.useCallback(() => {
       const el = editorRef.current;
@@ -277,17 +423,15 @@ export const RichTextEditor = React.forwardRef<HTMLDivElement, RichTextEditorPro
           exec("formatBlock", block === "pre" ? "<p>" : "<pre>");
           break;
         case "link": {
-          const selection = document.getSelection();
-          const selectedText = selection?.toString() ?? "";
-          const url =
-            typeof window !== "undefined" && typeof window.prompt === "function"
-              ? window.prompt("URL", "https://")
-              : null;
-          if (url && selectedText) {
-            exec("createLink", url);
-          } else if (url) {
-            exec("insertHTML", `<a href="${url.replace(/"/g, "&quot;")}">${url}</a>`);
+          if (typeof document !== "undefined") {
+            const selection = document.getSelection();
+            if (selection && selection.rangeCount > 0) {
+              savedRangeRef.current = selection.getRangeAt(0).cloneRange();
+            }
           }
+          setLinkUrl("https://");
+          setLinkError(null);
+          setLinkOpen(true);
           break;
         }
         case "clear":
@@ -305,17 +449,94 @@ export const RichTextEditor = React.forwardRef<HTMLDivElement, RichTextEditorPro
       refreshState();
     };
 
-    const handlePaste = (event: React.ClipboardEvent<HTMLDivElement>) => {
-      if (!editable) return;
-      event.preventDefault();
-      const htmlData = event.clipboardData.getData("text/html");
-      const textData = event.clipboardData.getData("text/plain");
+    const insertSanitizedFragment = (htmlData: string, textData: string) => {
       if (htmlData) {
         exec("insertHTML", sanitizeRichText(htmlData));
       } else if (textData) {
         exec("insertText", textData);
       }
+      refreshState();
       syncFromEditor();
+    };
+
+    // Focus the inline link URL field when it opens.
+    React.useEffect(() => {
+      if (!linkOpen) return;
+      linkInputRef.current?.focus();
+      linkInputRef.current?.select();
+    }, [linkOpen]);
+
+    const closeLinkPanel = () => {
+      setLinkOpen(false);
+      setLinkError(null);
+      focusEditor();
+    };
+
+    const applyLink = () => {
+      const href = sanitizeUrl(linkUrl, "href");
+      if (!href) {
+        setLinkError("Enter a valid URL (http, https, mailto, or tel).");
+        return;
+      }
+      if (typeof document !== "undefined") {
+        const selection = document.getSelection();
+        const saved = savedRangeRef.current;
+        focusEditor();
+        if (selection && saved && editorRef.current?.contains(saved.commonAncestorContainer)) {
+          selection.removeAllRanges();
+          selection.addRange(saved);
+        }
+        if (saved && !saved.collapsed) {
+          exec("createLink", href);
+        } else {
+          // Build the anchor as escaped text; never interpolate raw input.
+          exec(
+            "insertHTML",
+            `<a href="${escapeHtml(href)}" rel="noopener noreferrer">${escapeHtml(
+              linkUrl.trim(),
+            )}</a>`,
+          );
+        }
+      }
+      setLinkOpen(false);
+      setLinkError(null);
+      savedRangeRef.current = null;
+      refreshState();
+      syncFromEditor();
+    };
+
+    const handlePaste = (event: React.ClipboardEvent<HTMLDivElement>) => {
+      if (!editable) return;
+      event.preventDefault();
+      insertSanitizedFragment(
+        event.clipboardData.getData("text/html"),
+        event.clipboardData.getData("text/plain"),
+      );
+    };
+
+    const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
+      if (!editable) return;
+      event.preventDefault();
+      insertSanitizedFragment(
+        event.dataTransfer.getData("text/html"),
+        event.dataTransfer.getData("text/plain"),
+      );
+    };
+
+    const handleToolbarKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+      const buttons = Array.from(
+        event.currentTarget.querySelectorAll<HTMLButtonElement>("button:not([disabled])"),
+      );
+      if (buttons.length === 0) return;
+      const current = buttons.indexOf(document.activeElement as HTMLButtonElement);
+      let next = current;
+      if (event.key === "ArrowLeft") next = (current - 1 + buttons.length) % buttons.length;
+      if (event.key === "ArrowRight") next = (current + 1) % buttons.length;
+      if (event.key === "Home") next = 0;
+      if (event.key === "End") next = buttons.length - 1;
+      event.preventDefault();
+      buttons[next]?.focus();
     };
 
     const isEmpty = html.replace(/<br\s*\/?>/gi, "").replace(/<[^>]*>/g, "").trim() === "";
@@ -337,6 +558,7 @@ export const RichTextEditor = React.forwardRef<HTMLDivElement, RichTextEditorPro
           <div
             role="toolbar"
             aria-label="Text formatting"
+            onKeyDown={handleToolbarKeyDown}
             className="flex flex-wrap items-center gap-1 border-b-2 border-border bg-surface p-1.5"
           >
             {TOOLBAR.map((group, groupIndex) => (
@@ -344,7 +566,7 @@ export const RichTextEditor = React.forwardRef<HTMLDivElement, RichTextEditorPro
                 {groupIndex > 0 ? (
                   <span aria-hidden className="mx-0.5 h-6 w-px bg-border" />
                 ) : null}
-                {group.map((button) => {
+                {group.map((button, index) => {
                   const pressed =
                     active[button.action] === true ||
                     (button.action === "formatH2" && block === "h2") ||
@@ -359,6 +581,7 @@ export const RichTextEditor = React.forwardRef<HTMLDivElement, RichTextEditorPro
                       aria-label={button.label}
                       aria-pressed={pressed}
                       disabled={disabled}
+                      tabIndex={groupIndex === 0 && index === 0 ? 0 : -1}
                       onMouseDown={(event) => event.preventDefault()}
                       onClick={() => runAction(button.action)}
                       className={cn(
@@ -377,6 +600,63 @@ export const RichTextEditor = React.forwardRef<HTMLDivElement, RichTextEditorPro
           </div>
         ) : null}
 
+        {linkOpen && !readOnly ? (
+          <div
+            data-slot="rich-text-link-panel"
+            className="flex flex-wrap items-center gap-2 border-b-2 border-border bg-surface p-1.5"
+          >
+            <label htmlFor={`${id ?? "rte"}-link-url`} className="sr-only">
+              Link URL
+            </label>
+            <input
+              ref={linkInputRef}
+              id={`${id ?? "rte"}-link-url`}
+              type="url"
+              value={linkUrl}
+              onChange={(event) => {
+                setLinkUrl(event.target.value);
+                if (linkError) setLinkError(null);
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  applyLink();
+                } else if (event.key === "Escape") {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  closeLinkPanel();
+                }
+              }}
+              aria-invalid={linkError ? true : undefined}
+              aria-describedby={linkError ? `${id ?? "rte"}-link-error` : undefined}
+              className="k-panel-alt h-8 min-w-48 flex-1 rounded-md px-2 font-display text-xs text-content outline-none focus-visible:border-accent-strong"
+            />
+            <button
+              type="button"
+              onClick={applyLink}
+              className="inline-flex h-8 items-center justify-center rounded-md border-2 border-border-strong bg-accent px-2.5 font-display text-xs font-semibold text-[color:var(--k-color-accent-text)] shadow-pop-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
+            >
+              Apply
+            </button>
+            <button
+              type="button"
+              onClick={closeLinkPanel}
+              className="inline-flex h-8 items-center justify-center rounded-md border-2 border-transparent px-2.5 font-display text-xs font-semibold text-content-muted hover:border-border-strong hover:bg-surface-alt hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
+            >
+              Cancel
+            </button>
+            {linkError ? (
+              <span
+                id={`${id ?? "rte"}-link-error`}
+                role="alert"
+                className="w-full text-xs font-semibold text-danger-text"
+              >
+                {linkError}
+              </span>
+            ) : null}
+          </div>
+        ) : null}
+
         <div className="relative">
           {isEmpty && placeholder && editable ? (
             <span
@@ -388,9 +668,14 @@ export const RichTextEditor = React.forwardRef<HTMLDivElement, RichTextEditorPro
           ) : null}
           <div
             ref={setEditorRef}
+            id={id}
             role="textbox"
             aria-multiline="true"
             aria-label={ariaLabel}
+            aria-labelledby={ariaLabelledBy}
+            aria-describedby={ariaDescribedBy}
+            aria-invalid={ariaInvalid}
+            aria-required={ariaRequired}
             aria-readonly={readOnly || undefined}
             aria-disabled={disabled || undefined}
             tabIndex={disabled ? -1 : 0}
@@ -401,6 +686,10 @@ export const RichTextEditor = React.forwardRef<HTMLDivElement, RichTextEditorPro
             onKeyUp={refreshState}
             onMouseUp={refreshState}
             onPaste={handlePaste}
+            onDrop={handleDrop}
+            onDragOver={(event) => {
+              if (editable) event.preventDefault();
+            }}
             className="k-editor-content k-editor-input w-full px-3 py-2 text-sm leading-relaxed text-content focus:outline-none"
             style={editorStyle}
           />

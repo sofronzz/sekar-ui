@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "../../lib/cn";
+import { toSafeId } from "../../lib/id";
 
 interface AccordionContextValue {
   openValues: string[];
@@ -115,10 +116,14 @@ export const Accordion = React.forwardRef<HTMLDivElement, AccordionProps>((props
 
   const openValues = React.useMemo<string[]>(() => {
     if (controlled !== undefined) {
+      if (type === "single") {
+        if (Array.isArray(controlled)) return controlled[0] ? [controlled[0]] : [];
+        return controlled ? [controlled] : [];
+      }
       return Array.isArray(controlled) ? controlled : controlled ? [controlled] : [];
     }
     return uncontrolled;
-  }, [controlled, uncontrolled]);
+  }, [controlled, uncontrolled, type]);
 
   const baseId = React.useId();
 
@@ -179,7 +184,7 @@ export const AccordionItem = React.forwardRef<HTMLDivElement, AccordionItemProps
   ({ value, disabled = false, className, ...props }, ref) => {
     const ctx = useAccordionContext("AccordionItem");
     const open = ctx.openValues.includes(value);
-    const itemId = `${ctx.baseId}-${value}`;
+    const itemId = `${ctx.baseId}-${toSafeId(value)}`;
 
     const itemContext = React.useMemo<AccordionItemContextValue>(
       () => ({
@@ -288,6 +293,8 @@ export const AccordionContent = React.forwardRef<HTMLDivElement, AccordionConten
         id={item.contentId}
         role="region"
         aria-labelledby={item.triggerId}
+        aria-hidden={item.open ? undefined : true}
+        {...(item.open ? {} : ({ inert: "" } as Record<string, string>))}
         data-slot="accordion-content"
         data-state={item.open ? "open" : "closed"}
         className="grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none"

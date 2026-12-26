@@ -13,22 +13,35 @@ export interface ProgressProps extends React.HTMLAttributes<HTMLDivElement> {
 /**
  * HUD-style progress bar: dark track, violet fill with a subtle glow.
  *
- * The value is clamped to the 0..max range so it never overflows.
+ * The value is clamped to the 0..max range so it never overflows. ARIA
+ * attributes (`aria-label`, `aria-labelledby`, `aria-describedby`, etc.) are
+ * forwarded to the `role="progressbar"` element.
  */
 export const Progress = React.forwardRef<HTMLDivElement, ProgressProps>(
   ({ className, value, max = 100, showValue = false, ...props }, ref) => {
     const safeMax = max <= 0 ? 100 : max;
     const clamped = Math.min(Math.max(value, 0), safeMax);
     const percent = Math.round((clamped / safeMax) * 100);
+    const {
+      "aria-label": ariaLabel,
+      "aria-labelledby": ariaLabelledBy,
+      "aria-describedby": ariaDescribedBy,
+      "aria-valuetext": ariaValueText,
+      ...wrapperProps
+    } = props;
 
     return (
-      <div ref={ref} data-slot="progress" className={cn("w-full", className)} {...props}>
+      <div ref={ref} data-slot="progress" className={cn("w-full", className)} {...wrapperProps}>
         <div className="flex items-center gap-3">
           <div
             role="progressbar"
+            aria-label={ariaLabel}
+            aria-labelledby={ariaLabelledBy}
+            aria-describedby={ariaDescribedBy}
             aria-valuenow={clamped}
             aria-valuemin={0}
             aria-valuemax={safeMax}
+            aria-valuetext={ariaValueText ?? `${percent}%`}
             className="h-2 flex-1 overflow-hidden rounded-full border-2 border-border bg-surface-alt shadow-pop-sm"
           >
             <div

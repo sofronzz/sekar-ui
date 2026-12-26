@@ -29,5 +29,8 @@
   "files": [
     "dist",
     "src/core.tokens.json"
-  ]
+  ],
+  "devDependencies": {
+    "tailwindcss-animate": "^1.0.7"
+  }
 }

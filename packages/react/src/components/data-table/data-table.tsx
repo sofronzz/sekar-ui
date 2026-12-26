@@ -125,11 +125,11 @@ export interface DataTableProps<T> {
   selectable?: boolean;
   /** Callback when the selected rows change. */
   onSelectionChange?: (rows: T[]) => void;
-  /**
-   * Page size. In controlled page-size mode (`onPageSizeChange` provided), this
-   * value is the active page size.
-   */
+  /** Page size. In controlled page-size mode (`onPageSizeChange` provided), this
+   * value is the active page size. */
   pageSize?: number;
+  /** Initial page size when page-size selection is uncontrolled. */
+  defaultPageSize?: number;
   /** Page-size options selectable in the footer. */
   pageSizeOptions?: number[];
   /**
@@ -176,8 +176,15 @@ export interface DataTableProps<T> {
   loadingRows?: number;
   /** Limit the table height (vertical scroll inside the panel). */
   maxHeight?: string | number;
-  /** Keep the header visible while the table scrolls. */
+  /**
+   * Keep the header visible while the table scrolls. Requires `maxHeight` to
+   * create the internal scroll container; without it the header does not stick.
+   */
   stickyHeader?: boolean;
+  /** Accessible caption (rendered visually hidden). */
+  caption?: React.ReactNode;
+  /** Accessible name for the table when no `caption` is provided. */
+  "aria-label"?: string;
   /** Localizable internal text (defaults are in English). */
   labels?: DataTableLabels;
   /** Unique row key for selection (defaults to the row index). */
@@ -190,7 +197,7 @@ const alignClass = {
   right: "text-right",
 } as const;
 
-const ALL = "__all__";
+const ALL = "__sekar_filter_all__";
 
 function SortArrow({ dir }: { dir: "asc" | "desc" | null }) {
   return (
@@ -230,7 +237,7 @@ function cellValue<T extends object>(
 /** Compare two cell values; numbers compare numerically, everything else by localeCompare. */
 function compareValues(a: string | number, b: string | number): number {
   if (typeof a === "number" && typeof b === "number") return a - b;
-  return String(a).localeCompare(String(b), undefined, { numeric: true });
+  return String(a).localeCompare(String(b), "en", { numeric: true });
 }
 
 /** Interactive controls that must not trigger the row-click action. */
@@ -274,6 +281,7 @@ export function DataTable<T extends object>({
   selectable = false,
   onSelectionChange,
   pageSize,
+  defaultPageSize,
   pageSizeOptions,
   sort: controlledSort,
   onSortChange,
@@ -290,6 +298,8 @@ export function DataTable<T extends object>({
   loadingRows,
   maxHeight,
   stickyHeader = false,
+  caption,
+  "aria-label": tableLabel,
   labels,
   rowKey,
 }: DataTableProps<T>) {
@@ -317,11 +327,11 @@ export function DataTable<T extends object>({
   const pageSizeOptionsKey = pageSizeOptions?.join(",");
   const pageSizeControlled = onPageSizeChange !== undefined;
   const [chosenPageSize, setChosenPageSize] = React.useState<number>(
-    pageSize ?? pageSizeOptions?.[0] ?? 0,
+    defaultPageSize ?? pageSize ?? pageSizeOptions?.[0] ?? 0,
   );
   React.useEffect(() => {
     if (pageSizeControlled) return;
-    setChosenPageSize(pageSize ?? pageSizeOptions?.[0] ?? 0);
+    setChosenPageSize(pageSize ?? defaultPageSize ?? pageSizeOptions?.[0] ?? 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pageSize, pageSizeOptionsKey, pageSizeControlled]);
 
@@ -337,29 +347,47 @@ export function DataTable<T extends object>({
     [data, rowKey],
   );
 
+  // Warn in development when selection relies on the index-based default key.
+  React.useEffect(() => {
+    const env = (
+      globalThis as { process?: { env?: { NODE_ENV?: string } } }
+    ).process?.env?.NODE_ENV;
+    if (selectable && !rowKey && env === "development") {
+      console.warn(
+        "DataTable: `rowKey` should be provided when `selectable` is enabled, otherwise selection may target the wrong row when data is reordered or paginated.",
+      );
+    }
+  }, [selectable, rowKey]);
+
+  /** Column lookup used by sorting and filtering (avoids repeated `find` in loops). */
+  const columnsByKey = React.useMemo(
+    () => new Map(columns.map((column) => [column.key, column])),
+    [columns],
+  );
+
   /** Fill in filter options that were not provided manually from the data's unique values. */
   const resolvedFilters = React.useMemo(() => {
     if (!filters) return undefined;
     return filters.map((filter) => {
       if (filter.options) return { ...filter, options: filter.options };
-      const column = columns.find((c) => c.key === filter.key);
+      const column = columnsByKey.get(filter.key);
       const unique = Array.from(
         new Set(
           entries
             .map((entry) => String(cellValue(entry.row, column, filter.key)))
             .filter((value) => value !== ""),
         ),
-      ).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+      ).sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
       return { ...filter, options: unique };
     });
-  }, [filters, entries, columns]);
+  }, [filters, entries, columnsByKey]);
 
   /** Apply search and column filters (skipped in server-side `manualFiltering` mode). */
   const filtered = React.useMemo(() => {
     if (manualFiltering) return entries;
     const q = activeQuery.trim().toLowerCase();
     return entries.filter(({ row }) => {
-      if (q && searchable) {
+      if (q) {
         const match = columns.some((column) => {
           if (column.searchable === false) return false;
           return String(cellValue(row, column)).toLowerCase().includes(q);
@@ -373,7 +401,7 @@ export function DataTable<T extends object>({
           if (filter.match) {
             if (!filter.match(row, selectedValue)) return false;
           } else {
-            const column = columns.find((c) => c.key === filter.key);
+            const column = columnsByKey.get(filter.key);
             if (String(cellValue(row, column, filter.key)) !== selectedValue) return false;
           }
         }
@@ -384,16 +412,16 @@ export function DataTable<T extends object>({
     entries,
     manualFiltering,
     activeQuery,
-    searchable,
     resolvedFilters,
     activeFilterValues,
     columns,
+    columnsByKey,
   ]);
 
   /** Apply sorting (skipped in server-side `manualSorting` mode). */
   const sorted = React.useMemo(() => {
     if (!activeSort || manualSorting) return filtered;
-    const column = columns.find((c) => c.key === activeSort.key);
+    const column = columnsByKey.get(activeSort.key);
     return [...filtered].sort((a, b) => {
       const result = compareValues(
         cellValue(a.row, column, activeSort.key),
@@ -401,7 +429,7 @@ export function DataTable<T extends object>({
       );
       return activeSort.dir === "asc" ? result : -result;
     });
-  }, [filtered, activeSort, columns, manualSorting]);
+  }, [filtered, activeSort, columnsByKey, manualSorting]);
 
   const totalRowCount = manualPagination
     ? (totalRows ?? sorted.length)
@@ -424,7 +452,21 @@ export function DataTable<T extends object>({
     if (controlledPage === undefined) setUncontrolledPage(1);
   }, [activeQuery, activeFilterValues, activeSort, activePageSize, controlledPage]);
 
-  // Notify the parent when the selection (or data) changes.
+  // Prune selected keys that no longer exist in the supplied data.
+  React.useEffect(() => {
+    const validKeys = new Set(entries.map((entry) => entry.key));
+    setSelected((current) => {
+      let changed = false;
+      const next = new Set<string>();
+      for (const key of current) {
+        if (validKeys.has(key)) next.add(key);
+        else changed = true;
+      }
+      return changed ? next : current;
+    });
+  }, [entries]);
+
+  // Notify the parent when the selection changes (not on initial mount).
   const onSelectionRef = React.useRef(onSelectionChange);
   React.useEffect(() => {
     onSelectionRef.current = onSelectionChange;
@@ -440,6 +482,10 @@ export function DataTable<T extends object>({
       .sort()
       .join("\u0000");
     if (lastSelectionSignatureRef.current === signature) return;
+    if (lastSelectionSignatureRef.current === null && signature === "") {
+      lastSelectionSignatureRef.current = "";
+      return;
+    }
     lastSelectionSignatureRef.current = signature;
     onSelectionRef.current(selectedEntries.map((entry) => entry.row));
   }, [selected, entries]);
@@ -603,7 +649,12 @@ export function DataTable<T extends object>({
         )}
         style={maxHeight !== undefined ? { maxHeight } : undefined}
       >
-        <table className="w-full border-collapse">
+        <table
+          className="w-full border-collapse"
+          aria-label={caption ? undefined : tableLabel}
+          aria-busy={loading || undefined}
+        >
+          {caption ? <caption className="sr-only">{caption}</caption> : null}
           <thead>
             <tr className="border-b-2 border-border bg-surface-alt text-[11px] uppercase tracking-wider text-content-muted">
               {selectable ? (
@@ -658,7 +709,7 @@ export function DataTable<T extends object>({
           </thead>
           <tbody>
             {loading ? (
-              Array.from({ length: loadingRows ?? (pageSize || 3) }, (_, i) => (
+              Array.from({ length: loadingRows ?? (activePageSize || 3) }, (_, i) => (
                 <tr key={i} className="border-b border-border last:border-0">
                   {selectable ? (
                     <td className="px-3 py-3">

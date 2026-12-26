@@ -28,6 +28,15 @@ jobs:
       - run: bun run test
       - run: bun run build
 
+      - name: Verify build artifacts and manifest
+        run: |
+          test -f packages/ui/dist/index.d.ts
+          grep -q '"use client"' packages/ui/dist/index.js
+          if grep -q 'workspace:' packages/ui/package.json; then
+            echo "packages/ui/package.json still contains workspace: protocol"
+            exit 1
+          fi
+
       - name: Install Playwright Chromium
         working-directory: packages/ui
         run: ./node_modules/.bin/playwright install --with-deps chromium
@@ -46,6 +55,7 @@ jobs:
       - name: Publish to npm
         working-directory: packages/ui
         run: |
+          npm pack --dry-run
           PKG_VERSION=$(node -p "require('./package.json').version")
           if [[ "$PKG_VERSION" == *-* ]]; then
             echo "Prerelease $PKG_VERSION detected, publishing under the beta dist-tag"

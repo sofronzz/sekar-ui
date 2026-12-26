@@ -110,6 +110,7 @@ export {
   DialogFooter,
   DialogTitle,
   DialogDescription,
+  type DialogContentProps,
 } from "./components/dialog/dialog";
 export {
   Sheet,
@@ -131,6 +132,11 @@ export {
   DropdownMenuPortal,
   DropdownMenuSub,
   DropdownMenuRadioGroup,
+  DropdownMenuSubTrigger,
+  DropdownMenuSubContent,
+  DropdownMenuRadioItem,
+  DropdownMenuCheckboxItem,
+  DropdownMenuItemIndicator,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
@@ -157,6 +163,8 @@ export {
   ToastProvider,
   useToast,
   type ToastOptions,
+  type ToastMessages,
+  type ToastProviderProps,
 } from "./components/toast/toast";
 
 // Data & charts

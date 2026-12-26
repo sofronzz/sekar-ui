@@ -21,13 +21,20 @@ export interface DateInputProps
  * Date input with a themed custom calendar.
  *
  * The value uses the ISO `yyyy-mm-dd` format so it is easy to send to an API,
- * while the display uses `dd / mm / yyyy`.
+ * while the display uses `dd / mm / yyyy`. When a `name` is provided, the ISO
+ * value is submitted through a hidden input.
+ *
+ * The calendar follows the WAI-ARIA datepicker grid pattern: roving tabindex,
+ * arrow/Home/End/PageUp/PageDown navigation, `aria-selected` on the active day,
+ * `aria-current="date"` on today, and focus restoration to the input on
+ * selection or Escape.
  */
 export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
   (
     {
       className,
       id,
+      name,
       value: controlled,
       defaultValue,
       onChange,
@@ -41,38 +48,77 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
     const [uncontrolled, setUncontrolled] = React.useState(defaultValue ?? "");
     const value = controlled ?? uncontrolled;
 
+    const today = React.useMemo(() => new Date(), []);
+    const todayISO = toISO(today);
+
     const [open, setOpen] = React.useState(false);
     // Popover position: shift left / up when there is not enough room on the right/bottom.
     const [alignEnd, setAlignEnd] = React.useState(false);
     const [dropUp, setDropUp] = React.useState(false);
     const [view, setView] = React.useState(() => {
       const parsed = parseISO(value);
-      return new Date(parsed?.getFullYear() ?? TODAY.getFullYear(), parsed?.getMonth() ?? TODAY.getMonth(), 1);
+      return new Date(parsed?.getFullYear() ?? today.getFullYear(), parsed?.getMonth() ?? today.getMonth(), 1);
     });
+    const [focusedISO, setFocusedISO] = React.useState(value || todayISO);
 
-    const close = React.useCallback(() => setOpen(false), []);
-    const rootRef = useOutsideClose(open, close);
+    const monthLabelId = React.useId();
+    const inputRef = React.useRef<HTMLInputElement | null>(null);
 
-    // When opened: point the calendar at the selected month, then compute the popover position.
+    const dismiss = React.useCallback(() => setOpen(false), []);
+    const rootRef = useOutsideClose<HTMLDivElement>(open, dismiss, { escape: false });
+
+    const setInputRef = React.useCallback(
+      (node: HTMLInputElement | null) => {
+        inputRef.current = node;
+        if (typeof ref === "function") ref(node);
+        else if (ref) ref.current = node;
+      },
+      [ref],
+    );
+
+    const reposition = React.useCallback(() => {
+      const rect = rootRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      const popoverWidth = 272;
+      const popoverHeight = 340;
+      setAlignEnd(rect.left + popoverWidth > window.innerWidth - 8);
+      setDropUp(rect.bottom + popoverHeight > window.innerHeight - 8 && rect.top > popoverHeight);
+    }, [rootRef]);
+
+    // Reposition on open and while open when the viewport changes.
     React.useEffect(() => {
       if (!open) return;
-      const parsed = parseISO(value);
-      setView(
-        new Date(
-          parsed?.getFullYear() ?? TODAY.getFullYear(),
-          parsed?.getMonth() ?? TODAY.getMonth(),
-          1,
-        ),
+      reposition();
+      window.addEventListener("resize", reposition);
+      window.addEventListener("scroll", reposition, true);
+      return () => {
+        window.removeEventListener("resize", reposition);
+        window.removeEventListener("scroll", reposition, true);
+      };
+    }, [open, reposition]);
+
+    // Move focus into the calendar grid when opened and keep focus on the active day.
+    React.useEffect(() => {
+      if (!open) return;
+      const node = rootRef.current?.querySelector<HTMLButtonElement>(
+        `[data-day-iso="${focusedISO}"]`,
       );
-      const rect = rootRef.current?.getBoundingClientRect();
-      if (rect) {
-        const popoverWidth = 272;
-        const popoverHeight = 340;
-        setAlignEnd(rect.left + popoverWidth > window.innerWidth - 8);
-        setDropUp(rect.bottom + popoverHeight > window.innerHeight - 8 && rect.top > popoverHeight);
-      }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [open]);
+      node?.focus();
+    }, [open, focusedISO, view, rootRef]);
+
+    const openPicker = () => {
+      if (disabled) return;
+      const parsed = parseISO(value);
+      const base = parsed ?? today;
+      setView(new Date(base.getFullYear(), base.getMonth(), 1));
+      setFocusedISO(parsed ? toISO(parsed) : todayISO);
+      setOpen(true);
+    };
+
+    const closeAndRestore = () => {
+      setOpen(false);
+      inputRef.current?.focus();
+    };
 
     const display = formatDate(value);
 
@@ -80,13 +126,72 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
       if (controlled === undefined) setUncontrolled(iso);
       onChange?.(iso);
       setOpen(false);
+      inputRef.current?.focus();
     };
 
     const shiftMonth = (delta: number) => {
       setView((current) => new Date(current.getFullYear(), current.getMonth() + delta, 1));
     };
 
-    const cells = buildMonth(view);
+    const moveFocus = (nextDate: Date) => {
+      setFocusedISO(toISO(nextDate));
+      if (
+        nextDate.getMonth() !== view.getMonth() ||
+        nextDate.getFullYear() !== view.getFullYear()
+      ) {
+        setView(new Date(nextDate.getFullYear(), nextDate.getMonth(), 1));
+      }
+    };
+
+    const onGridKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+      const current = parseISO(focusedISO) ?? today;
+      let next: Date | null = null;
+      switch (event.key) {
+        case "ArrowLeft":
+          next = addDays(current, -1);
+          break;
+        case "ArrowRight":
+          next = addDays(current, 1);
+          break;
+        case "ArrowUp":
+          next = addDays(current, -7);
+          break;
+        case "ArrowDown":
+          next = addDays(current, 7);
+          break;
+        case "Home":
+          next = addDays(current, -current.getDay());
+          break;
+        case "End":
+          next = addDays(current, 6 - current.getDay());
+          break;
+        case "PageUp":
+          next = addMonths(current, -1);
+          break;
+        case "PageDown":
+          next = addMonths(current, 1);
+          break;
+        case "Enter":
+        case " ":
+          event.preventDefault();
+          commit(focusedISO);
+          return;
+        default:
+          return;
+      }
+      event.preventDefault();
+      if (next) moveFocus(next);
+    };
+
+    const onPopoverKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        closeAndRestore();
+      }
+    };
+
+    const rows = React.useMemo(() => buildWeeks(view), [view]);
 
     return (
       <div ref={rootRef} className={cn("relative", className)}>
@@ -97,7 +202,7 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
           )}
         >
           <input
-            ref={ref}
+            ref={setInputRef}
             id={id}
             readOnly
             disabled={disabled}
@@ -106,11 +211,18 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
             aria-label={ariaLabel}
             aria-haspopup="dialog"
             aria-expanded={open}
-            onClick={() => setOpen((current) => !current)}
+            onClick={() => {
+              if (open) setOpen(false);
+              else openPicker();
+            }}
             onKeyDown={(event) => {
-              if (event.key === "Enter" || event.key === " ") {
+              if (event.key === "Enter" || event.key === " " || event.key === "ArrowDown") {
                 event.preventDefault();
-                setOpen((current) => !current);
+                if (open) closeAndRestore();
+                else openPicker();
+              } else if (event.key === "Escape" && open) {
+                event.preventDefault();
+                closeAndRestore();
               }
             }}
             className={cn(
@@ -119,6 +231,7 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
             )}
             {...props}
           />
+          {name ? <input type="hidden" name={name} value={value} /> : null}
           <CalendarIcon />
         </div>
 
@@ -126,55 +239,72 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
           <div
             role="dialog"
             aria-label="Select date"
+            onKeyDown={onPopoverKeyDown}
             className={cn(
-              "k-panel absolute z-[var(--k-z-overlay)] w-64 rounded-md p-2",
+              "k-panel absolute z-[var(--k-z-popover)] w-64 rounded-md p-2",
               alignEnd ? "right-0" : "left-0",
               dropUp ? "bottom-full mb-1" : "top-full mt-1",
             )}
           >
             <div className="flex items-center justify-between px-1 pb-2">
               <NavButton label="Previous month" onClick={() => shiftMonth(-1)} dir="left" />
-              <span className="font-display text-sm font-bold text-content">
+              <span
+                id={monthLabelId}
+                aria-live="polite"
+                aria-atomic="true"
+                className="font-display text-sm font-bold text-content"
+              >
                 {MONTHS[view.getMonth()]} {view.getFullYear()}
               </span>
               <NavButton label="Next month" onClick={() => shiftMonth(1)} dir="right" />
             </div>
 
-            <div className="grid grid-cols-7 gap-0.5 pb-1">
-              {WEEKDAYS.map((day) => (
-                <span
-                  key={day}
-                  className="text-center font-display text-[10px] font-semibold uppercase tracking-wide text-content-muted"
-                >
-                  {day}
-                </span>
-              ))}
-            </div>
-
-            <div className="grid grid-cols-7 gap-0.5">
-              {cells.map((cell) => {
-                const iso = toISO(cell.date);
-                const selected = iso === value;
-                const isToday = iso === TODAY_ISO;
-                return (
-                  <button
-                    key={iso}
-                    type="button"
-                    onClick={() => commit(iso)}
-                    aria-current={selected ? "date" : undefined}
-                    className={cn(
-                      "flex h-8 items-center justify-center rounded-sm border-2 font-display text-xs font-semibold transition-colors",
-                      selected
-                        ? "border-border-strong bg-accent text-[color:var(--k-color-accent-text)] shadow-pop-sm"
-                        : "border-transparent text-content hover:border-border-strong hover:bg-surface-alt",
-                      !cell.inMonth && "text-content-muted opacity-45",
-                      isToday && !selected && "border-border-strong",
-                    )}
+            <div role="grid" aria-labelledby={monthLabelId} onKeyDown={onGridKeyDown}>
+              <div role="row" className="grid grid-cols-7 gap-0.5 pb-1">
+                {WEEKDAYS.map((day, index) => (
+                  <span
+                    key={day}
+                    role="columnheader"
+                    aria-label={WEEKDAY_FULL[index]}
+                    className="text-center font-display text-[10px] font-semibold uppercase tracking-wide text-content-muted"
                   >
-                    {cell.date.getDate()}
-                  </button>
-                );
-              })}
+                    {day}
+                  </span>
+                ))}
+              </div>
+
+              {rows.map((week, weekIndex) => (
+                <div key={weekIndex} role="row" className="grid grid-cols-7 gap-0.5">
+                  {week.map((cell) => {
+                    const iso = toISO(cell.date);
+                    const selected = iso === value;
+                    const isToday = iso === todayISO;
+                    const isFocused = iso === focusedISO;
+                    return (
+                      <div key={iso} role="gridcell" aria-selected={selected}>
+                        <button
+                          type="button"
+                          data-day-iso={iso}
+                          tabIndex={isFocused ? 0 : -1}
+                          aria-label={formatAccessibleDate(cell.date)}
+                          aria-current={isToday ? "date" : undefined}
+                          onClick={() => commit(iso)}
+                          className={cn(
+                            "flex h-8 w-full items-center justify-center rounded-sm border-2 font-display text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
+                            selected
+                              ? "border-border-strong bg-accent text-[color:var(--k-color-accent-text)] shadow-pop-sm"
+                              : "border-transparent text-content hover:border-border-strong hover:bg-surface-alt",
+                            !cell.inMonth && "text-content-muted opacity-45",
+                            isToday && !selected && "border-border-strong",
+                          )}
+                        >
+                          {cell.date.getDate()}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              ))}
             </div>
           </div>
         ) : null}
@@ -185,9 +315,6 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
 DateInput.displayName = "DateInput";
 
 /* ============================ Internal helpers ============================ */
-
-const TODAY = new Date();
-const TODAY_ISO = toISO(TODAY);
 
 const MONTHS = [
   "January",
@@ -205,6 +332,15 @@ const MONTHS = [
 ];
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const WEEKDAY_FULL = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+];
 
 /** Convert a `Date` to ISO `yyyy-mm-dd` (local time). */
 function toISO(date: Date): string {
@@ -214,13 +350,40 @@ function toISO(date: Date): string {
   return `${y}-${m}-${d}`;
 }
 
-/** Parse an ISO `yyyy-mm-dd` string into a local `Date`, or null. */
+/** Return a new date moved by `days`. */
+function addDays(date: Date, days: number): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+}
+
+/** Return a new date moved by `months`, clamping the day of month. */
+function addMonths(date: Date, months: number): Date {
+  const targetYear = date.getFullYear();
+  const targetMonth = date.getMonth() + months;
+  const first = new Date(targetYear, targetMonth, 1);
+  const lastDay = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+  return new Date(
+    first.getFullYear(),
+    first.getMonth(),
+    Math.min(date.getDate(), lastDay),
+  );
+}
+
+/** Parse an ISO `yyyy-mm-dd` string strictly into a local `Date`, or null. */
 function parseISO(value?: string): Date | null {
-  if (!value) return null;
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
   const [y, m, d] = value.split("-").map(Number);
   if (!y || !m || !d) return null;
+  if (m < 1 || m > 12 || d < 1 || d > 31) return null;
   const date = new Date(y, m - 1, d);
-  return Number.isNaN(date.getTime()) ? null : date;
+  if (
+    Number.isNaN(date.getTime()) ||
+    date.getFullYear() !== y ||
+    date.getMonth() !== m - 1 ||
+    date.getDate() !== d
+  ) {
+    return null;
+  }
+  return date;
 }
 
 /** Display format `dd / mm / yyyy`. */
@@ -232,16 +395,26 @@ function formatDate(value?: string): string {
   return `${d} / ${m} / ${date.getFullYear()}`;
 }
 
-/** Build 42 cells (6 weeks) for the month currently being displayed. */
-function buildMonth(view: Date): { date: Date; inMonth: boolean }[] {
+/** Accessible day name, e.g. "15 December 2026". */
+function formatAccessibleDate(date: Date): string {
+  return `${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
+}
+
+/** Build 42 cells (6 weeks) grouped into weeks of 7. */
+function buildWeeks(view: Date): { date: Date; inMonth: boolean }[][] {
   const year = view.getFullYear();
   const month = view.getMonth();
   const firstWeekday = new Date(year, month, 1).getDay();
   const start = new Date(year, month, 1 - firstWeekday);
-  return Array.from({ length: 42 }, (_, i) => {
+  const cells = Array.from({ length: 42 }, (_, i) => {
     const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
     return { date, inMonth: date.getMonth() === month };
   });
+  const weeks: { date: Date; inMonth: boolean }[][] = [];
+  for (let i = 0; i < cells.length; i += 7) {
+    weeks.push(cells.slice(i, i + 7));
+  }
+  return weeks;
 }
 
 /** Month navigation button (chevron). */
@@ -259,7 +432,7 @@ function NavButton({
       type="button"
       aria-label={label}
       onClick={onClick}
-      className="flex h-7 w-7 items-center justify-center rounded-sm border-2 border-transparent text-content-muted transition-colors hover:border-border-strong hover:bg-surface-alt hover:text-content"
+      className="flex h-8 w-8 items-center justify-center rounded-sm border-2 border-transparent text-content-muted transition-colors hover:border-border-strong hover:bg-surface-alt hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
     >
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         <path d={dir === "left" ? "m15 6-6 6 6 6" : "m9 6 6 6-6 6"} />
