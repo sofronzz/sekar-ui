@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "../../lib/cn";
+import { inertProps } from "../../lib/inert";
 
 interface CollapsibleContextValue {
   open: boolean;
@@ -134,7 +135,7 @@ const CollapsibleContentImpl = /* @__PURE__ */ React.forwardRef<HTMLDivElement, 
         role="region"
         aria-labelledby={ctx.triggerId}
         aria-hidden={ctx.open ? undefined : true}
-        {...(ctx.open ? {} : ({ inert: "" } as Record<string, string>))}
+        {...inertProps(!ctx.open)}
         data-slot="collapsible-content"
         data-state={ctx.open ? "open" : "closed"}
         className="grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none"

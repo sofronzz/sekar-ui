@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "../../lib/cn";
+import { inertProps } from "../../lib/inert";
 import { toSafeId } from "../../lib/id";
 
 interface AccordionContextValue {
@@ -297,7 +298,7 @@ const AccordionContentImpl = /* @__PURE__ */ React.forwardRef<HTMLDivElement, Ac
         role="region"
         aria-labelledby={item.triggerId}
         aria-hidden={item.open ? undefined : true}
-        {...(item.open ? {} : ({ inert: "" } as Record<string, string>))}
+        {...inertProps(!item.open)}
         data-slot="accordion-content"
         data-state={item.open ? "open" : "closed"}
         className="grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none"

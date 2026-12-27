@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "../../lib/cn";
+import { inertProps } from "../../lib/inert";
 import { toSafeId } from "../../lib/id";
 import { useSekarLocale } from "../../localization";
 
@@ -244,7 +245,7 @@ const TabsContentImpl = /* @__PURE__ */ React.forwardRef<HTMLDivElement, TabsCon
         aria-labelledby={`${ctx.baseId}-tab-${safe}`}
         hidden={!active || undefined}
         aria-hidden={active ? undefined : true}
-        {...(active ? {} : ({ inert: "" } as Record<string, string>))}
+        {...inertProps(!active)}
         data-state={active ? "active" : "inactive"}
         tabIndex={active ? 0 : undefined}
         className={cn(

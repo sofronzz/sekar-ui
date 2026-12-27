@@ -107,7 +107,9 @@ jobs:
       - run: bun install --frozen-lockfile
       - name: Use React ${{ matrix.react }}
         if: matrix.react == 19
-        run: bun add -d --cwd packages/ui react@^19 react-dom@^19 @types/react@^19 @types/react-dom@^19
+        run: |
+          bun add -d --cwd packages/ui react@^19 react-dom@^19 @types/react@^19 @types/react-dom@^19
+          bun add -d --cwd packages/react react@^19 react-dom@^19 @types/react@^19 @types/react-dom@^19
       - run: bun run test
 
   dependency-review:
