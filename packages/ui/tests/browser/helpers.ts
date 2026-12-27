@@ -18,6 +18,17 @@ export async function focusByKeyboard(
   await page.evaluate(() => {
     const active = document.activeElement;
     if (active instanceof HTMLElement) active.blur();
+    // Reset the sequential focus navigation starting point to the top of the
+    // document. Firefox otherwise continues from the previously focused
+    // element and stops at the last focusable instead of wrapping around.
+    const anchor = document.querySelector("main") ?? document.body;
+    if (anchor instanceof HTMLElement) {
+      const hadTabIndex = anchor.hasAttribute("tabindex");
+      if (!hadTabIndex) anchor.setAttribute("tabindex", "-1");
+      anchor.focus({ preventScroll: true });
+      anchor.blur();
+      if (!hadTabIndex) anchor.removeAttribute("tabindex");
+    }
   });
 
   for (let index = 0; index < maxTabs; index += 1) {
