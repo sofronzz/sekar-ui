@@ -302,8 +302,31 @@ Includes navigation, actions, status, and commerce icons such as
 
 ## Theming
 
-Sekar is light-only by default, but colors, fonts, radius, and shadow can be
-customized by any consumer.
+Sekar ships light, dark, and system color modes (`mode` on `SekarProvider` or
+`data-sekar-theme` on `<html>`), while colors, fonts, radius, and shadow remain
+customizable per app.
+
+```tsx
+import { SekarProvider } from "@sofronzz/sekar-ui";
+
+<SekarProvider mode="system">
+  <App />
+</SekarProvider>
+```
+
+For SSR without a theme flash, emit the init script produced by
+`getThemeInitScript()` in `<head>`:
+
+```tsx
+import { getThemeInitScript } from "@sofronzz/sekar-ui";
+
+const script = getThemeInitScript({ storageKey: "sekar-theme", defaultMode: "system" });
+// <script dangerouslySetInnerHTML={{ __html: script }} />
+```
+
+Use `scope="local"` for an inline-scoped (nested) theme. See
+[`docs/design-tokens.md`](docs/design-tokens.md) for the layered token system
+and dark palette.
 
 ### CSS variables
 
@@ -386,8 +409,9 @@ export default {
 };
 ```
 
-You can still import `@sofronzz/sekar-ui/styles.css` for tokens, fonts, and base
-styles.
+You can still import `@sofronzz/sekar-ui/styles.css` for the combined bundle, or
+use the split entry points `@sofronzz/sekar-ui/tokens.css`,
+`@sofronzz/sekar-ui/base.css`, and `@sofronzz/sekar-ui/utilities.css`.
 
 ## Next.js
 
@@ -410,7 +434,7 @@ import "@sofronzz/sekar-ui/styles.css";
 | Radius | `10px` everywhere |
 | Shadow | hard offset pop shadows (no blur) |
 | Fonts | Fredoka (display) · Plus Jakarta Sans (body) |
-| Theme | light only, single accent |
+| Theme | light · dark · system, single accent |
 
 Design rules enforced across the library:
 
@@ -455,12 +479,20 @@ bun run build:ui     # build tokens + @sofronzz/sekar-ui (dist JS + styles.css +
 bun run build        # build tokens + @sofronzz/sekar-ui
 bun run typecheck    # TypeScript check (@sekar/react + @sofronzz/sekar-ui)
 bun run test         # Vitest unit/component tests (jsdom)
-bun run test:browser # build, then run Playwright browser tests (Chromium)
+bun run test:coverage # Vitest coverage with thresholds
+bun run test:browser # build, then run Playwright browser tests (multi-engine)
 bun run tokens:build # regenerate design tokens
+bun run check:dist   # verify built artifacts, exports map, "use client", tokens
+bun run check:consumer # TS consumer typecheck + esbuild bundle + tree-shaking probe
+bun run size:check   # enforce bundle/CSS budgets (size-limits.json)
+bun run check:pack   # publint + arethetypeswrong (esm-only)
+bun run verify       # run all library quality gates
 ```
 
-Browser tests require the Playwright Chromium binary matching the locked
-`@playwright/test` version; see [`docs/browser-testing.md`](docs/browser-testing.md).
+Browser tests use Chromium, Firefox, and WebKit (plus a reduced-motion project);
+install them with `bunx playwright install chromium firefox webkit`. See
+[`docs/browser-testing.md`](docs/browser-testing.md) and
+[`docs/quality.md`](docs/quality.md).
 
 Inspect the publishable tarball:
 
