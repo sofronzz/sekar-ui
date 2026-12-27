@@ -4,6 +4,26 @@ All notable changes to Sekar are documented here.
 
 ## [Unreleased]
 
+### Added — Phase 6 (Charts improvement)
+
+- **Locale-aware values** — chart summaries, tooltips, `showValues`, stacked-bar
+  totals and sparkline labels now use the active locale's number formatter
+  (`useSekarLocale`), and `DonutChart` legend percentages use locale percent
+  formatting.
+- **Axis label thinning** — new `maxAxisLabels` (default `8`) on `AreaChart`,
+  `LineChart`, `BarChart` and `StackedBarChart`; overflow labels are hidden from
+  assistive tech while keeping even spacing and first/last labels.
+- **Tooltip edge handling** — tooltips are clamped horizontally (12%–88%) and
+  flip below the anchor near the top edge, preventing clipping.
+- **Performance** — `AreaChart`/`LineChart`/`Sparkline` geometry is memoized,
+  `DonutChart` total is memoized, and pointer hover uses a cached bounding rect
+  (`usePointerHoverIndex`) instead of reading layout on every pointer move.
+- **Stability** — new `data-slot` attributes on every chart root, and
+  `aria-label` defaults derive from the localized chart name + formatted summary.
+- **Tests** — 9 Phase 6 tests: locale formatting, keyboard navigation,
+  tooltip clamping/flip, axis thinning, `data-slot`, and an axe audit across all
+  chart types.
+
 ### Added — Phase 5 (DataTable evolution)
 
 - **Multi-sort** — `sorts`/`onSortsChange`/`defaultSorts` and `multiSort`

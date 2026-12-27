@@ -68,8 +68,11 @@ import { Button, DataTable, Plus } from "@sofronzz/sekar-ui";
 `AreaChart`, `LineChart`, `BarChart`, `HorizontalBarChart`, `StackedBarChart`,
 `DonutChart`, `Sparkline`, `CHART_PALETTE` — lightweight SVG/HTML charts with
 hover tooltips and guide lines. Charts accept `ariaLabel`, expose a text summary
-of their data, and support Arrow/Home/End keyboard inspection; `DonutChart`
-accepts `locale` and renders `0` for empty data.
+of their data (formatted with the active locale), and support Arrow/Home/End
+keyboard inspection; `AreaChart`/`LineChart`/`BarChart`/`StackedBarChart` accept
+`maxAxisLabels` (default 8) to thin crowded axes; tooltips clamp away from edges
+and flip below the anchor near the top; `DonutChart` accepts `locale` and renders
+`0` for empty data.
 
 ## Disclosure & carousel
 

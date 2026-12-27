@@ -16,6 +16,7 @@
 - [x] Layered token architecture (primitives → semantic → components) with light/dark/system modes
 - [x] Library-level localization (`en-US` / `id-ID`, Intl formatting, component messages, RTL dir)
 - [x] DataTable evolution: multi-sort, column visibility/ordering/resizing, row expansion, sticky columns, optional virtualization
+- [x] Charts improvement: accessible summaries, keyboard inspection, locale formatting, axis thinning, tooltip clamping, memoized geometry
 
 ## Next
 
