@@ -189,6 +189,8 @@ export {
   type DataTableFilterValues,
   type DataTableLabels,
   type DataTableSort,
+  type DataTableColumnVisibility,
+  type DataTableColumnWidths,
 } from "./components/data-table/data-table";
 export { Checkbox, type CheckboxProps } from "./components/checkbox/checkbox";
 export {

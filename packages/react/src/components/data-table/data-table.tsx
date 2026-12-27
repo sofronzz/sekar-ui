@@ -2,8 +2,17 @@
 
 import * as React from "react";
 import { cn } from "../../lib/cn";
+import { toSafeId } from "../../lib/id";
 import { useSekarLocale } from "../../localization";
 import { Button } from "../button/button";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "../dropdown-menu/dropdown-menu";
 import { SearchField } from "../search-field/search-field";
 import {
   Select,
@@ -32,7 +41,17 @@ export interface DataTableColumn<T> {
   searchable?: boolean;
   /** Column width (e.g. "160px" or "20%"). */
   width?: string | number;
+  /** Pin this column to the left or right edge during horizontal scrolling. */
+  sticky?: "left" | "right";
+  /** Whether this column can be resized. Defaults to true when `resizableColumns` is on. */
+  resizable?: boolean;
 }
+
+/** Column visibility map: `false` hides a column. */
+export type DataTableColumnVisibility = Record<string, boolean>;
+
+/** Resolved column widths in pixels. */
+export type DataTableColumnWidths = Record<string, number>;
 
 /** Active sort column and direction. */
 export interface DataTableSort {
@@ -88,6 +107,14 @@ export interface DataTableLabels {
   rows?: string;
   /** aria-label for the page-size dropdown. */
   pageSizeAria?: string;
+  /** Label/aria-label for the column visibility menu button. */
+  columns?: string;
+  /** aria-label prefix for a column resize handle. */
+  resizeColumn?: (label: string) => string;
+  /** aria-label for the expand-row button. */
+  expandRow?: string;
+  /** aria-label for the collapse-row button. */
+  collapseRow?: string;
 }
 
 export interface DataTableProps<T> {
@@ -145,6 +172,17 @@ export interface DataTableProps<T> {
   onSortChange?: (sort: DataTableSort | null) => void;
   /** Initial column sort when sorting is uncontrolled. */
   defaultSort?: DataTableSort;
+  /**
+   * Controlled multi-sort state (ordered list of sorts). Takes precedence over
+   * `sort` when provided.
+   */
+  sorts?: DataTableSort[];
+  /** Called with the next ordered sort list. */
+  onSortsChange?: (sorts: DataTableSort[]) => void;
+  /** Initial multi-sort list when sorting is uncontrolled. */
+  defaultSorts?: DataTableSort[];
+  /** Enable multi-sort (shift-click adds/toggles a column in the sort list). */
+  multiSort?: boolean;
   /** Active page (1-based) when pagination is controlled. */
   page?: number;
   /** Called when the user changes page. */
@@ -186,6 +224,50 @@ export interface DataTableProps<T> {
   caption?: React.ReactNode;
   /** Accessible name for the table when no `caption` is provided. */
   "aria-label"?: string;
+  /** Controlled column visibility map (`false` hides a column). */
+  columnVisibility?: DataTableColumnVisibility;
+  /** Initial column visibility when uncontrolled. */
+  defaultColumnVisibility?: DataTableColumnVisibility;
+  /** Called when column visibility changes. */
+  onColumnVisibilityChange?: (visibility: DataTableColumnVisibility) => void;
+  /** Show a column visibility menu in the toolbar. */
+  columnVisibilityMenu?: boolean;
+  /** Controlled column order (column keys). */
+  columnOrder?: string[];
+  /** Initial column order when uncontrolled. */
+  defaultColumnOrder?: string[];
+  /** Called when the column order changes. */
+  onColumnOrderChange?: (order: string[]) => void;
+  /**
+   * Enable column reordering (drag header or Alt+ArrowLeft/ArrowRight while
+   * the header button is focused).
+   */
+  reorderableColumns?: boolean;
+  /** Show resize handles on column headers (pointer drag or ArrowLeft/Right). */
+  resizableColumns?: boolean;
+  /** Controlled column widths in pixels. */
+  columnWidths?: DataTableColumnWidths;
+  /** Initial column widths in pixels when uncontrolled. */
+  defaultColumnWidths?: DataTableColumnWidths;
+  /** Called when a column is resized. */
+  onColumnWidthsChange?: (widths: DataTableColumnWidths) => void;
+  /** Render an expandable detail row below each row. */
+  renderExpandedRow?: (row: T) => React.ReactNode;
+  /** Controlled expanded row keys. */
+  expandedRowKeys?: string[];
+  /** Initial expanded row keys when uncontrolled. */
+  defaultExpandedRowKeys?: string[];
+  /** Called when the expanded rows change. */
+  onExpandedRowChange?: (keys: string[]) => void;
+  /**
+   * Enable simple windowing for large row sets. Requires `maxHeight` to create
+   * the scroll container; works on the currently paginated/supplied rows.
+   */
+  virtualized?: boolean;
+  /** Estimated row height in px for virtualization. Default 44. */
+  rowHeight?: number;
+  /** Extra rows rendered above/below the viewport when virtualized. Default 5. */
+  overscan?: number;
   /** Localizable internal text (defaults are in English). */
   labels?: DataTableLabels;
   /** Unique row key for selection (defaults to the row index). */
@@ -200,15 +282,32 @@ const alignClass = {
 
 const ALL = "__sekar_filter_all__";
 
-function SortArrow({ dir }: { dir: "asc" | "desc" | null }) {
+function SortArrow({
+  dir,
+  order,
+}: {
+  dir: "asc" | "desc" | null;
+  order?: number;
+}) {
   return (
     <span
-      className={dir ? "text-accent-strong" : "text-content-muted"}
+      className={cn("inline-flex items-center gap-0.5", dir ? "text-accent-strong" : "text-content-muted")}
       aria-hidden
     >
       {dir === "asc" ? "▲" : dir === "desc" ? "▼" : "↕"}
+      {dir && order ? <span className="text-[9px]">{order}</span> : null}
     </span>
   );
+}
+
+/** Parse a `maxHeight` value into an approximate pixel height for virtualization. */
+function parseHeightPx(value: string | number | undefined): number {
+  if (typeof value === "number") return value;
+  if (typeof value === "string") {
+    const parsed = Number.parseFloat(value);
+    if (Number.isFinite(parsed) && value.trim().endsWith("px")) return parsed;
+  }
+  return 320;
 }
 
 /**
@@ -287,6 +386,10 @@ export function DataTable<T extends object>({
   sort: controlledSort,
   onSortChange,
   defaultSort,
+  sorts: controlledSorts,
+  onSortsChange,
+  defaultSorts,
+  multiSort = false,
   page: controlledPage,
   onPageChange,
   onPageSizeChange,
@@ -301,6 +404,25 @@ export function DataTable<T extends object>({
   stickyHeader = false,
   caption,
   "aria-label": tableLabel,
+  columnVisibility: controlledVisibility,
+  defaultColumnVisibility,
+  onColumnVisibilityChange,
+  columnVisibilityMenu = false,
+  columnOrder: controlledOrder,
+  defaultColumnOrder,
+  onColumnOrderChange,
+  reorderableColumns = false,
+  resizableColumns = false,
+  columnWidths: controlledWidths,
+  defaultColumnWidths,
+  onColumnWidthsChange,
+  renderExpandedRow,
+  expandedRowKeys: controlledExpandedKeys,
+  defaultExpandedRowKeys,
+  onExpandedRowChange,
+  virtualized = false,
+  rowHeight = 44,
+  overscan = 5,
   labels,
   rowKey,
 }: DataTableProps<T>) {
@@ -309,10 +431,16 @@ export function DataTable<T extends object>({
   const labelAll = labels?.all ?? dt.all;
   const labelFilterAria = labels?.filterAria ?? dt.filterAria;
   const labelShowing = labels?.showing ?? dt.showing;
-  const [uncontrolledSort, setUncontrolledSort] = React.useState<DataTableSort | null>(
-    defaultSort ?? null,
+  const [uncontrolledSorts, setUncontrolledSorts] = React.useState<DataTableSort[]>(
+    () => defaultSorts ?? (defaultSort ? [defaultSort] : []),
   );
-  const activeSort = controlledSort !== undefined ? controlledSort : uncontrolledSort;
+  const activeSorts = React.useMemo<DataTableSort[]>(() => {
+    if (controlledSorts !== undefined) return controlledSorts;
+    if (controlledSort !== undefined) return controlledSort ? [controlledSort] : [];
+    return uncontrolledSorts;
+  }, [controlledSorts, controlledSort, uncontrolledSorts]);
+  const activeSort = activeSorts[0] ?? null;
+  const sortSignature = activeSorts.map((s) => `${s.key}:${s.dir}`).join(",");
   const [uncontrolledQuery, setUncontrolledQuery] = React.useState("");
   const activeQuery = controlledSearch !== undefined ? controlledSearch : uncontrolledQuery;
   const [uncontrolledFilterValues, setUncontrolledFilterValues] =
@@ -323,6 +451,27 @@ export function DataTable<T extends object>({
       : uncontrolledFilterValues;
   const [uncontrolledPage, setUncontrolledPage] = React.useState(1);
   const [selected, setSelected] = React.useState<Set<string>>(new Set());
+  const [uncontrolledVisibility, setUncontrolledVisibility] =
+    React.useState<DataTableColumnVisibility>(defaultColumnVisibility ?? {});
+  const visibility = controlledVisibility ?? uncontrolledVisibility;
+  const [uncontrolledOrder, setUncontrolledOrder] = React.useState<string[]>(
+    defaultColumnOrder ?? [],
+  );
+  const columnOrderState = controlledOrder ?? uncontrolledOrder;
+  const [uncontrolledWidths, setUncontrolledWidths] = React.useState<DataTableColumnWidths>(
+    defaultColumnWidths ?? {},
+  );
+  const resolvedWidths = controlledWidths ?? uncontrolledWidths;
+  const [uncontrolledExpanded, setUncontrolledExpanded] = React.useState<string[]>(
+    defaultExpandedRowKeys ?? [],
+  );
+  const expandedKeys = controlledExpandedKeys ?? uncontrolledExpanded;
+  const expandedSet = React.useMemo(() => new Set(expandedKeys), [expandedKeys]);
+  const expandable = typeof renderExpandedRow === "function";
+  const baseId = React.useId();
+  const [scrollTop, setScrollTop] = React.useState(0);
+  const resizeCleanupRef = React.useRef<(() => void) | null>(null);
+  const dragColumnRef = React.useRef<string | null>(null);
 
   const pageSizeOptionsKey = pageSizeOptions?.join(",");
   const pageSizeControlled = onPageSizeChange !== undefined;
@@ -364,6 +513,70 @@ export function DataTable<T extends object>({
     () => new Map(columns.map((column) => [column.key, column])),
     [columns],
   );
+
+  /** Columns currently visible (respecting the visibility map). */
+  const visibleColumns = React.useMemo(
+    () => columns.filter((column) => visibility[column.key] !== false),
+    [columns, visibility],
+  );
+
+  /** Visible columns arranged according to `columnOrder` (unknown keys appended). */
+  const orderedColumns = React.useMemo(() => {
+    if (columnOrderState.length === 0) return visibleColumns;
+    const byKey = new Map(visibleColumns.map((column) => [column.key, column]));
+    const ordered: DataTableColumn<T>[] = [];
+    for (const key of columnOrderState) {
+      const column = byKey.get(key);
+      if (column) {
+        ordered.push(column);
+        byKey.delete(key);
+      }
+    }
+    for (const column of visibleColumns) {
+      if (byKey.has(column.key)) ordered.push(column);
+    }
+    return ordered;
+  }, [visibleColumns, columnOrderState]);
+
+  /** Resolve a numeric pixel width for a column (explicit width -> width prop -> 150). */
+  const getColumnWidthPx = React.useCallback(
+    (column: DataTableColumn<T>): number => {
+      const explicit = resolvedWidths[column.key];
+      if (explicit !== undefined) return explicit;
+      if (typeof column.width === "number") return column.width;
+      if (typeof column.width === "string") {
+        const parsed = Number.parseFloat(column.width);
+        if (Number.isFinite(parsed) && column.width.trim().endsWith("px")) return parsed;
+        if (Number.isFinite(parsed) && column.width.trim().endsWith("%")) {
+          return Math.max(60, parsed * 6);
+        }
+      }
+      return 150;
+    },
+    [resolvedWidths],
+  );
+
+  /** Sticky left/right offsets computed from visible sticky columns. */
+  const stickyOffsets = React.useMemo(() => {
+    const left: Record<string, number> = {};
+    const right: Record<string, number> = {};
+    let leftAcc = 0;
+    for (const column of orderedColumns) {
+      if (column.sticky === "left") {
+        left[column.key] = leftAcc;
+        leftAcc += getColumnWidthPx(column);
+      }
+    }
+    let rightAcc = 0;
+    for (let i = orderedColumns.length - 1; i >= 0; i -= 1) {
+      const column = orderedColumns[i]!;
+      if (column.sticky === "right") {
+        right[column.key] = rightAcc;
+        rightAcc += getColumnWidthPx(column);
+      }
+    }
+    return { left, right };
+  }, [orderedColumns, getColumnWidthPx]);
 
   /** Fill in filter options that were not provided manually from the data's unique values. */
   const resolvedFilters = React.useMemo(() => {
@@ -420,16 +633,22 @@ export function DataTable<T extends object>({
 
   /** Apply sorting (skipped in server-side `manualSorting` mode). */
   const sorted = React.useMemo(() => {
-    if (!activeSort || manualSorting) return filtered;
-    const column = columnsByKey.get(activeSort.key);
+    if (activeSorts.length === 0 || manualSorting) return filtered;
+    const sortSpecs = activeSorts.map((sort) => ({
+      sort,
+      column: columnsByKey.get(sort.key),
+    }));
     return [...filtered].sort((a, b) => {
-      const result = compareValues(
-        cellValue(a.row, column, activeSort.key),
-        cellValue(b.row, column, activeSort.key),
-      );
-      return activeSort.dir === "asc" ? result : -result;
+      for (const { sort, column } of sortSpecs) {
+        const result = compareValues(
+          cellValue(a.row, column, sort.key),
+          cellValue(b.row, column, sort.key),
+        );
+        if (result !== 0) return sort.dir === "asc" ? result : -result;
+      }
+      return 0;
     });
-  }, [filtered, activeSort, columnsByKey, manualSorting]);
+  }, [filtered, activeSorts, columnsByKey, manualSorting]);
 
   const totalRowCount = manualPagination
     ? (totalRows ?? sorted.length)
@@ -450,7 +669,7 @@ export function DataTable<T extends object>({
   // Reset to page 1 when filters, search, sort, or page size change.
   React.useEffect(() => {
     if (controlledPage === undefined) setUncontrolledPage(1);
-  }, [activeQuery, activeFilterValues, activeSort, activePageSize, controlledPage]);
+  }, [activeQuery, activeFilterValues, sortSignature, activePageSize, controlledPage]);
 
   // Prune selected keys that no longer exist in the supplied data.
   React.useEffect(() => {
@@ -516,17 +735,122 @@ export function DataTable<T extends object>({
     });
   };
 
-  const toggleSort = (key: string) => {
-    const prev = activeSort;
-    const next: DataTableSort | null =
-      !prev || prev.key !== key
-        ? { key, dir: "asc" }
-        : prev.dir === "asc"
-          ? { key, dir: "desc" }
-          : null;
-    if (controlledSort === undefined) setUncontrolledSort(next);
-    onSortChange?.(next);
+  const toggleSort = (key: string, additive = false) => {
+    const supportsMulti = multiSort || controlledSorts !== undefined;
+    const existingIndex = activeSorts.findIndex((sort) => sort.key === key);
+    const existing = existingIndex >= 0 ? activeSorts[existingIndex] : undefined;
+    let nextSorts: DataTableSort[];
+
+    if (existing) {
+      if (existing.dir === "asc") {
+        nextSorts = activeSorts.map((sort, index) =>
+          index === existingIndex ? { key, dir: "desc" as const } : sort,
+        );
+      } else {
+        nextSorts = activeSorts.filter((sort) => sort.key !== key);
+      }
+    } else if (additive && supportsMulti) {
+      nextSorts = [...activeSorts, { key, dir: "asc" }];
+    } else {
+      nextSorts = [{ key, dir: "asc" }];
+    }
+
+    if (!supportsMulti) nextSorts = nextSorts.slice(0, 1);
+
+    if (controlledSorts === undefined && controlledSort === undefined) {
+      setUncontrolledSorts(nextSorts);
+    }
+    onSortsChange?.(nextSorts);
+    onSortChange?.(nextSorts[0] ?? null);
   };
+
+  // Clean up an active resize drag if the table unmounts mid-drag.
+  React.useEffect(() => () => resizeCleanupRef.current?.(), []);
+
+  const setColumnVisibility = (key: string, visible: boolean) => {
+    const next: DataTableColumnVisibility = { ...visibility, [key]: visible };
+    if (controlledVisibility === undefined) setUncontrolledVisibility(next);
+    onColumnVisibilityChange?.(next);
+  };
+
+  const moveColumn = (key: string, targetKey: string) => {
+    if (key === targetKey) return;
+    const fullOrder =
+      columnOrderState.length > 0
+        ? [
+            ...columnOrderState,
+            ...columns
+              .map((column) => column.key)
+              .filter((colKey) => !columnOrderState.includes(colKey)),
+          ]
+        : columns.map((column) => column.key);
+    const from = fullOrder.indexOf(key);
+    const to = fullOrder.indexOf(targetKey);
+    if (from < 0 || to < 0) return;
+    const next = [...fullOrder];
+    next.splice(from, 1);
+    next.splice(to, 0, key);
+    if (controlledOrder === undefined) setUncontrolledOrder(next);
+    onColumnOrderChange?.(next);
+  };
+
+  const stepColumn = (key: string, direction: -1 | 1) => {
+    const visibleKeys = orderedColumns.map((column) => column.key);
+    const index = visibleKeys.indexOf(key);
+    if (index < 0) return;
+    const target = visibleKeys[index + direction];
+    if (target) moveColumn(key, target);
+  };
+
+  const setColumnWidth = (key: string, width: number) => {
+    const clamped = Math.round(Math.max(48, Math.min(width, 2000)));
+    const next: DataTableColumnWidths = { ...resolvedWidths, [key]: clamped };
+    if (controlledWidths === undefined) setUncontrolledWidths(next);
+    onColumnWidthsChange?.(next);
+  };
+
+  const startColumnResize = (
+    event: React.PointerEvent<HTMLElement>,
+    column: DataTableColumn<T>,
+  ) => {
+    if (!resizableColumns || column.resizable === false) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const startX = event.clientX;
+    const startWidth = getColumnWidthPx(column);
+    const onMove = (moveEvent: PointerEvent) => {
+      setColumnWidth(column.key, startWidth + (moveEvent.clientX - startX));
+    };
+    const cleanup = () => {
+      document.removeEventListener("pointermove", onMove);
+      document.removeEventListener("pointerup", cleanup);
+      document.removeEventListener("pointercancel", cleanup);
+      resizeCleanupRef.current = null;
+    };
+    resizeCleanupRef.current?.();
+    resizeCleanupRef.current = cleanup;
+    document.addEventListener("pointermove", onMove);
+    document.addEventListener("pointerup", cleanup);
+    document.addEventListener("pointercancel", cleanup);
+  };
+
+  const toggleExpanded = (key: string) => {
+    const next = expandedSet.has(key)
+      ? expandedKeys.filter((item) => item !== key)
+      : [...expandedKeys, key];
+    if (controlledExpandedKeys === undefined) setUncontrolledExpanded(next);
+    onExpandedRowChange?.(next);
+  };
+
+  // Prune expanded keys that no longer exist in the supplied data (uncontrolled).
+  React.useEffect(() => {
+    if (controlledExpandedKeys !== undefined) return;
+    const validKeys = new Set(entries.map((entry) => entry.key));
+    setUncontrolledExpanded((current) => {
+      const next = current.filter((key) => validKeys.has(key));
+      return next.length === current.length ? current : next;
+    });
+  }, [entries, controlledExpandedKeys]);
 
   const handlePageChange = (nextPage: number) => {
     const bounded = Math.min(Math.max(nextPage, 1), totalPages);
@@ -570,16 +894,115 @@ export function DataTable<T extends object>({
     handleFilterValuesChange({});
   };
 
-  const hasToolbar = searchable || (resolvedFilters && resolvedFilters.length > 0) || toolbarActions;
-  const colSpan = columns.length + (selectable ? 1 : 0);
+  const hasToolbar =
+    searchable ||
+    (resolvedFilters && resolvedFilters.length > 0) ||
+    toolbarActions ||
+    columnVisibilityMenu;
+  const colSpan =
+    orderedColumns.length + (selectable ? 1 : 0) + (expandable ? 1 : 0);
+
+  // Warn in development when virtualization lacks a scroll container.
+  React.useEffect(() => {
+    const env = (
+      globalThis as { process?: { env?: { NODE_ENV?: string } } }
+    ).process?.env?.NODE_ENV;
+    if (virtualized && maxHeight === undefined && env === "development") {
+      console.warn(
+        "DataTable: `virtualized` requires `maxHeight` to create the scroll container.",
+      );
+    }
+  }, [virtualized, maxHeight]);
+
+  const rowLabelValue = (row: T, key: string): string => {
+    const firstColumn = orderedColumns[0] ?? columns[0];
+    const raw = firstColumn ? cellValue(row, firstColumn) : key;
+    return String(raw).trim() || key;
+  };
 
   /** Row-checkbox label that identifies the related row. */
   const rowSelectionLabel = (row: T, key: string): string => {
     const base = labels?.selectRow ?? dt.selectRow;
-    const firstColumn = columns[0];
-    const raw = firstColumn ? cellValue(row, firstColumn) : key;
-    const value = String(raw).trim();
-    return `${base}: ${value || key}`;
+    return `${base}: ${rowLabelValue(row, key)}`;
+  };
+
+  const rowExpansionLabel = (row: T, key: string, expanded: boolean): string => {
+    const base = expanded
+      ? (labels?.collapseRow ?? dt.collapseRow)
+      : (labels?.expandRow ?? dt.expandRow);
+    return `${base}: ${rowLabelValue(row, key)}`;
+  };
+
+  const columnStyle = (column: DataTableColumn<T>, isHeader: boolean): React.CSSProperties | undefined => {
+    const style: React.CSSProperties = {};
+    const explicitWidth = resolvedWidths[column.key];
+    if (explicitWidth !== undefined) style.width = explicitWidth;
+    else if (column.width !== undefined) style.width = column.width;
+    if (column.sticky) {
+      const offset =
+        column.sticky === "left"
+          ? (stickyOffsets.left[column.key] ?? 0)
+          : (stickyOffsets.right[column.key] ?? 0);
+      style.position = "sticky";
+      style[column.sticky] = offset;
+      style.zIndex = isHeader ? (stickyHeader ? 20 : 5) : 2;
+    }
+    return Object.keys(style).length > 0 ? style : undefined;
+  };
+
+  const viewportHeight = parseHeightPx(maxHeight);
+  const virtualWindow = React.useMemo(() => {
+    if (!virtualized || loading || paged.length === 0) return null;
+    const total = paged.length;
+    const start = Math.max(0, Math.floor(scrollTop / rowHeight) - overscan);
+    const end = Math.min(
+      total,
+      Math.ceil((scrollTop + viewportHeight) / rowHeight) + overscan,
+    );
+    return {
+      entries: paged.slice(start, end),
+      topHeight: start * rowHeight,
+      bottomHeight: Math.max(0, (total - end) * rowHeight),
+    };
+  }, [virtualized, loading, paged, scrollTop, rowHeight, overscan, viewportHeight]);
+  const renderedEntries = virtualWindow ? virtualWindow.entries : paged;
+
+  const onHeaderDragStart = (
+    event: React.DragEvent<HTMLTableCellElement>,
+    key: string,
+  ) => {
+    if (!reorderableColumns) return;
+    dragColumnRef.current = key;
+    event.dataTransfer?.setData("text/plain", key);
+    if (event.dataTransfer) event.dataTransfer.effectAllowed = "move";
+  };
+
+  const onHeaderDrop = (
+    event: React.DragEvent<HTMLTableCellElement>,
+    targetKey: string,
+  ) => {
+    if (!reorderableColumns) return;
+    event.preventDefault();
+    const sourceKey =
+      dragColumnRef.current ?? event.dataTransfer?.getData("text/plain") ?? null;
+    if (sourceKey) moveColumn(sourceKey, targetKey);
+    dragColumnRef.current = null;
+  };
+
+  const onHeaderKeyDown = (
+    event: React.KeyboardEvent<HTMLTableCellElement>,
+    key: string,
+  ) => {
+    if (!reorderableColumns || !event.altKey) return;
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      event.stopPropagation();
+      stepColumn(key, -1);
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      event.stopPropagation();
+      stepColumn(key, 1);
+    }
   };
 
   const handleRowClick = (
@@ -638,7 +1061,36 @@ export function DataTable<T extends object>({
               {labels?.resetFilters ?? dt.resetFilters}
             </Button>
           ) : null}
-          {toolbarActions ? <div className="ml-auto flex items-center gap-2">{toolbarActions}</div> : null}
+          {columnVisibilityMenu || toolbarActions ? (
+            <div className="ml-auto flex items-center gap-2">
+              {columnVisibilityMenu ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="outline" size="sm">
+                      {labels?.columns ?? dt.columns}
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuLabel>{labels?.columns ?? dt.columns}</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    {columns.map((column) => (
+                      <DropdownMenuCheckboxItem
+                        key={column.key}
+                        checked={visibility[column.key] !== false}
+                        onCheckedChange={(checked) =>
+                          setColumnVisibility(column.key, checked === true)
+                        }
+                        onSelect={(event) => event.preventDefault()}
+                      >
+                        {column.header}
+                      </DropdownMenuCheckboxItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : null}
+              {toolbarActions}
+            </div>
+          ) : null}
         </div>
       ) : null}
 
@@ -648,6 +1100,11 @@ export function DataTable<T extends object>({
           maxHeight ? "overflow-auto" : "overflow-x-auto overflow-y-hidden",
         )}
         style={maxHeight !== undefined ? { maxHeight } : undefined}
+        onScroll={
+          virtualized
+            ? (event) => setScrollTop(event.currentTarget.scrollTop)
+            : undefined
+        }
       >
         <table
           className="w-full border-collapse"
@@ -667,44 +1124,102 @@ export function DataTable<T extends object>({
                   />
                 </th>
               ) : null}
-              {columns.map((column) => (
-                <th
-                  key={column.key}
-                  scope="col"
-                  aria-sort={
-                    column.sortable === false
-                      ? undefined
-                      : activeSort?.key === column.key
-                        ? activeSort.dir === "asc"
-                          ? "ascending"
-                          : "descending"
-                        : "none"
-                  }
-                  style={column.width !== undefined ? { width: column.width } : undefined}
-                  className={cn(
-                    "px-4 py-3 font-semibold",
-                    alignClass[column.align ?? "left"],
-                    stickyHeader && "sticky top-0 z-10 bg-surface-alt",
-                  )}
-                >
-                  {column.sortable === false ? (
-                    <span className="inline-flex items-center gap-1.5">
-                      {column.header}
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => toggleSort(column.key)}
-                      className="inline-flex cursor-pointer select-none items-center gap-1.5 rounded-sm border-0 bg-transparent p-0 font-sans text-[11px] font-semibold uppercase leading-[1.55] tracking-wider text-content-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
-                    >
-                      {column.header}
-                      <SortArrow
-                        dir={activeSort?.key === column.key ? activeSort.dir : null}
-                      />
-                    </button>
-                  )}
+              {expandable ? (
+                <th scope="col" className="w-10 px-2 py-3">
+                  <span className="sr-only">{labels?.expandRow ?? dt.expandRow}</span>
                 </th>
-              ))}
+              ) : null}
+              {orderedColumns.map((column) => {
+                const sortIndex = activeSorts.findIndex((sort) => sort.key === column.key);
+                const sortDir =
+                  sortIndex >= 0 ? (activeSorts[sortIndex]?.dir ?? null) : null;
+                const canResize = resizableColumns && column.resizable !== false;
+                return (
+                  <th
+                    key={column.key}
+                    scope="col"
+                    aria-sort={
+                      column.sortable === false
+                        ? undefined
+                        : sortIndex === 0
+                          ? sortDir === "asc"
+                            ? "ascending"
+                            : "descending"
+                          : sortIndex > 0
+                            ? undefined
+                            : "none"
+                    }
+                    style={columnStyle(column, true)}
+                    onKeyDown={(event) => onHeaderKeyDown(event, column.key)}
+                    {...(reorderableColumns
+                      ? {
+                          draggable: true,
+                          onDragStart: (event: React.DragEvent<HTMLTableCellElement>) =>
+                            onHeaderDragStart(event, column.key),
+                          onDragOver: (event: React.DragEvent<HTMLTableCellElement>) => {
+                            event.preventDefault();
+                            if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
+                          },
+                          onDrop: (event: React.DragEvent<HTMLTableCellElement>) =>
+                            onHeaderDrop(event, column.key),
+                        }
+                      : {})}
+                    className={cn(
+                      "px-4 py-3 font-semibold",
+                      alignClass[column.align ?? "left"],
+                      stickyHeader && "sticky top-0 z-10 bg-surface-alt",
+                      column.sticky && "bg-surface-alt",
+                      canResize && "relative",
+                    )}
+                  >
+                    {column.sortable === false ? (
+                      <span className="inline-flex items-center gap-1.5">
+                        {column.header}
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={(event) => toggleSort(column.key, event.shiftKey)}
+                        className="inline-flex cursor-pointer select-none items-center gap-1.5 rounded-sm border-0 bg-transparent p-0 font-sans text-[11px] font-semibold uppercase leading-[1.55] tracking-wider text-content-muted transition-colors hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+                      >
+                        {column.header}
+                        <SortArrow
+                          dir={sortDir}
+                          order={activeSorts.length > 1 && sortIndex >= 0 ? sortIndex + 1 : undefined}
+                        />
+                      </button>
+                    )}
+                    {canResize ? (
+                      <span
+                        role="separator"
+                        aria-orientation="vertical"
+                        aria-valuenow={Math.round(getColumnWidthPx(column))}
+                        aria-valuemin={48}
+                        aria-valuemax={2000}
+                        aria-label={
+                          labels?.resizeColumn
+                            ? labels.resizeColumn(column.header)
+                            : dt.resizeColumn(column.header)
+                        }
+                        tabIndex={0}
+                        onPointerDown={(event) => startColumnResize(event, column)}
+                        onKeyDown={(event) => {
+                          if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+                            event.preventDefault();
+                            event.stopPropagation();
+                            setColumnWidth(
+                              column.key,
+                              getColumnWidthPx(column) + (event.key === "ArrowRight" ? 16 : -16),
+                            );
+                          }
+                        }}
+                        onClick={(event) => event.stopPropagation()}
+                        className="absolute right-0 top-0 h-full w-2 cursor-col-resize touch-none select-none border-r-2 border-transparent hover:border-accent-strong focus-visible:outline-none focus-visible:border-accent-strong"
+                      />
+                    ) : null}
+                  </th>
+                );
+              })}
             </tr>
           </thead>
           <tbody>
@@ -716,7 +1231,12 @@ export function DataTable<T extends object>({
                       <Skeleton className="h-4 w-4" />
                     </td>
                   ) : null}
-                  {columns.map((column) => (
+                  {expandable ? (
+                    <td className="px-2 py-3">
+                      <Skeleton className="h-4 w-4" />
+                    </td>
+                  ) : null}
+                  {orderedColumns.map((column) => (
                     <td key={column.key} className="px-4 py-3">
                       <Skeleton className="h-4 w-full" />
                     </td>
@@ -730,50 +1250,97 @@ export function DataTable<T extends object>({
                 </td>
               </tr>
             ) : (
-              paged.map(({ row, key }) => (
-                <tr
-                  key={key}
-                  tabIndex={onRowClick ? 0 : undefined}
-                  onClick={
-                    onRowClick ? (event) => handleRowClick(event, row) : undefined
-                  }
-                  onKeyDown={
-                    onRowClick ? (event) => handleRowKeyDown(event, row) : undefined
-                  }
-                  className={cn(
-                    "border-b border-border transition-colors last:border-0 hover:bg-surface-alt",
-                    onRowClick &&
-                      "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-strong focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
-                    rowClassName?.(row),
-                  )}
-                >
-                  {selectable ? (
-                    <td
-                      className="px-3 py-3"
-                      onClick={(event) => event.stopPropagation()}
-                    >
-                      <Checkbox
-                        checked={selected.has(key)}
-                        onCheckedChange={() => toggleRow(key)}
-                        aria-label={rowSelectionLabel(row, key)}
-                      />
-                    </td>
-                  ) : null}
-                  {columns.map((column) => (
-                    <td
-                      key={column.key}
-                      className={cn(
-                        "px-4 py-3 font-display text-sm text-content",
-                        alignClass[column.align ?? "left"],
-                      )}
-                    >
-                      {column.render
-                        ? column.render(row)
-                        : String(cellValue(row, column))}
-                    </td>
-                  ))}
-                </tr>
-              ))
+              <>
+                {virtualWindow && virtualWindow.topHeight > 0 ? (
+                  <tr aria-hidden style={{ height: virtualWindow.topHeight }}>
+                    <td colSpan={colSpan} className="p-0" />
+                  </tr>
+                ) : null}
+                {renderedEntries.map(({ row, key }) => {
+                  const expanded = expandable && expandedSet.has(key);
+                  const expandedId = `${baseId}-expanded-${toSafeId(key)}`;
+                  return (
+                    <React.Fragment key={key}>
+                      <tr
+                        tabIndex={onRowClick ? 0 : undefined}
+                        onClick={
+                          onRowClick ? (event) => handleRowClick(event, row) : undefined
+                        }
+                        onKeyDown={
+                          onRowClick ? (event) => handleRowKeyDown(event, row) : undefined
+                        }
+                        className={cn(
+                          "group border-b border-border transition-colors last:border-0 hover:bg-surface-alt",
+                          onRowClick &&
+                            "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-strong focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
+                          rowClassName?.(row),
+                        )}
+                      >
+                        {selectable ? (
+                          <td
+                            className="px-3 py-3"
+                            onClick={(event) => event.stopPropagation()}
+                          >
+                            <Checkbox
+                              checked={selected.has(key)}
+                              onCheckedChange={() => toggleRow(key)}
+                              aria-label={rowSelectionLabel(row, key)}
+                            />
+                          </td>
+                        ) : null}
+                        {expandable ? (
+                          <td
+                            className="px-2 py-3"
+                            onClick={(event) => event.stopPropagation()}
+                          >
+                            <button
+                              type="button"
+                              aria-expanded={expanded}
+                              aria-controls={expandedId}
+                              aria-label={rowExpansionLabel(row, key, expanded)}
+                              onClick={() => toggleExpanded(key)}
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-sm text-content-muted transition-colors hover:bg-surface-alt hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
+                            >
+                              <span aria-hidden>{expanded ? "▾" : "▸"}</span>
+                            </button>
+                          </td>
+                        ) : null}
+                        {orderedColumns.map((column) => (
+                          <td
+                            key={column.key}
+                            style={columnStyle(column, false)}
+                            className={cn(
+                              "px-4 py-3 font-display text-sm text-content",
+                              alignClass[column.align ?? "left"],
+                              column.sticky && "bg-surface group-hover:bg-surface-alt",
+                            )}
+                          >
+                            {column.render
+                              ? column.render(row)
+                              : String(cellValue(row, column))}
+                          </td>
+                        ))}
+                      </tr>
+                      {expanded && renderExpandedRow ? (
+                        <tr
+                          id={expandedId}
+                          data-slot="data-table-expanded-row"
+                          className="border-b border-border last:border-0"
+                        >
+                          <td colSpan={colSpan} className="bg-surface-inset px-4 py-3">
+                            {renderExpandedRow(row)}
+                          </td>
+                        </tr>
+                      ) : null}
+                    </React.Fragment>
+                  );
+                })}
+                {virtualWindow && virtualWindow.bottomHeight > 0 ? (
+                  <tr aria-hidden style={{ height: virtualWindow.bottomHeight }}>
+                    <td colSpan={colSpan} className="p-0" />
+                  </tr>
+                ) : null}
+              </>
             )}
           </tbody>
         </table>

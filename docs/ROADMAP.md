@@ -15,6 +15,7 @@
 - [x] Keyboard accessibility and visible focus states across interactive components
 - [x] Layered token architecture (primitives → semantic → components) with light/dark/system modes
 - [x] Library-level localization (`en-US` / `id-ID`, Intl formatting, component messages, RTL dir)
+- [x] DataTable evolution: multi-sort, column visibility/ordering/resizing, row expansion, sticky columns, optional virtualization
 
 ## Next
 

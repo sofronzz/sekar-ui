@@ -36,13 +36,25 @@ import { Button, DataTable, Plus } from "@sofronzz/sekar-ui";
   bulk actions (`toolbarActions`), pagination + page size selector, sticky
   header (`maxHeight`), row click, loading skeleton, empty state,
   keyboard-accessible sorting and clickable rows, localized labels via
-  `labels`. Supports `pageSizeOptions`, `defaultSort`, `rowKey`. Sorting,
-  pagination, search, and filters can be controlled (`sort`/`onSortChange`,
-  `page`/`onPageChange`, `pageSize`/`onPageSizeChange`,
-  `search`/`onSearchChange`, `filterValues`/`onFilterChange`) or driven by the
-  server with `manualSorting`, `manualPagination`, `manualFiltering`, and
-  `totalRows`. Accessible `caption`/`aria-label`, `defaultPageSize`, loading
-  `aria-busy`, and a development warning when `selectable` is used without `rowKey`.
+  `labels`.
+  - **Controlled/server-side:** `sort`/`onSortChange` or multi-sort
+    `sorts`/`onSortsChange`/`defaultSorts`/`multiSort` (shift-click adds a sort),
+    `page`/`onPageChange`, `pageSize`/`onPageSizeChange`/`defaultPageSize`,
+    `search`/`onSearchChange`, `filterValues`/`onFilterChange`,
+    `manualSorting`/`manualPagination`/`manualFiltering`, `totalRows`.
+  - **Columns:** visibility (`columnVisibility`/`defaultColumnVisibility`/
+    `onColumnVisibilityChange`/`columnVisibilityMenu`), ordering
+    (`columnOrder`/`defaultColumnOrder`/`onColumnOrderChange`/
+    `reorderableColumns` with drag or Alt+ArrowLeft/Right), resizing
+    (`resizableColumns`, `columnWidths`/`defaultColumnWidths`/
+    `onColumnWidthsChange`, per-column `resizable`), and sticky columns
+    (`column.sticky: "left" | "right"`).
+  - **Rows:** expansion (`renderExpandedRow`, `expandedRowKeys`/
+    `defaultExpandedRowKeys`/`onExpandedRowChange`) and optional virtualization
+    (`virtualized`, `rowHeight`, `overscan`; requires `maxHeight`).
+  - Accessible `caption`/`aria-label`, `defaultSort`, `rowKey` (required in
+    practice for selection/expansion), loading `aria-busy`, and a development
+    warning when `selectable` is used without `rowKey`.
 - `MetricCard`, `Card` (+ `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`)
 - `Pagination` — `page`, `totalPages`, `onPageChange`, `siblings`, `labels` (`navigation`, `previous`, `next`); renders a labelled `<nav>` landmark
 - `Tabs` (`TabsList`, `TabsTrigger`, `TabsContent`) — keyboard accessible; `orientation`: `horizontal` (default) | `vertical`; `TabsContent forceMount` keeps inactive panels hidden + inert

@@ -4,6 +4,33 @@ All notable changes to Sekar are documented here.
 
 ## [Unreleased]
 
+### Added — Phase 5 (DataTable evolution)
+
+- **Multi-sort** — `sorts`/`onSortsChange`/`defaultSorts` and `multiSort`
+  (shift-click adds toggles a sort), ordered sort priority indicator, secondary
+  sort support while keeping `sort`/`onSortChange`/`defaultSort` compatible.
+- **Column visibility** — `columnVisibility`/`defaultColumnVisibility`/
+  `onColumnVisibilityChange` plus an accessible `columnVisibilityMenu`
+  (DropdownMenu checkbox items).
+- **Column ordering** — `columnOrder`/`defaultColumnOrder`/`onColumnOrderChange`
+  and `reorderableColumns` (drag header or Alt+ArrowLeft/ArrowRight).
+- **Column resizing** — `resizableColumns`, `columnWidths`/`defaultColumnWidths`/
+  `onColumnWidthsChange`, per-column `resizable`; pointer drag and keyboard
+  ArrowLeft/Right handles with separator ARIA values.
+- **Row expansion** — `renderExpandedRow`, `expandedRowKeys`/
+  `defaultExpandedRowKeys`/`onExpandedRowChange` with `aria-expanded`/
+  `aria-controls` and localized expand/collapse labels.
+- **Sticky columns** — `column.sticky: "left" | "right"` with computed offsets
+  and sticky backgrounds.
+- **Optional virtualization** — `virtualized`, `rowHeight`, `overscan` with
+  spacer rows; operates on the current page/supplied rows and requires
+  `maxHeight`.
+- **Performance/consistency** — visible/ordered column memos, column map reused
+  through sorting/filtering, selection/expansion key pruning, localized new
+  DataTable labels, and new `DataTableColumnVisibility`/`DataTableColumnWidths`
+  exports.
+- **Tests** — 15 DataTable Phase 5 behavior tests + axe accessibility test.
+
 ### Added — Phase 4 (localization)
 
 - **Locale infrastructure** — `SekarLocaleProvider`, `useSekarLocale`,

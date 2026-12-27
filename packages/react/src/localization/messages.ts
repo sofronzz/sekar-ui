@@ -26,6 +26,10 @@ export interface SekarDataTableMessages {
   searchAria: string;
   all: (label: string) => string;
   filterAria: (label: string) => string;
+  columns: string;
+  resizeColumn: (label: string) => string;
+  expandRow: string;
+  collapseRow: string;
 }
 
 /** RichTextEditor localized toolbar/panel strings. */
@@ -203,6 +207,10 @@ export const enUS: SekarMessages = {
     searchAria: "Search table",
     all: (label) => `All ${label}`,
     filterAria: (label) => `Filter ${label}`,
+    columns: "Columns",
+    resizeColumn: (label) => `Resize ${label}`,
+    expandRow: "Expand row",
+    collapseRow: "Collapse row",
   },
   richTextEditor: {
     label: "Rich text editor",
@@ -329,6 +337,10 @@ export const idID: SekarMessages = {
     searchAria: "Cari tabel",
     all: (label) => `Semua ${label}`,
     filterAria: (label) => `Filter ${label}`,
+    columns: "Kolom",
+    resizeColumn: (label) => `Ubah ukuran ${label}`,
+    expandRow: "Perluas baris",
+    collapseRow: "Tutup baris",
   },
   richTextEditor: {
     label: "Editor teks kaya",
