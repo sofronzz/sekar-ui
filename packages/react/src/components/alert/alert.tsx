@@ -9,7 +9,7 @@ import { useSekarLocale } from "../../localization";
 /** Status tone for the `Alert` component. */
 export type AlertVariant = SemanticTone;
 
-const alertVariants = cva("k-panel-alt flex items-start gap-3 rounded-md border-l-4 p-4", {
+const alertVariants = /* @__PURE__ */ cva("k-panel-alt flex items-start gap-3 rounded-md border-l-4 p-4", {
   variants: {
     variant: {
       info: "border-l-info",
@@ -54,7 +54,7 @@ export interface AlertProps
  *
  * `variant`: `info` | `success` | `warning` | `danger`.
  */
-export const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
+const AlertImpl = /* @__PURE__ */ React.forwardRef<HTMLDivElement, AlertProps>(
   (
     {
       className,
@@ -125,10 +125,11 @@ export const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
     );
   },
 );
-Alert.displayName = "Alert";
+export const Alert = /* @__PURE__ */ Object.assign(AlertImpl, { displayName: "Alert" });
+
 
 /** Alert title; Sekar display typography. */
-export const AlertTitle = React.forwardRef<
+const AlertTitleImpl = /* @__PURE__ */ React.forwardRef<
   HTMLParagraphElement,
   React.HTMLAttributes<HTMLParagraphElement>
 >(({ className, ...props }, ref) => (
@@ -139,10 +140,11 @@ export const AlertTitle = React.forwardRef<
     {...props}
   />
 ));
-AlertTitle.displayName = "AlertTitle";
+export const AlertTitle = /* @__PURE__ */ Object.assign(AlertTitleImpl, { displayName: "AlertTitle" });
+
 
 /** Alert body/description with muted text. */
-export const AlertDescription = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
+const AlertDescriptionImpl = /* @__PURE__ */ React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
@@ -152,10 +154,11 @@ export const AlertDescription = React.forwardRef<HTMLDivElement, React.HTMLAttri
     />
   ),
 );
-AlertDescription.displayName = "AlertDescription";
+export const AlertDescription = /* @__PURE__ */ Object.assign(AlertDescriptionImpl, { displayName: "AlertDescription" });
+
 
 /** Action slot inside the alert content (use the `action` prop for right-side actions). */
-export const AlertAction = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
+const AlertActionImpl = /* @__PURE__ */ React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
@@ -165,4 +168,5 @@ export const AlertAction = React.forwardRef<HTMLDivElement, React.HTMLAttributes
     />
   ),
 );
-AlertAction.displayName = "AlertAction";
+export const AlertAction = /* @__PURE__ */ Object.assign(AlertActionImpl, { displayName: "AlertAction" });
+

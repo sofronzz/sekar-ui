@@ -5,7 +5,7 @@ import * as MenubarPrimitive from "@radix-ui/react-menubar";
 import { cn } from "../../lib/cn";
 
 /** Menubar root (a horizontal row of menus). */
-export const Menubar = React.forwardRef<
+const MenubarImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof MenubarPrimitive.Root>,
   React.ComponentPropsWithoutRef<typeof MenubarPrimitive.Root>
 >(({ className, ...props }, ref) => (
@@ -19,13 +19,14 @@ export const Menubar = React.forwardRef<
     {...props}
   />
 ));
-Menubar.displayName = "Menubar";
+export const Menubar = /* @__PURE__ */ Object.assign(MenubarImpl, { displayName: "Menubar" });
+
 
 /** One menu within the menubar. */
-export const MenubarMenu: typeof MenubarPrimitive.Menu = MenubarPrimitive.Menu;
+export const MenubarMenu: typeof MenubarPrimitive.Menu = /* @__PURE__ */ MenubarPrimitive.Menu;
 
 /** Menu trigger button. */
-export const MenubarTrigger = React.forwardRef<
+const MenubarTriggerImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof MenubarPrimitive.Trigger>,
   React.ComponentPropsWithoutRef<typeof MenubarPrimitive.Trigger>
 >(({ className, ...props }, ref) => (
@@ -39,22 +40,23 @@ export const MenubarTrigger = React.forwardRef<
     {...props}
   />
 ));
-MenubarTrigger.displayName = "MenubarTrigger";
+export const MenubarTrigger = /* @__PURE__ */ Object.assign(MenubarTriggerImpl, { displayName: "MenubarTrigger" });
+
 
 /** Group of items. */
-export const MenubarGroup: typeof MenubarPrimitive.Group = MenubarPrimitive.Group;
+export const MenubarGroup: typeof MenubarPrimitive.Group = /* @__PURE__ */ MenubarPrimitive.Group;
 
 /** Portal for menu content. */
-export const MenubarPortal: typeof MenubarPrimitive.Portal = MenubarPrimitive.Portal;
+export const MenubarPortal: typeof MenubarPrimitive.Portal = /* @__PURE__ */ MenubarPrimitive.Portal;
 
 /** Submenu root. */
-export const MenubarSub: typeof MenubarPrimitive.Sub = MenubarPrimitive.Sub;
+export const MenubarSub: typeof MenubarPrimitive.Sub = /* @__PURE__ */ MenubarPrimitive.Sub;
 
 /** Radio group inside a menu. */
-export const MenubarRadioGroup: typeof MenubarPrimitive.RadioGroup = MenubarPrimitive.RadioGroup;
+export const MenubarRadioGroup: typeof MenubarPrimitive.RadioGroup = /* @__PURE__ */ MenubarPrimitive.RadioGroup;
 
 /** Item that opens a nested submenu. */
-export const MenubarSubTrigger = React.forwardRef<
+const MenubarSubTriggerImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof MenubarPrimitive.SubTrigger>,
   React.ComponentPropsWithoutRef<typeof MenubarPrimitive.SubTrigger> & { inset?: boolean }
 >(({ className, inset, children, ...props }, ref) => (
@@ -74,10 +76,11 @@ export const MenubarSubTrigger = React.forwardRef<
     </span>
   </MenubarPrimitive.SubTrigger>
 ));
-MenubarSubTrigger.displayName = "MenubarSubTrigger";
+export const MenubarSubTrigger = /* @__PURE__ */ Object.assign(MenubarSubTriggerImpl, { displayName: "MenubarSubTrigger" });
+
 
 /** Submenu content panel. */
-export const MenubarSubContent = React.forwardRef<
+const MenubarSubContentImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof MenubarPrimitive.SubContent>,
   React.ComponentPropsWithoutRef<typeof MenubarPrimitive.SubContent>
 >(({ className, ...props }, ref) => (
@@ -93,10 +96,11 @@ export const MenubarSubContent = React.forwardRef<
     />
   </MenubarPrimitive.Portal>
 ));
-MenubarSubContent.displayName = "MenubarSubContent";
+export const MenubarSubContent = /* @__PURE__ */ Object.assign(MenubarSubContentImpl, { displayName: "MenubarSubContent" });
+
 
 /** Radio item (use inside `MenubarRadioGroup`). */
-export const MenubarRadioItem = React.forwardRef<
+const MenubarRadioItemImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof MenubarPrimitive.RadioItem>,
   React.ComponentPropsWithoutRef<typeof MenubarPrimitive.RadioItem>
 >(({ className, children, ...props }, ref) => (
@@ -117,10 +121,11 @@ export const MenubarRadioItem = React.forwardRef<
     {children}
   </MenubarPrimitive.RadioItem>
 ));
-MenubarRadioItem.displayName = "MenubarRadioItem";
+export const MenubarRadioItem = /* @__PURE__ */ Object.assign(MenubarRadioItemImpl, { displayName: "MenubarRadioItem" });
+
 
 /** Checkbox item. */
-export const MenubarCheckboxItem = React.forwardRef<
+const MenubarCheckboxItemImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof MenubarPrimitive.CheckboxItem>,
   React.ComponentPropsWithoutRef<typeof MenubarPrimitive.CheckboxItem>
 >(({ className, children, ...props }, ref) => (
@@ -141,13 +146,14 @@ export const MenubarCheckboxItem = React.forwardRef<
     {children}
   </MenubarPrimitive.CheckboxItem>
 ));
-MenubarCheckboxItem.displayName = "MenubarCheckboxItem";
+export const MenubarCheckboxItem = /* @__PURE__ */ Object.assign(MenubarCheckboxItemImpl, { displayName: "MenubarCheckboxItem" });
+
 
 /** Indicator renderer for custom control compositions. */
-export const MenubarItemIndicator: typeof MenubarPrimitive.ItemIndicator = MenubarPrimitive.ItemIndicator;
+export const MenubarItemIndicator: typeof MenubarPrimitive.ItemIndicator = /* @__PURE__ */ MenubarPrimitive.ItemIndicator;
 
 /** Menu content panel. */
-export const MenubarContent = React.forwardRef<
+const MenubarContentImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof MenubarPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof MenubarPrimitive.Content>
 >(({ className, align = "start", alignOffset = -4, sideOffset = 6, ...props }, ref) => (
@@ -166,10 +172,11 @@ export const MenubarContent = React.forwardRef<
     />
   </MenubarPrimitive.Portal>
 ));
-MenubarContent.displayName = "MenubarContent";
+export const MenubarContent = /* @__PURE__ */ Object.assign(MenubarContentImpl, { displayName: "MenubarContent" });
+
 
 /** Menu item. */
-export const MenubarItem = React.forwardRef<
+const MenubarItemImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof MenubarPrimitive.Item>,
   React.ComponentPropsWithoutRef<typeof MenubarPrimitive.Item> & { inset?: boolean }
 >(({ className, inset, ...props }, ref) => (
@@ -184,10 +191,11 @@ export const MenubarItem = React.forwardRef<
     {...props}
   />
 ));
-MenubarItem.displayName = "MenubarItem";
+export const MenubarItem = /* @__PURE__ */ Object.assign(MenubarItemImpl, { displayName: "MenubarItem" });
+
 
 /** Group label. */
-export const MenubarLabel = React.forwardRef<
+const MenubarLabelImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof MenubarPrimitive.Label>,
   React.ComponentPropsWithoutRef<typeof MenubarPrimitive.Label> & { inset?: boolean }
 >(({ className, inset, ...props }, ref) => (
@@ -202,10 +210,11 @@ export const MenubarLabel = React.forwardRef<
     {...props}
   />
 ));
-MenubarLabel.displayName = "MenubarLabel";
+export const MenubarLabel = /* @__PURE__ */ Object.assign(MenubarLabelImpl, { displayName: "MenubarLabel" });
+
 
 /** Separator between menu sections. */
-export const MenubarSeparator = React.forwardRef<
+const MenubarSeparatorImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof MenubarPrimitive.Separator>,
   React.ComponentPropsWithoutRef<typeof MenubarPrimitive.Separator>
 >(({ className, ...props }, ref) => (
@@ -216,7 +225,8 @@ export const MenubarSeparator = React.forwardRef<
     {...props}
   />
 ));
-MenubarSeparator.displayName = "MenubarSeparator";
+export const MenubarSeparator = /* @__PURE__ */ Object.assign(MenubarSeparatorImpl, { displayName: "MenubarSeparator" });
+
 
 /** Shortcut hint text aligned to the right of an item. */
 export function MenubarShortcut({

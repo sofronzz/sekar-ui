@@ -326,7 +326,7 @@ function queryBlock(): string {
  * {@link sanitizeRichText} by default (`sanitize` prop). Stored HTML should
  * still be sanitized on the server before rendering content from other users.
  */
-export const RichTextEditor = React.forwardRef<HTMLDivElement, RichTextEditorProps>(
+const RichTextEditorImpl = /* @__PURE__ */ React.forwardRef<HTMLDivElement, RichTextEditorProps>(
   (
     {
       value: controlled,
@@ -722,4 +722,5 @@ export const RichTextEditor = React.forwardRef<HTMLDivElement, RichTextEditorPro
     );
   },
 );
-RichTextEditor.displayName = "RichTextEditor";
+export const RichTextEditor = /* @__PURE__ */ Object.assign(RichTextEditorImpl, { displayName: "RichTextEditor" });
+

@@ -5,7 +5,7 @@ import { afterEach } from "vitest";
 // Testing Library only auto-registers cleanup when `afterEach` is a global.
 // Vitest globals are disabled here, so clean the DOM explicitly after each test.
 afterEach(() => {
-  cleanup();
+  if (typeof document !== "undefined") cleanup();
 });
 
 // jsdom does not implement Pointer Capture, which Radix Select relies on.

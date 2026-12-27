@@ -96,20 +96,41 @@ const minimalReset = `
 }
 `;
 
+const baseCss = [
+  "/* @sofronzz/sekar-ui base — generated. Surface styles + minimal reset. */",
+  surfaceCss,
+  minimalReset,
+].join("\n\n");
+
 const styles = [
   "/* @sofronzz/sekar-ui styles — generated. Includes fonts, tokens, surface, and component utilities. */",
   fontsCss,
   tokensCss,
-  surfaceCss,
-  minimalReset,
+  baseCss,
   tailwindCss,
 ].join("\n\n");
 
 writeFileSync(resolve(dist, "styles.css"), styles);
+// Split entry points (additive; `styles.css` remains the combined bundle).
+writeFileSync(
+  resolve(dist, "tokens.css"),
+  ["/* @sofronzz/sekar-ui tokens — generated. Theme variables (light/dark/system). */", tokensCss].join("\n\n"),
+);
+writeFileSync(resolve(dist, "base.css"), baseCss);
+writeFileSync(
+  resolve(dist, "utilities.css"),
+  ["/* @sofronzz/sekar-ui utilities — generated Tailwind utilities for component classes. */", tailwindCss].join("\n\n"),
+);
 
 // Tailwind preset for consumers who want to extend Tailwind themselves.
 const presetSrc = resolve(repo, "packages/tokens/dist/tailwind-preset.js");
-if (existsSync(presetSrc)) copyFileSync(presetSrc, resolve(dist, "tailwind-preset.js"));
+if (existsSync(presetSrc)) {
+  copyFileSync(presetSrc, resolve(dist, "tailwind-preset.js"));
+  writeFileSync(
+    resolve(dist, "tailwind-preset.d.ts"),
+    "declare const preset: import('tailwindcss/types/config').Config;\nexport default preset;\n",
+  );
+}
 
 const sizeKb = (Buffer.byteLength(styles) / 1024).toFixed(1);
-console.log(`@sofronzz/sekar-ui styles.css generated (${sizeKb} kB) + fonts + tailwind-preset`);
+console.log(`@sofronzz/sekar-ui styles.css generated (${sizeKb} kB) + tokens/base/utilities + fonts + tailwind-preset`);

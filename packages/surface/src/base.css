@@ -90,6 +90,20 @@ kbd {
   font-variant-numeric: tabular-nums;
 }
 
+/*
+ * Reduced motion: force transition/animation utilities off even when a
+ * higher-specificity state utility (e.g. data-[state=open]:animate-in)
+ * also matches the element.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .motion-reduce\:animate-none {
+    animation: none !important;
+  }
+  .motion-reduce\:transition-none {
+    transition: none !important;
+  }
+}
+
 /* Large display-style figures. */
 .k-metric {
   font-family: var(--k-font-metric);

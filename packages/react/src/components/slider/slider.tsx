@@ -11,7 +11,7 @@ export interface SliderProps
  * Slider built on Radix UI. Pass a single number for one thumb or an array for
  * a range; arrow keys, PageUp/PageDown/Home/End move the focused thumb.
  */
-export const Slider = React.forwardRef<
+const SliderImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof SliderPrimitive.Root>,
   SliderProps
 >(({ className, value, defaultValue, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, ...props }, ref) => {
@@ -51,4 +51,5 @@ export const Slider = React.forwardRef<
     </SliderPrimitive.Root>
   );
 });
-Slider.displayName = "Slider";
+export const Slider = /* @__PURE__ */ Object.assign(SliderImpl, { displayName: "Slider" });
+

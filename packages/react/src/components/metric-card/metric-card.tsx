@@ -24,7 +24,7 @@ export interface MetricCardProps extends React.HTMLAttributes<HTMLDivElement> {
  * The value uses the metric font (Fredoka) to read like a large display,
  * with small uppercase labels and a trend pill colored by direction.
  */
-export const MetricCard = React.forwardRef<HTMLDivElement, MetricCardProps>(
+const MetricCardImpl = /* @__PURE__ */ React.forwardRef<HTMLDivElement, MetricCardProps>(
   (
     { className, label, value, trend, trendDirection = "up", icon, sparkline, ...props },
     ref,
@@ -72,4 +72,5 @@ export const MetricCard = React.forwardRef<HTMLDivElement, MetricCardProps>(
     );
   },
 );
-MetricCard.displayName = "MetricCard";
+export const MetricCard = /* @__PURE__ */ Object.assign(MetricCardImpl, { displayName: "MetricCard" });
+

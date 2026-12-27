@@ -8,12 +8,13 @@ export interface DescriptionListProps extends React.HTMLAttributes<HTMLDListElem
  *
  * Uses a semantic `<dl>`; use `DescriptionItem` for each row.
  */
-export const DescriptionList = React.forwardRef<HTMLDListElement, DescriptionListProps>(
+const DescriptionListImpl = /* @__PURE__ */ React.forwardRef<HTMLDListElement, DescriptionListProps>(
   ({ className, ...props }, ref) => (
     <dl ref={ref} data-slot="description-list" className={cn("flex flex-col", className)} {...props} />
   ),
 );
-DescriptionList.displayName = "DescriptionList";
+export const DescriptionList = /* @__PURE__ */ Object.assign(DescriptionListImpl, { displayName: "DescriptionList" });
+
 
 export interface DescriptionItemProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Label / term on the left side. */
@@ -21,7 +22,7 @@ export interface DescriptionItemProps extends React.HTMLAttributes<HTMLDivElemen
 }
 
 /** One description row: muted label on the left, bold value on the right. */
-export const DescriptionItem = React.forwardRef<HTMLDivElement, DescriptionItemProps>(
+const DescriptionItemImpl = /* @__PURE__ */ React.forwardRef<HTMLDivElement, DescriptionItemProps>(
   ({ className, label, children, ...props }, ref) => (
     <div
       ref={ref}
@@ -41,4 +42,5 @@ export const DescriptionItem = React.forwardRef<HTMLDivElement, DescriptionItemP
     </div>
   ),
 );
-DescriptionItem.displayName = "DescriptionItem";
+export const DescriptionItem = /* @__PURE__ */ Object.assign(DescriptionItemImpl, { displayName: "DescriptionItem" });
+

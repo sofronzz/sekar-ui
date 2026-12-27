@@ -1,0 +1,18 @@
+{
+  "dist/index.js": {
+    "maxRaw": 389120,
+    "maxGzip": 73728
+  },
+  "dist/styles.css": {
+    "maxRaw": 81920,
+    "maxGzip": 14336
+  },
+  "bundle: button-only": {
+    "maxRaw": 34816,
+    "maxGzip": 13312
+  },
+  "bundle: data-table": {
+    "maxRaw": 180224,
+    "maxGzip": 61440
+  }
+}

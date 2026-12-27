@@ -98,7 +98,7 @@ type AccordionImplementationProps = React.HTMLAttributes<HTMLDivElement> & {
   onValueChange?: (value: string | string[]) => void;
 };
 
-export const Accordion = React.forwardRef<HTMLDivElement, AccordionProps>((props, ref) => {
+const AccordionImpl = /* @__PURE__ */ React.forwardRef<HTMLDivElement, AccordionProps>((props, ref) => {
   const {
     type,
     collapsible = true,
@@ -170,7 +170,8 @@ export const Accordion = React.forwardRef<HTMLDivElement, AccordionProps>((props
     </AccordionContext.Provider>
   );
 });
-Accordion.displayName = "Accordion";
+export const Accordion = /* @__PURE__ */ Object.assign(AccordionImpl, { displayName: "Accordion" });
+
 
 export interface AccordionItemProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Unique value for the item within an accordion. */
@@ -180,7 +181,7 @@ export interface AccordionItemProps extends React.HTMLAttributes<HTMLDivElement>
 }
 
 /** A single accordion item framed by a Sekar panel. */
-export const AccordionItem = React.forwardRef<HTMLDivElement, AccordionItemProps>(
+const AccordionItemImpl = /* @__PURE__ */ React.forwardRef<HTMLDivElement, AccordionItemProps>(
   ({ value, disabled = false, className, ...props }, ref) => {
     const ctx = useAccordionContext("AccordionItem");
     const open = ctx.openValues.includes(value);
@@ -210,12 +211,13 @@ export const AccordionItem = React.forwardRef<HTMLDivElement, AccordionItemProps
     );
   },
 );
-AccordionItem.displayName = "AccordionItem";
+export const AccordionItem = /* @__PURE__ */ Object.assign(AccordionItemImpl, { displayName: "AccordionItem" });
+
 
 export interface AccordionTriggerProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {}
 
 /** Accordion item header button; click/Enter/Space toggles open/closed. */
-export const AccordionTrigger = React.forwardRef<HTMLButtonElement, AccordionTriggerProps>(
+const AccordionTriggerImpl = /* @__PURE__ */ React.forwardRef<HTMLButtonElement, AccordionTriggerProps>(
   ({ className, onClick, onKeyDown, disabled, children, ...props }, ref) => {
     const ctx = useAccordionContext("AccordionTrigger");
     const item = useAccordionItemContext("AccordionTrigger");
@@ -274,7 +276,8 @@ export const AccordionTrigger = React.forwardRef<HTMLButtonElement, AccordionTri
     );
   },
 );
-AccordionTrigger.displayName = "AccordionTrigger";
+export const AccordionTrigger = /* @__PURE__ */ Object.assign(AccordionTriggerImpl, { displayName: "AccordionTrigger" });
+
 
 export interface AccordionContentProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Keep content rendered when closed (e.g. for exit animations). */
@@ -282,7 +285,7 @@ export interface AccordionContentProps extends React.HTMLAttributes<HTMLDivEleme
 }
 
 /** Accordion item content panel with a grid-rows height animation. */
-export const AccordionContent = React.forwardRef<HTMLDivElement, AccordionContentProps>(
+const AccordionContentImpl = /* @__PURE__ */ React.forwardRef<HTMLDivElement, AccordionContentProps>(
   ({ className, forceMount = false, children, ...props }, ref) => {
     const item = useAccordionItemContext("AccordionContent");
     if (!item.open && !forceMount) return null;
@@ -315,4 +318,5 @@ export const AccordionContent = React.forwardRef<HTMLDivElement, AccordionConten
     );
   },
 );
-AccordionContent.displayName = "AccordionContent";
+export const AccordionContent = /* @__PURE__ */ Object.assign(AccordionContentImpl, { displayName: "AccordionContent" });
+

@@ -5,25 +5,25 @@ import * as ContextMenuPrimitive from "@radix-ui/react-context-menu";
 import { cn } from "../../lib/cn";
 
 /** Context menu root. */
-export const ContextMenu: typeof ContextMenuPrimitive.Root = ContextMenuPrimitive.Root;
+export const ContextMenu: typeof ContextMenuPrimitive.Root = /* @__PURE__ */ ContextMenuPrimitive.Root;
 
 /** Area that opens the context menu (right-click / context menu key / long press). */
-export const ContextMenuTrigger: typeof ContextMenuPrimitive.Trigger = ContextMenuPrimitive.Trigger;
+export const ContextMenuTrigger: typeof ContextMenuPrimitive.Trigger = /* @__PURE__ */ ContextMenuPrimitive.Trigger;
 
 /** Group of related items. */
-export const ContextMenuGroup: typeof ContextMenuPrimitive.Group = ContextMenuPrimitive.Group;
+export const ContextMenuGroup: typeof ContextMenuPrimitive.Group = /* @__PURE__ */ ContextMenuPrimitive.Group;
 
 /** Portal for rendering menu content at the document root. */
-export const ContextMenuPortal: typeof ContextMenuPrimitive.Portal = ContextMenuPrimitive.Portal;
+export const ContextMenuPortal: typeof ContextMenuPrimitive.Portal = /* @__PURE__ */ ContextMenuPrimitive.Portal;
 
 /** Submenu root. */
-export const ContextMenuSub: typeof ContextMenuPrimitive.Sub = ContextMenuPrimitive.Sub;
+export const ContextMenuSub: typeof ContextMenuPrimitive.Sub = /* @__PURE__ */ ContextMenuPrimitive.Sub;
 
 /** Radio group inside the menu. */
-export const ContextMenuRadioGroup: typeof ContextMenuPrimitive.RadioGroup = ContextMenuPrimitive.RadioGroup;
+export const ContextMenuRadioGroup: typeof ContextMenuPrimitive.RadioGroup = /* @__PURE__ */ ContextMenuPrimitive.RadioGroup;
 
 /** Item that opens a nested submenu. */
-export const ContextMenuSubTrigger = React.forwardRef<
+const ContextMenuSubTriggerImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof ContextMenuPrimitive.SubTrigger>,
   React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.SubTrigger> & {
     inset?: boolean;
@@ -45,10 +45,11 @@ export const ContextMenuSubTrigger = React.forwardRef<
     </span>
   </ContextMenuPrimitive.SubTrigger>
 ));
-ContextMenuSubTrigger.displayName = "ContextMenuSubTrigger";
+export const ContextMenuSubTrigger = /* @__PURE__ */ Object.assign(ContextMenuSubTriggerImpl, { displayName: "ContextMenuSubTrigger" });
+
 
 /** Submenu content panel. */
-export const ContextMenuSubContent = React.forwardRef<
+const ContextMenuSubContentImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof ContextMenuPrimitive.SubContent>,
   React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.SubContent>
 >(({ className, ...props }, ref) => (
@@ -64,10 +65,11 @@ export const ContextMenuSubContent = React.forwardRef<
     />
   </ContextMenuPrimitive.Portal>
 ));
-ContextMenuSubContent.displayName = "ContextMenuSubContent";
+export const ContextMenuSubContent = /* @__PURE__ */ Object.assign(ContextMenuSubContentImpl, { displayName: "ContextMenuSubContent" });
+
 
 /** Radio item (use inside `ContextMenuRadioGroup`). */
-export const ContextMenuRadioItem = React.forwardRef<
+const ContextMenuRadioItemImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof ContextMenuPrimitive.RadioItem>,
   React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.RadioItem>
 >(({ className, children, ...props }, ref) => (
@@ -88,10 +90,11 @@ export const ContextMenuRadioItem = React.forwardRef<
     {children}
   </ContextMenuPrimitive.RadioItem>
 ));
-ContextMenuRadioItem.displayName = "ContextMenuRadioItem";
+export const ContextMenuRadioItem = /* @__PURE__ */ Object.assign(ContextMenuRadioItemImpl, { displayName: "ContextMenuRadioItem" });
+
 
 /** Checkbox item. */
-export const ContextMenuCheckboxItem = React.forwardRef<
+const ContextMenuCheckboxItemImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof ContextMenuPrimitive.CheckboxItem>,
   React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.CheckboxItem>
 >(({ className, children, ...props }, ref) => (
@@ -112,13 +115,14 @@ export const ContextMenuCheckboxItem = React.forwardRef<
     {children}
   </ContextMenuPrimitive.CheckboxItem>
 ));
-ContextMenuCheckboxItem.displayName = "ContextMenuCheckboxItem";
+export const ContextMenuCheckboxItem = /* @__PURE__ */ Object.assign(ContextMenuCheckboxItemImpl, { displayName: "ContextMenuCheckboxItem" });
+
 
 /** Indicator renderer for custom control compositions. */
-export const ContextMenuItemIndicator: typeof ContextMenuPrimitive.ItemIndicator = ContextMenuPrimitive.ItemIndicator;
+export const ContextMenuItemIndicator: typeof ContextMenuPrimitive.ItemIndicator = /* @__PURE__ */ ContextMenuPrimitive.ItemIndicator;
 
 /** Context menu content panel. */
-export const ContextMenuContent = React.forwardRef<
+const ContextMenuContentImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof ContextMenuPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Content>
 >(({ className, ...props }, ref) => (
@@ -134,10 +138,11 @@ export const ContextMenuContent = React.forwardRef<
     />
   </ContextMenuPrimitive.Portal>
 ));
-ContextMenuContent.displayName = "ContextMenuContent";
+export const ContextMenuContent = /* @__PURE__ */ Object.assign(ContextMenuContentImpl, { displayName: "ContextMenuContent" });
+
 
 /** Context menu item. */
-export const ContextMenuItem = React.forwardRef<
+const ContextMenuItemImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof ContextMenuPrimitive.Item>,
   React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Item> & { inset?: boolean }
 >(({ className, inset, ...props }, ref) => (
@@ -152,10 +157,11 @@ export const ContextMenuItem = React.forwardRef<
     {...props}
   />
 ));
-ContextMenuItem.displayName = "ContextMenuItem";
+export const ContextMenuItem = /* @__PURE__ */ Object.assign(ContextMenuItemImpl, { displayName: "ContextMenuItem" });
+
 
 /** Group label. */
-export const ContextMenuLabel = React.forwardRef<
+const ContextMenuLabelImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof ContextMenuPrimitive.Label>,
   React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Label> & { inset?: boolean }
 >(({ className, inset, ...props }, ref) => (
@@ -170,10 +176,11 @@ export const ContextMenuLabel = React.forwardRef<
     {...props}
   />
 ));
-ContextMenuLabel.displayName = "ContextMenuLabel";
+export const ContextMenuLabel = /* @__PURE__ */ Object.assign(ContextMenuLabelImpl, { displayName: "ContextMenuLabel" });
+
 
 /** Separator between menu sections. */
-export const ContextMenuSeparator = React.forwardRef<
+const ContextMenuSeparatorImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof ContextMenuPrimitive.Separator>,
   React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Separator>
 >(({ className, ...props }, ref) => (
@@ -184,7 +191,8 @@ export const ContextMenuSeparator = React.forwardRef<
     {...props}
   />
 ));
-ContextMenuSeparator.displayName = "ContextMenuSeparator";
+export const ContextMenuSeparator = /* @__PURE__ */ Object.assign(ContextMenuSeparatorImpl, { displayName: "ContextMenuSeparator" });
+
 
 /** Shortcut hint text aligned to the right of an item. */
 export function ContextMenuShortcut({

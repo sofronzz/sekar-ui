@@ -5,13 +5,13 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { cn } from "../../lib/cn";
 import { useSekarLocale } from "../../localization";
 
-export const Dialog = DialogPrimitive.Root;
-export const DialogTrigger = DialogPrimitive.Trigger;
-export const DialogClose = DialogPrimitive.Close;
-export const DialogPortal = DialogPrimitive.Portal;
+export const Dialog = /* @__PURE__ */ DialogPrimitive.Root;
+export const DialogTrigger = /* @__PURE__ */ DialogPrimitive.Trigger;
+export const DialogClose = /* @__PURE__ */ DialogPrimitive.Close;
+export const DialogPortal = /* @__PURE__ */ DialogPrimitive.Portal;
 
 /** Dark overlay + blur behind the dialog. */
-export const DialogOverlay = React.forwardRef<
+const DialogOverlayImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Overlay>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Overlay>
 >(({ className, ...props }, ref) => (
@@ -25,7 +25,8 @@ export const DialogOverlay = React.forwardRef<
     {...props}
   />
 ));
-DialogOverlay.displayName = "DialogOverlay";
+export const DialogOverlay = /* @__PURE__ */ Object.assign(DialogOverlayImpl, { displayName: "DialogOverlay" });
+
 
 export interface DialogContentProps
   extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> {
@@ -36,7 +37,7 @@ export interface DialogContentProps
 }
 
 /** Dialog content with a panel surface. */
-export const DialogContent = React.forwardRef<
+const DialogContentImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   DialogContentProps
 >(({ className, children, closeLabel, hideClose = false, ...props }, ref) => {
@@ -69,7 +70,8 @@ export const DialogContent = React.forwardRef<
     </DialogPortal>
   );
 });
-DialogContent.displayName = "DialogContent";
+export const DialogContent = /* @__PURE__ */ Object.assign(DialogContentImpl, { displayName: "DialogContent" });
+
 
 /** Header dialog. */
 export function DialogHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
@@ -88,7 +90,7 @@ export function DialogFooter({ className, ...props }: React.HTMLAttributes<HTMLD
 }
 
 /** Dialog title (required for accessibility). */
-export const DialogTitle = React.forwardRef<
+const DialogTitleImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Title>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Title>
 >(({ className, ...props }, ref) => (
@@ -99,10 +101,11 @@ export const DialogTitle = React.forwardRef<
     {...props}
   />
 ));
-DialogTitle.displayName = "DialogTitle";
+export const DialogTitle = /* @__PURE__ */ Object.assign(DialogTitleImpl, { displayName: "DialogTitle" });
+
 
 /** Dialog description. */
-export const DialogDescription = React.forwardRef<
+const DialogDescriptionImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Description>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Description>
 >(({ className, ...props }, ref) => (
@@ -113,4 +116,5 @@ export const DialogDescription = React.forwardRef<
     {...props}
   />
 ));
-DialogDescription.displayName = "DialogDescription";
+export const DialogDescription = /* @__PURE__ */ Object.assign(DialogDescriptionImpl, { displayName: "DialogDescription" });
+

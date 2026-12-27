@@ -4,9 +4,9 @@ import * as React from "react";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { cn } from "../../lib/cn";
 
-export const Select = SelectPrimitive.Root;
-export const SelectGroup = SelectPrimitive.Group;
-export const SelectValue = SelectPrimitive.Value;
+export const Select = /* @__PURE__ */ SelectPrimitive.Root;
+export const SelectGroup = /* @__PURE__ */ SelectPrimitive.Group;
+export const SelectValue = /* @__PURE__ */ SelectPrimitive.Value;
 
 function Chevron({ down = true }: { down?: boolean }) {
   return (
@@ -25,7 +25,7 @@ function Check() {
 }
 
 /** Select trigger button. */
-export const SelectTrigger = React.forwardRef<
+const SelectTriggerImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Trigger>,
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger>
 >(({ className, children, ...props }, ref) => (
@@ -46,10 +46,11 @@ export const SelectTrigger = React.forwardRef<
     </SelectPrimitive.Icon>
   </SelectPrimitive.Trigger>
 ));
-SelectTrigger.displayName = "SelectTrigger";
+export const SelectTrigger = /* @__PURE__ */ Object.assign(SelectTriggerImpl, { displayName: "SelectTrigger" });
+
 
 /** Select menu content in the panel style. */
-export const SelectContent = React.forwardRef<
+const SelectContentImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Content>
 >(({ className, children, position = "popper", sideOffset = 6, ...props }, ref) => (
@@ -69,10 +70,11 @@ export const SelectContent = React.forwardRef<
     </SelectPrimitive.Content>
   </SelectPrimitive.Portal>
 ));
-SelectContent.displayName = "SelectContent";
+export const SelectContent = /* @__PURE__ */ Object.assign(SelectContentImpl, { displayName: "SelectContent" });
+
 
 /** Select item with a check indicator. */
-export const SelectItem = React.forwardRef<
+const SelectItemImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Item>,
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Item>
 >(({ className, children, ...props }, ref) => (
@@ -93,10 +95,11 @@ export const SelectItem = React.forwardRef<
     <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
   </SelectPrimitive.Item>
 ));
-SelectItem.displayName = "SelectItem";
+export const SelectItem = /* @__PURE__ */ Object.assign(SelectItemImpl, { displayName: "SelectItem" });
+
 
 /** Select group label. */
-export const SelectLabel = React.forwardRef<
+const SelectLabelImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Label>,
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Label>
 >(({ className, ...props }, ref) => (
@@ -107,10 +110,11 @@ export const SelectLabel = React.forwardRef<
     {...props}
   />
 ));
-SelectLabel.displayName = "SelectLabel";
+export const SelectLabel = /* @__PURE__ */ Object.assign(SelectLabelImpl, { displayName: "SelectLabel" });
+
 
 /** Select separator. */
-export const SelectSeparator = React.forwardRef<
+const SelectSeparatorImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Separator>,
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Separator>
 >(({ className, ...props }, ref) => (
@@ -121,6 +125,7 @@ export const SelectSeparator = React.forwardRef<
     {...props}
   />
 ));
-SelectSeparator.displayName = "SelectSeparator";
+export const SelectSeparator = /* @__PURE__ */ Object.assign(SelectSeparatorImpl, { displayName: "SelectSeparator" });
+
 
 export { Chevron as SelectChevron };

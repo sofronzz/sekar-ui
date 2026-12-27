@@ -13,7 +13,7 @@ const DOT_TONE: Record<TimelineTone, string> = {
 export interface TimelineProps extends React.OlHTMLAttributes<HTMLOListElement> {}
 
 /** Vertical history list with connector lines between items. */
-export const Timeline = React.forwardRef<HTMLOListElement, TimelineProps>(
+const TimelineImpl = /* @__PURE__ */ React.forwardRef<HTMLOListElement, TimelineProps>(
   ({ className, ...props }, ref) => (
     <ol
       ref={ref}
@@ -26,7 +26,8 @@ export const Timeline = React.forwardRef<HTMLOListElement, TimelineProps>(
     />
   ),
 );
-Timeline.displayName = "Timeline";
+export const Timeline = /* @__PURE__ */ Object.assign(TimelineImpl, { displayName: "Timeline" });
+
 
 export interface TimelineItemProps extends Omit<React.LiHTMLAttributes<HTMLLIElement>, "title"> {
   /** Event title. */
@@ -40,7 +41,7 @@ export interface TimelineItemProps extends Omit<React.LiHTMLAttributes<HTMLLIEle
 }
 
 /** One event on the Timeline. */
-export const TimelineItem = React.forwardRef<HTMLLIElement, TimelineItemProps>(
+const TimelineItemImpl = /* @__PURE__ */ React.forwardRef<HTMLLIElement, TimelineItemProps>(
   ({ className, title, description, time, tone = "default", ...props }, ref) => (
     <li
       ref={ref}
@@ -72,4 +73,5 @@ export const TimelineItem = React.forwardRef<HTMLLIElement, TimelineItemProps>(
     </li>
   ),
 );
-TimelineItem.displayName = "TimelineItem";
+export const TimelineItem = /* @__PURE__ */ Object.assign(TimelineItemImpl, { displayName: "TimelineItem" });
+

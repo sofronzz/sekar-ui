@@ -5,7 +5,7 @@ import * as TooltipPrimitive from "@radix-ui/react-tooltip";
 import { cn } from "../../lib/cn";
 
 /** Tracks whether a Sekar `TooltipProvider` is already mounted above. */
-const SekarTooltipProviderContext = React.createContext(false);
+const SekarTooltipProviderContext = /* @__PURE__ */ React.createContext(false);
 
 /**
  * Tooltip provider. Wrap the app once to configure delay/dismiss behavior for
@@ -38,10 +38,10 @@ export function Tooltip({
   return <TooltipPrimitive.Provider>{root}</TooltipPrimitive.Provider>;
 }
 
-export const TooltipTrigger = TooltipPrimitive.Trigger;
+export const TooltipTrigger = /* @__PURE__ */ TooltipPrimitive.Trigger;
 
 /** Tooltip content in the pixel-panel style. */
-export const TooltipContent = React.forwardRef<
+const TooltipContentImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof TooltipPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Content>
 >(({ className, sideOffset = 6, ...props }, ref) => (
@@ -58,4 +58,5 @@ export const TooltipContent = React.forwardRef<
     />
   </TooltipPrimitive.Portal>
 ));
-TooltipContent.displayName = "TooltipContent";
+export const TooltipContent = /* @__PURE__ */ Object.assign(TooltipContentImpl, { displayName: "TooltipContent" });
+

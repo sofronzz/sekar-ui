@@ -111,7 +111,7 @@ function template(text: string, vars: Record<string, string | number>): string {
  * re-validate type, size, and count on the server before storing or serving
  * uploaded files.
  */
-export const FileUpload = React.forwardRef<HTMLDivElement, FileUploadProps>(
+const FileUploadImpl = /* @__PURE__ */ React.forwardRef<HTMLDivElement, FileUploadProps>(
   (
     {
       value: controlled,
@@ -362,4 +362,5 @@ export const FileUpload = React.forwardRef<HTMLDivElement, FileUploadProps>(
     );
   },
 );
-FileUpload.displayName = "FileUpload";
+export const FileUpload = /* @__PURE__ */ Object.assign(FileUploadImpl, { displayName: "FileUpload" });
+

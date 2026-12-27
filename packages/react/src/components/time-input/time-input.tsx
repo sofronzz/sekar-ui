@@ -38,7 +38,7 @@ function splitTime(value?: string): { hour: string; minute: string } {
  * listbox with keyboard navigation (ArrowUp/Down, Home/End) and Escape closes
  * the picker and restores focus to the input.
  */
-export const TimeInput = React.forwardRef<HTMLInputElement, TimeInputProps>(
+const TimeInputImpl = /* @__PURE__ */ React.forwardRef<HTMLInputElement, TimeInputProps>(
   (
     {
       className,
@@ -236,7 +236,8 @@ export const TimeInput = React.forwardRef<HTMLInputElement, TimeInputProps>(
     );
   },
 );
-TimeInput.displayName = "TimeInput";
+export const TimeInput = /* @__PURE__ */ Object.assign(TimeInputImpl, { displayName: "TimeInput" });
+
 
 /** One hour/minute option inside the picker. */
 function TimeOption({

@@ -5,19 +5,19 @@ import * as HoverCardPrimitive from "@radix-ui/react-hover-card";
 import { cn } from "../../lib/cn";
 
 /** Hover card root. */
-export const HoverCard: typeof HoverCardPrimitive.Root = HoverCardPrimitive.Root;
+export const HoverCard: typeof HoverCardPrimitive.Root = /* @__PURE__ */ HoverCardPrimitive.Root;
 
 /**
  * Trigger element. Radix opens the card on hover and on keyboard focus, and
  * closes it on blur/Escape.
  */
-export const HoverCardTrigger: typeof HoverCardPrimitive.Trigger = HoverCardPrimitive.Trigger;
+export const HoverCardTrigger: typeof HoverCardPrimitive.Trigger = /* @__PURE__ */ HoverCardPrimitive.Trigger;
 
 /**
  * Hover card panel rendered in a portal. Defaults to a 300ms open delay to
  * avoid accidental popups while moving the pointer.
  */
-export const HoverCardContent = React.forwardRef<
+const HoverCardContentImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof HoverCardPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof HoverCardPrimitive.Content>
 >(({ className, align = "center", sideOffset = 8, ...props }, ref) => (
@@ -35,4 +35,5 @@ export const HoverCardContent = React.forwardRef<
     />
   </HoverCardPrimitive.Portal>
 ));
-HoverCardContent.displayName = "HoverCardContent";
+export const HoverCardContent = /* @__PURE__ */ Object.assign(HoverCardContentImpl, { displayName: "HoverCardContent" });
+

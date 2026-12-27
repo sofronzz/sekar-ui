@@ -4,6 +4,38 @@ All notable changes to Sekar are documented here.
 
 ## [Unreleased]
 
+### Added — Phase 8 (quality engineering)
+
+- **Coverage** — `@vitest/coverage-v8` with `bun run test:coverage`, coverage
+  over both `packages/ui/src` and `packages/react/src`, thresholds (statements
+  77, branches 68, functions 75, lines 80) and HTML/summary reports.
+- **SSR smoke tests** — `ssr.render.test.tsx` renders the full component catalog
+  with `renderToString` in a Node environment; `ssr.hydrate.test.tsx` verifies
+  `hydrateRoot` produces no hydration mismatches and remains interactive.
+- **Overlay axe tests** — open-state axe audits for Dialog, Sheet, DropdownMenu,
+  Tooltip, ContextMenu, Menubar, Popover, HoverCard and Toast.
+- **Tree-shaking fix** — component definitions use pure annotations and a
+  singleton-free exports pattern so bundlers can drop unused components.
+  Button-only bundle dropped from ~386 kB to ~30 kB (10 kB gzip); DataTable-only
+  ~161 kB (54 kB gzip).
+- **Packaging checks** — `bun run check:dist` (artifacts, exports map,
+  `"use client"`, tokens, types), `bun run check:consumer` (TypeScript consumer
+  typecheck + esbuild bundle + tree-shaking probe), `bun run size:check` with
+  budgets in `size-limits.json`, and `bun run check:pack` (publint + attw
+  `esm-only` profile).
+- **Split CSS entry points** — additive `@sofronzz/sekar-ui/tokens.css`,
+  `./base.css`, `./utilities.css`; `./styles.css` remains the combined bundle.
+- **Browser coverage** — Playwright projects for Chromium, Firefox, and WebKit,
+  plus a reduced-motion project; visual regression baselines for key fixtures;
+  reduced-motion CSS now overrides higher-specificity state animations.
+- **CI/CD** — CI matrix for Node 20/22 and React 18/19, Bun cache, browser job
+  installing all three engines with artifact upload on failure, dependency
+  review on PRs, and hardened publish workflow (tag-on-main check, protected `npm`
+  environment, all packaging checks before publish, `.nvmrc` Node 22).
+- **Dependencies** — removed unused `@radix-ui/react-slot`; added dev-only
+  `@vitest/coverage-v8`, `publint`, `@arethetypeswrong/cli`, and `esbuild`.
+- **Docs** — new `docs/quality.md` describing quality gates and scripts.
+
 ### Added — Phase 7 (new components)
 
 - **Avatar / AvatarGroup** — image with `alt`, initials fallback (also on image

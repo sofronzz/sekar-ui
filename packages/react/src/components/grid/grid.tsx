@@ -194,7 +194,7 @@ export interface GridProps extends React.HTMLAttributes<HTMLDivElement> {
  * `md`, `lg`, and `xl`. Control the gap with `gap`. Every class comes from a
  * static map, so it is safe for Tailwind JIT and consistent with the theme.
  */
-export const Grid = React.forwardRef<HTMLDivElement, GridProps>(
+const GridImpl = /* @__PURE__ */ React.forwardRef<HTMLDivElement, GridProps>(
   ({ className, cols = 1, sm, md, lg, xl, gap = "md", ...props }, ref) => (
     <div
       ref={ref}
@@ -213,7 +213,8 @@ export const Grid = React.forwardRef<HTMLDivElement, GridProps>(
     />
   ),
 );
-Grid.displayName = "Grid";
+export const Grid = /* @__PURE__ */ Object.assign(GridImpl, { displayName: "Grid" });
+
 
 export interface GridItemProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Number of columns this item spans (1–12). Defaults to 1. */
@@ -234,7 +235,7 @@ export interface GridItemProps extends React.HTMLAttributes<HTMLDivElement> {
  * Defaults to a 1-column span; set `span` (and its responsive variants) to
  * stretch across multiple columns.
  */
-export const GridItem = React.forwardRef<HTMLDivElement, GridItemProps>(
+const GridItemImpl = /* @__PURE__ */ React.forwardRef<HTMLDivElement, GridItemProps>(
   ({ className, span = 1, sm, md, lg, xl, ...props }, ref) => (
     <div
       ref={ref}
@@ -251,4 +252,5 @@ export const GridItem = React.forwardRef<HTMLDivElement, GridItemProps>(
     />
   ),
 );
-GridItem.displayName = "GridItem";
+export const GridItem = /* @__PURE__ */ Object.assign(GridItemImpl, { displayName: "GridItem" });
+

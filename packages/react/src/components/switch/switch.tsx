@@ -28,7 +28,7 @@ export interface SwitchProps
  * 54×28px, 2px border, 18px thumb. When active it uses violet + glow.
  * Keyboard accessible because it uses `<button role="switch">`.
  */
-export const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(
+const SwitchImpl = /* @__PURE__ */ React.forwardRef<HTMLButtonElement, SwitchProps>(
   (
     {
       className,
@@ -93,4 +93,5 @@ export const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(
     );
   },
 );
-Switch.displayName = "Switch";
+export const Switch = /* @__PURE__ */ Object.assign(SwitchImpl, { displayName: "Switch" });
+

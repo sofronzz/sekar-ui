@@ -44,7 +44,7 @@ function CheckIcon() {
  * Supports `checked` / `indeterminate` states and uses
  * `<button role="checkbox">` so it is keyboard accessible.
  */
-export const Checkbox = React.forwardRef<HTMLButtonElement, CheckboxProps>(
+const CheckboxImpl = /* @__PURE__ */ React.forwardRef<HTMLButtonElement, CheckboxProps>(
   (
     {
       className,
@@ -114,4 +114,5 @@ export const Checkbox = React.forwardRef<HTMLButtonElement, CheckboxProps>(
     );
   },
 );
-Checkbox.displayName = "Checkbox";
+export const Checkbox = /* @__PURE__ */ Object.assign(CheckboxImpl, { displayName: "Checkbox" });
+

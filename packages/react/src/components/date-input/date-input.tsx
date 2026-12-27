@@ -30,7 +30,7 @@ export interface DateInputProps
  * `aria-current="date"` on today, and focus restoration to the input on
  * selection or Escape.
  */
-export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
+const DateInputImpl = /* @__PURE__ */ React.forwardRef<HTMLInputElement, DateInputProps>(
   (
     {
       className,
@@ -331,7 +331,8 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
     );
   },
 );
-DateInput.displayName = "DateInput";
+export const DateInput = /* @__PURE__ */ Object.assign(DateInputImpl, { displayName: "DateInput" });
+
 
 /* ============================ Internal helpers ============================ */
 

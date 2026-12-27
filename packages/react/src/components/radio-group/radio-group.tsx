@@ -9,7 +9,7 @@ import { cn } from "../../lib/cn";
  * `onValueChange`) and uncontrolled (`defaultValue`) usage, roving-tabindex
  * arrow navigation, and native form submission via `name`.
  */
-export const RadioGroup = React.forwardRef<
+const RadioGroupImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof RadioGroupPrimitive.Root>,
   React.ComponentPropsWithoutRef<typeof RadioGroupPrimitive.Root>
 >(({ className, ...props }, ref) => (
@@ -20,13 +20,14 @@ export const RadioGroup = React.forwardRef<
     {...props}
   />
 ));
-RadioGroup.displayName = "RadioGroup";
+export const RadioGroup = /* @__PURE__ */ Object.assign(RadioGroupImpl, { displayName: "RadioGroup" });
+
 
 /**
  * Radio item. Must be rendered inside `RadioGroup`; the checked indicator is
  * drawn automatically.
  */
-export const RadioGroupItem = React.forwardRef<
+const RadioGroupItemImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof RadioGroupPrimitive.Item>,
   React.ComponentPropsWithoutRef<typeof RadioGroupPrimitive.Item>
 >(({ className, ...props }, ref) => (
@@ -45,4 +46,5 @@ export const RadioGroupItem = React.forwardRef<
     />
   </RadioGroupPrimitive.Item>
 ));
-RadioGroupItem.displayName = "RadioGroupItem";
+export const RadioGroupItem = /* @__PURE__ */ Object.assign(RadioGroupItemImpl, { displayName: "RadioGroupItem" });
+

@@ -36,7 +36,7 @@ export interface CollapsibleProps extends Omit<React.HTMLAttributes<HTMLDivEleme
  * Simple disclosure (controlled / uncontrolled) to show or hide
  * arbitrary content.
  */
-export const Collapsible = React.forwardRef<HTMLDivElement, CollapsibleProps>(
+const CollapsibleImpl = /* @__PURE__ */ React.forwardRef<HTMLDivElement, CollapsibleProps>(
   (
     { open: controlled, defaultOpen = false, onOpenChange, disabled = false, className, ...props },
     ref,
@@ -79,12 +79,13 @@ export const Collapsible = React.forwardRef<HTMLDivElement, CollapsibleProps>(
     );
   },
 );
-Collapsible.displayName = "Collapsible";
+export const Collapsible = /* @__PURE__ */ Object.assign(CollapsibleImpl, { displayName: "Collapsible" });
+
 
 export interface CollapsibleTriggerProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {}
 
 /** Button that toggles the Collapsible open/closed. */
-export const CollapsibleTrigger = React.forwardRef<
+const CollapsibleTriggerImpl = /* @__PURE__ */ React.forwardRef<
   HTMLButtonElement,
   CollapsibleTriggerProps
 >(({ className, onClick, disabled, ...props }, ref) => {
@@ -112,7 +113,8 @@ export const CollapsibleTrigger = React.forwardRef<
     />
   );
 });
-CollapsibleTrigger.displayName = "CollapsibleTrigger";
+export const CollapsibleTrigger = /* @__PURE__ */ Object.assign(CollapsibleTriggerImpl, { displayName: "CollapsibleTrigger" });
+
 
 export interface CollapsibleContentProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Keep content rendered when closed (e.g. for exit animations). */
@@ -120,7 +122,7 @@ export interface CollapsibleContentProps extends React.HTMLAttributes<HTMLDivEle
 }
 
 /** Collapsible content panel with a grid-rows height animation. */
-export const CollapsibleContent = React.forwardRef<HTMLDivElement, CollapsibleContentProps>(
+const CollapsibleContentImpl = /* @__PURE__ */ React.forwardRef<HTMLDivElement, CollapsibleContentProps>(
   ({ className, forceMount = false, children, ...props }, ref) => {
     const ctx = useCollapsibleContext("CollapsibleContent");
     if (!ctx.open && !forceMount) return null;
@@ -147,4 +149,5 @@ export const CollapsibleContent = React.forwardRef<HTMLDivElement, CollapsibleCo
     );
   },
 );
-CollapsibleContent.displayName = "CollapsibleContent";
+export const CollapsibleContent = /* @__PURE__ */ Object.assign(CollapsibleContentImpl, { displayName: "CollapsibleContent" });
+

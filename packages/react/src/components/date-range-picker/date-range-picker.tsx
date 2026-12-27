@@ -48,7 +48,7 @@ export interface DateRangePickerProps {
  * date (reversed order is normalized). Closing mid-selection keeps the single
  * start date until a new selection starts.
  */
-export const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePickerProps>(
+const DateRangePickerImpl = /* @__PURE__ */ React.forwardRef<HTMLButtonElement, DateRangePickerProps>(
   (
     {
       value: controlledValue,
@@ -218,4 +218,5 @@ export const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePick
     );
   },
 );
-DateRangePicker.displayName = "DateRangePicker";
+export const DateRangePicker = /* @__PURE__ */ Object.assign(DateRangePickerImpl, { displayName: "DateRangePicker" });
+

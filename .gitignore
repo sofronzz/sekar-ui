@@ -5,6 +5,7 @@ dist
 *.tsbuildinfo
 coverage
 .turbo
+tmp
 test-results
 playwright-report
 blob-report

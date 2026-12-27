@@ -79,7 +79,7 @@ export interface CarouselProps extends React.HTMLAttributes<HTMLDivElement> {
  * via the `controls` prop or add `CarouselPrevious` / `CarouselNext` /
  * `CarouselDots` manually.
  */
-export const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
+const CarouselImpl = /* @__PURE__ */ React.forwardRef<HTMLDivElement, CarouselProps>(
   (
     {
       loop = false,
@@ -281,12 +281,13 @@ export const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
     );
   },
 );
-Carousel.displayName = "Carousel";
+export const Carousel = /* @__PURE__ */ Object.assign(CarouselImpl, { displayName: "Carousel" });
+
 
 export interface CarouselContentProps extends React.HTMLAttributes<HTMLDivElement> {}
 
 /** Horizontal scroll track with scroll-snap. */
-export const CarouselContent = React.forwardRef<HTMLDivElement, CarouselContentProps>(
+const CarouselContentImpl = /* @__PURE__ */ React.forwardRef<HTMLDivElement, CarouselContentProps>(
   ({ className, onKeyDown, ...props }, ref) => {
     const ctx = useCarouselContext("CarouselContent");
     return (
@@ -324,12 +325,13 @@ export const CarouselContent = React.forwardRef<HTMLDivElement, CarouselContentP
     );
   },
 );
-CarouselContent.displayName = "CarouselContent";
+export const CarouselContent = /* @__PURE__ */ Object.assign(CarouselContentImpl, { displayName: "CarouselContent" });
+
 
 export interface CarouselItemProps extends React.HTMLAttributes<HTMLDivElement> {}
 
 /** One carousel slide; fills the track width by default, override `basis-*` if needed. */
-export const CarouselItem = React.forwardRef<HTMLDivElement, CarouselItemProps>(
+const CarouselItemImpl = /* @__PURE__ */ React.forwardRef<HTMLDivElement, CarouselItemProps>(
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
@@ -341,7 +343,8 @@ export const CarouselItem = React.forwardRef<HTMLDivElement, CarouselItemProps>(
     />
   ),
 );
-CarouselItem.displayName = "CarouselItem";
+export const CarouselItem = /* @__PURE__ */ Object.assign(CarouselItemImpl, { displayName: "CarouselItem" });
+
 
 export interface CarouselButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {}
 
@@ -351,7 +354,7 @@ export interface CarouselButtonProps extends React.ButtonHTMLAttributes<HTMLButt
  * Uses `-mt-5` (not `-translate-y-1/2`) so it doesn't clash with `Button`'s
  * built-in hover transform.
  */
-export const CarouselPrevious = React.forwardRef<HTMLButtonElement, CarouselButtonProps>(
+const CarouselPreviousImpl = /* @__PURE__ */ React.forwardRef<HTMLButtonElement, CarouselButtonProps>(
   ({ className, onClick, disabled, ...props }, ref) => {
     const ctx = useCarouselContext("CarouselPrevious");
     return (
@@ -374,10 +377,11 @@ export const CarouselPrevious = React.forwardRef<HTMLButtonElement, CarouselButt
     );
   },
 );
-CarouselPrevious.displayName = "CarouselPrevious";
+export const CarouselPrevious = /* @__PURE__ */ Object.assign(CarouselPreviousImpl, { displayName: "CarouselPrevious" });
+
 
 /** Button to navigate to the next slide (see the positioning note in `CarouselPrevious`). */
-export const CarouselNext = React.forwardRef<HTMLButtonElement, CarouselButtonProps>(
+const CarouselNextImpl = /* @__PURE__ */ React.forwardRef<HTMLButtonElement, CarouselButtonProps>(
   ({ className, onClick, disabled, ...props }, ref) => {
     const ctx = useCarouselContext("CarouselNext");
     return (
@@ -400,12 +404,13 @@ export const CarouselNext = React.forwardRef<HTMLButtonElement, CarouselButtonPr
     );
   },
 );
-CarouselNext.displayName = "CarouselNext";
+export const CarouselNext = /* @__PURE__ */ Object.assign(CarouselNextImpl, { displayName: "CarouselNext" });
+
 
 export interface CarouselDotsProps extends React.HTMLAttributes<HTMLDivElement> {}
 
 /** Dot indicators per slide; click to jump to that slide. */
-export const CarouselDots = React.forwardRef<HTMLDivElement, CarouselDotsProps>(
+const CarouselDotsImpl = /* @__PURE__ */ React.forwardRef<HTMLDivElement, CarouselDotsProps>(
   ({ className, ...props }, ref) => {
     const ctx = useCarouselContext("CarouselDots");
     if (ctx.count <= 1) return null;
@@ -438,4 +443,5 @@ export const CarouselDots = React.forwardRef<HTMLDivElement, CarouselDotsProps>(
     );
   },
 );
-CarouselDots.displayName = "CarouselDots";
+export const CarouselDots = /* @__PURE__ */ Object.assign(CarouselDotsImpl, { displayName: "CarouselDots" });
+

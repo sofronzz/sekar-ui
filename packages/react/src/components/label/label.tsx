@@ -5,7 +5,7 @@ export interface LabelProps
   extends React.LabelHTMLAttributes<HTMLLabelElement> {}
 
 /** Sekar form label — small text, wide tracking, muted color. */
-export const Label = React.forwardRef<HTMLLabelElement, LabelProps>(
+const LabelImpl = /* @__PURE__ */ React.forwardRef<HTMLLabelElement, LabelProps>(
   ({ className, ...props }, ref) => (
     <label
       ref={ref}
@@ -18,4 +18,5 @@ export const Label = React.forwardRef<HTMLLabelElement, LabelProps>(
     />
   ),
 );
-Label.displayName = "Label";
+export const Label = /* @__PURE__ */ Object.assign(LabelImpl, { displayName: "Label" });
+

@@ -103,7 +103,7 @@ function useCopyStatus(text: string, timeout = 1600) {
   return { copied, copy };
 }
 
-const codeBlockVariants = cva("overflow-hidden rounded-lg", {
+const codeBlockVariants = /* @__PURE__ */ cva("overflow-hidden rounded-lg", {
   variants: {
     variant: {
       /** Sekar panel style (ink border + pop shadow). */
@@ -133,7 +133,7 @@ export interface CodeBlockProps
  * variant follows Sekar's panel style, while `"flat"` is meant for
  * documentation pages.
  */
-export const CodeBlock = React.forwardRef<HTMLDivElement, CodeBlockProps>(
+const CodeBlockImpl = /* @__PURE__ */ React.forwardRef<HTMLDivElement, CodeBlockProps>(
   ({ code, lang = "tsx", variant = "panel", labels, className, ...props }, ref) => {
     const { messages } = useSekarLocale();
     const { copied, copy } = useCopyStatus(code);
@@ -206,4 +206,5 @@ export const CodeBlock = React.forwardRef<HTMLDivElement, CodeBlockProps>(
     );
   },
 );
-CodeBlock.displayName = "CodeBlock";
+export const CodeBlock = /* @__PURE__ */ Object.assign(CodeBlockImpl, { displayName: "CodeBlock" });
+

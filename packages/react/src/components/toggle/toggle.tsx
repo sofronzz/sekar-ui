@@ -19,7 +19,7 @@ export interface ToggleButtonProps
  * Note: this is NOT a switch. For an on/off control matching the Figma
  * `Switch`, use the `Switch` component.
  */
-export const ToggleButton = React.forwardRef<HTMLButtonElement, ToggleButtonProps>(
+const ToggleButtonImpl = /* @__PURE__ */ React.forwardRef<HTMLButtonElement, ToggleButtonProps>(
   (
     { className, pressed: controlled, defaultPressed = false, onPressedChange, onClick, ...props },
     ref,
@@ -52,7 +52,8 @@ export const ToggleButton = React.forwardRef<HTMLButtonElement, ToggleButtonProp
     );
   },
 );
-ToggleButton.displayName = "ToggleButton";
+export const ToggleButton = /* @__PURE__ */ Object.assign(ToggleButtonImpl, { displayName: "ToggleButton" });
+
 
 /**
  * @deprecated Use `ToggleButton` (button) or `Switch` (switch).

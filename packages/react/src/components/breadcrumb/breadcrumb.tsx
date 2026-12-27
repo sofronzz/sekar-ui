@@ -7,7 +7,7 @@ import { useSekarLocale } from "../../localization";
 /**
  * Breadcrumb navigation landmark (`<nav>` with a localized `aria-label`).
  */
-export const Breadcrumb = React.forwardRef<
+const BreadcrumbImpl = /* @__PURE__ */ React.forwardRef<
   HTMLElement,
   React.ComponentPropsWithoutRef<"nav">
 >(({ className, "aria-label": ariaLabel, ...props }, ref) => {
@@ -22,10 +22,11 @@ export const Breadcrumb = React.forwardRef<
     />
   );
 });
-Breadcrumb.displayName = "Breadcrumb";
+export const Breadcrumb = /* @__PURE__ */ Object.assign(BreadcrumbImpl, { displayName: "Breadcrumb" });
+
 
 /** Ordered list of breadcrumb items. */
-export const BreadcrumbList = React.forwardRef<
+const BreadcrumbListImpl = /* @__PURE__ */ React.forwardRef<
   HTMLOListElement,
   React.ComponentPropsWithoutRef<"ol">
 >(({ className, ...props }, ref) => (
@@ -39,10 +40,11 @@ export const BreadcrumbList = React.forwardRef<
     {...props}
   />
 ));
-BreadcrumbList.displayName = "BreadcrumbList";
+export const BreadcrumbList = /* @__PURE__ */ Object.assign(BreadcrumbListImpl, { displayName: "BreadcrumbList" });
+
 
 /** A single breadcrumb entry. */
-export const BreadcrumbItem = React.forwardRef<
+const BreadcrumbItemImpl = /* @__PURE__ */ React.forwardRef<
   HTMLLIElement,
   React.ComponentPropsWithoutRef<"li">
 >(({ className, ...props }, ref) => (
@@ -53,7 +55,8 @@ export const BreadcrumbItem = React.forwardRef<
     {...props}
   />
 ));
-BreadcrumbItem.displayName = "BreadcrumbItem";
+export const BreadcrumbItem = /* @__PURE__ */ Object.assign(BreadcrumbItemImpl, { displayName: "BreadcrumbItem" });
+
 
 export interface BreadcrumbLinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
   /**
@@ -64,7 +67,7 @@ export interface BreadcrumbLinkProps extends React.AnchorHTMLAttributes<HTMLAnch
 }
 
 /** Breadcrumb link. Use `asChild` to render a router link. */
-export const BreadcrumbLink = React.forwardRef<HTMLAnchorElement, BreadcrumbLinkProps>(
+const BreadcrumbLinkImpl = /* @__PURE__ */ React.forwardRef<HTMLAnchorElement, BreadcrumbLinkProps>(
   ({ className, asChild = false, children, ...props }, ref) => {
     const classes = cn(
       "rounded-sm font-display text-sm font-semibold text-content-muted underline-offset-2 transition-colors hover:text-content hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
@@ -90,10 +93,11 @@ export const BreadcrumbLink = React.forwardRef<HTMLAnchorElement, BreadcrumbLink
     );
   },
 );
-BreadcrumbLink.displayName = "BreadcrumbLink";
+export const BreadcrumbLink = /* @__PURE__ */ Object.assign(BreadcrumbLinkImpl, { displayName: "BreadcrumbLink" });
+
 
 /** The current (last) breadcrumb page. */
-export const BreadcrumbPage = React.forwardRef<
+const BreadcrumbPageImpl = /* @__PURE__ */ React.forwardRef<
   HTMLSpanElement,
   React.ComponentPropsWithoutRef<"span">
 >(({ className, ...props }, ref) => (
@@ -107,12 +111,13 @@ export const BreadcrumbPage = React.forwardRef<
     {...props}
   />
 ));
-BreadcrumbPage.displayName = "BreadcrumbPage";
+export const BreadcrumbPage = /* @__PURE__ */ Object.assign(BreadcrumbPageImpl, { displayName: "BreadcrumbPage" });
+
 
 /**
  * Separator between breadcrumb items. Decorative only (`aria-hidden`).
  */
-export const BreadcrumbSeparator = React.forwardRef<
+const BreadcrumbSeparatorImpl = /* @__PURE__ */ React.forwardRef<
   HTMLLIElement,
   React.ComponentPropsWithoutRef<"li">
 >(({ className, children, ...props }, ref) => (
@@ -127,10 +132,11 @@ export const BreadcrumbSeparator = React.forwardRef<
     {children ?? <span aria-hidden>›</span>}
   </li>
 ));
-BreadcrumbSeparator.displayName = "BreadcrumbSeparator";
+export const BreadcrumbSeparator = /* @__PURE__ */ Object.assign(BreadcrumbSeparatorImpl, { displayName: "BreadcrumbSeparator" });
+
 
 /** Ellipsis marker for collapsed breadcrumb trails. */
-export const BreadcrumbEllipsis = React.forwardRef<
+const BreadcrumbEllipsisImpl = /* @__PURE__ */ React.forwardRef<
   HTMLSpanElement,
   React.ComponentPropsWithoutRef<"span">
 >(({ className, ...props }, ref) => {
@@ -151,4 +157,5 @@ export const BreadcrumbEllipsis = React.forwardRef<
     </span>
   );
 });
-BreadcrumbEllipsis.displayName = "BreadcrumbEllipsis";
+export const BreadcrumbEllipsis = /* @__PURE__ */ Object.assign(BreadcrumbEllipsisImpl, { displayName: "BreadcrumbEllipsis" });
+

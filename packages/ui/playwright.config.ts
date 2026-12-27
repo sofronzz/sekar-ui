@@ -1,10 +1,28 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// macOS WebKit follows the system "Tab highlights each item" preference, so
+// Tab-driven specs are skipped there; Linux WebKit (CI) runs them normally.
+const isMac = process.platform === "darwin";
+
+const webkitIgnores = [
+  "**/visual.spec.ts",
+  "**/motion.spec.ts",
+  ...(isMac ? ["**/focus.spec.ts", "**/keyboard.spec.ts", "**/responsive.spec.ts"] : []),
+];
+
 export default defineConfig({
   testDir: "./tests/browser",
   testMatch: "**/*.spec.ts",
+  // Platform-agnostic snapshot names; pixel tolerance absorbs font rasterization.
+  snapshotPathTemplate: "{testDir}/__screenshots__/{arg}{-projectName}{ext}",
   timeout: 30_000,
-  expect: { timeout: 5_000 },
+  expect: {
+    timeout: 5_000,
+    toHaveScreenshot: {
+      maxDiffPixelRatio: 0.05,
+      threshold: 0.2,
+    },
+  },
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
@@ -18,6 +36,22 @@ export default defineConfig({
     {
       name: "chromium",
       use: { ...devices["Desktop Chrome"] },
+      testIgnore: ["**/motion.spec.ts"],
+    },
+    {
+      name: "firefox",
+      use: { ...devices["Desktop Firefox"] },
+      testIgnore: ["**/visual.spec.ts", "**/motion.spec.ts"],
+    },
+    {
+      name: "webkit",
+      use: { ...devices["Desktop Safari"] },
+      testIgnore: webkitIgnores,
+    },
+    {
+      name: "chromium-reduced-motion",
+      use: { ...devices["Desktop Chrome"], reducedMotion: "reduce" },
+      testMatch: "**/motion.spec.ts",
     },
   ],
   webServer: {

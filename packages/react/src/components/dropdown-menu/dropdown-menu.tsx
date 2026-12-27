@@ -4,15 +4,15 @@ import * as React from "react";
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import { cn } from "../../lib/cn";
 
-export const DropdownMenu = DropdownMenuPrimitive.Root;
-export const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger;
-export const DropdownMenuGroup = DropdownMenuPrimitive.Group;
-export const DropdownMenuPortal = DropdownMenuPrimitive.Portal;
-export const DropdownMenuSub = DropdownMenuPrimitive.Sub;
-export const DropdownMenuRadioGroup = DropdownMenuPrimitive.RadioGroup;
+export const DropdownMenu = /* @__PURE__ */ DropdownMenuPrimitive.Root;
+export const DropdownMenuTrigger = /* @__PURE__ */ DropdownMenuPrimitive.Trigger;
+export const DropdownMenuGroup = /* @__PURE__ */ DropdownMenuPrimitive.Group;
+export const DropdownMenuPortal = /* @__PURE__ */ DropdownMenuPrimitive.Portal;
+export const DropdownMenuSub = /* @__PURE__ */ DropdownMenuPrimitive.Sub;
+export const DropdownMenuRadioGroup = /* @__PURE__ */ DropdownMenuPrimitive.RadioGroup;
 
 /** Dropdown submenu trigger (opens a nested submenu). */
-export const DropdownMenuSubTrigger = React.forwardRef<
+const DropdownMenuSubTriggerImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.SubTrigger>,
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.SubTrigger> & { inset?: boolean }
 >(({ className, inset, children, ...props }, ref) => (
@@ -32,10 +32,11 @@ export const DropdownMenuSubTrigger = React.forwardRef<
     </span>
   </DropdownMenuPrimitive.SubTrigger>
 ));
-DropdownMenuSubTrigger.displayName = "DropdownMenuSubTrigger";
+export const DropdownMenuSubTrigger = /* @__PURE__ */ Object.assign(DropdownMenuSubTriggerImpl, { displayName: "DropdownMenuSubTrigger" });
+
 
 /** Dropdown submenu content. */
-export const DropdownMenuSubContent = React.forwardRef<
+const DropdownMenuSubContentImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.SubContent>,
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.SubContent>
 >(({ className, ...props }, ref) => (
@@ -51,10 +52,11 @@ export const DropdownMenuSubContent = React.forwardRef<
     />
   </DropdownMenuPrimitive.Portal>
 ));
-DropdownMenuSubContent.displayName = "DropdownMenuSubContent";
+export const DropdownMenuSubContent = /* @__PURE__ */ Object.assign(DropdownMenuSubContentImpl, { displayName: "DropdownMenuSubContent" });
+
 
 /** Dropdown radio item (use inside `DropdownMenuRadioGroup`). */
-export const DropdownMenuRadioItem = React.forwardRef<
+const DropdownMenuRadioItemImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.RadioItem>,
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.RadioItem>
 >(({ className, children, ...props }, ref) => (
@@ -75,10 +77,11 @@ export const DropdownMenuRadioItem = React.forwardRef<
     {children}
   </DropdownMenuPrimitive.RadioItem>
 ));
-DropdownMenuRadioItem.displayName = "DropdownMenuRadioItem";
+export const DropdownMenuRadioItem = /* @__PURE__ */ Object.assign(DropdownMenuRadioItemImpl, { displayName: "DropdownMenuRadioItem" });
+
 
 /** Dropdown checkbox item. */
-export const DropdownMenuCheckboxItem = React.forwardRef<
+const DropdownMenuCheckboxItemImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.CheckboxItem>,
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.CheckboxItem>
 >(({ className, children, ...props }, ref) => (
@@ -99,13 +102,14 @@ export const DropdownMenuCheckboxItem = React.forwardRef<
     {children}
   </DropdownMenuPrimitive.CheckboxItem>
 ));
-DropdownMenuCheckboxItem.displayName = "DropdownMenuCheckboxItem";
+export const DropdownMenuCheckboxItem = /* @__PURE__ */ Object.assign(DropdownMenuCheckboxItemImpl, { displayName: "DropdownMenuCheckboxItem" });
+
 
 /** Item indicator renderer for custom control compositions. */
-export const DropdownMenuItemIndicator = DropdownMenuPrimitive.ItemIndicator;
+export const DropdownMenuItemIndicator = /* @__PURE__ */ DropdownMenuPrimitive.ItemIndicator;
 
 /** Dropdown content in the pixel-panel style. */
-export const DropdownMenuContent = React.forwardRef<
+const DropdownMenuContentImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Content>
 >(({ className, sideOffset = 6, ...props }, ref) => (
@@ -122,10 +126,11 @@ export const DropdownMenuContent = React.forwardRef<
     />
   </DropdownMenuPrimitive.Portal>
 ));
-DropdownMenuContent.displayName = "DropdownMenuContent";
+export const DropdownMenuContent = /* @__PURE__ */ Object.assign(DropdownMenuContentImpl, { displayName: "DropdownMenuContent" });
+
 
 /** Dropdown item. */
-export const DropdownMenuItem = React.forwardRef<
+const DropdownMenuItemImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.Item>,
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Item> & { inset?: boolean }
 >(({ className, inset, ...props }, ref) => (
@@ -140,10 +145,11 @@ export const DropdownMenuItem = React.forwardRef<
     {...props}
   />
 ));
-DropdownMenuItem.displayName = "DropdownMenuItem";
+export const DropdownMenuItem = /* @__PURE__ */ Object.assign(DropdownMenuItemImpl, { displayName: "DropdownMenuItem" });
+
 
 /** Dropdown group label. */
-export const DropdownMenuLabel = React.forwardRef<
+const DropdownMenuLabelImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.Label>,
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Label> & { inset?: boolean }
 >(({ className, inset, ...props }, ref) => (
@@ -158,10 +164,11 @@ export const DropdownMenuLabel = React.forwardRef<
     {...props}
   />
 ));
-DropdownMenuLabel.displayName = "DropdownMenuLabel";
+export const DropdownMenuLabel = /* @__PURE__ */ Object.assign(DropdownMenuLabelImpl, { displayName: "DropdownMenuLabel" });
+
 
 /** Dropdown separator. */
-export const DropdownMenuSeparator = React.forwardRef<
+const DropdownMenuSeparatorImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.Separator>,
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Separator>
 >(({ className, ...props }, ref) => (
@@ -172,7 +179,8 @@ export const DropdownMenuSeparator = React.forwardRef<
     {...props}
   />
 ));
-DropdownMenuSeparator.displayName = "DropdownMenuSeparator";
+export const DropdownMenuSeparator = /* @__PURE__ */ Object.assign(DropdownMenuSeparatorImpl, { displayName: "DropdownMenuSeparator" });
+
 
 /** Shortcut text (right side of the item). */
 export function DropdownMenuShortcut({ className, ...props }: React.HTMLAttributes<HTMLSpanElement>) {

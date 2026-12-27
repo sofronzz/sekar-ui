@@ -5,22 +5,22 @@ import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { cn } from "../../lib/cn";
 
 /** Popover root. */
-export const Popover: typeof PopoverPrimitive.Root = PopoverPrimitive.Root;
+export const Popover: typeof PopoverPrimitive.Root = /* @__PURE__ */ PopoverPrimitive.Root;
 
 /** Element that toggles the popover. */
-export const PopoverTrigger: typeof PopoverPrimitive.Trigger = PopoverPrimitive.Trigger;
+export const PopoverTrigger: typeof PopoverPrimitive.Trigger = /* @__PURE__ */ PopoverPrimitive.Trigger;
 
 /** Optional anchor for positioning the popover relative to another element. */
-export const PopoverAnchor: typeof PopoverPrimitive.Anchor = PopoverPrimitive.Anchor;
+export const PopoverAnchor: typeof PopoverPrimitive.Anchor = /* @__PURE__ */ PopoverPrimitive.Anchor;
 
 /** Closes the enclosing popover. */
-export const PopoverClose: typeof PopoverPrimitive.Close = PopoverPrimitive.Close;
+export const PopoverClose: typeof PopoverPrimitive.Close = /* @__PURE__ */ PopoverPrimitive.Close;
 
 /**
  * Popover panel rendered in a portal, styled with the Sekar pixel-panel
  * surface and popover z-index token.
  */
-export const PopoverContent = React.forwardRef<
+const PopoverContentImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof PopoverPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Content>
 >(({ className, align = "center", sideOffset = 8, ...props }, ref) => (
@@ -38,4 +38,5 @@ export const PopoverContent = React.forwardRef<
     />
   </PopoverPrimitive.Portal>
 ));
-PopoverContent.displayName = "PopoverContent";
+export const PopoverContent = /* @__PURE__ */ Object.assign(PopoverContentImpl, { displayName: "PopoverContent" });
+

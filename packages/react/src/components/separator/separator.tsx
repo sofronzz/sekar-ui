@@ -6,7 +6,7 @@ export interface SeparatorProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /** Horizontal/vertical separator line. */
-export const Separator = React.forwardRef<HTMLDivElement, SeparatorProps>(
+const SeparatorImpl = /* @__PURE__ */ React.forwardRef<HTMLDivElement, SeparatorProps>(
   ({ className, orientation = "horizontal", ...props }, ref) => (
     <div
       ref={ref}
@@ -22,4 +22,5 @@ export const Separator = React.forwardRef<HTMLDivElement, SeparatorProps>(
     />
   ),
 );
-Separator.displayName = "Separator";
+export const Separator = /* @__PURE__ */ Object.assign(SeparatorImpl, { displayName: "Separator" });
+

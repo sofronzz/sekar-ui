@@ -71,7 +71,7 @@ function ChevronDown() {
  * (arrows, Home/End, Enter, Escape) with `aria-activedescendant` while focus
  * stays in the input, and closes on outside click or blur.
  */
-export const Combobox = React.forwardRef<HTMLInputElement, ComboboxProps>(
+const ComboboxImpl = /* @__PURE__ */ React.forwardRef<HTMLInputElement, ComboboxProps>(
   (
     {
       options,
@@ -252,4 +252,5 @@ export const Combobox = React.forwardRef<HTMLInputElement, ComboboxProps>(
     );
   },
 );
-Combobox.displayName = "Combobox";
+export const Combobox = /* @__PURE__ */ Object.assign(ComboboxImpl, { displayName: "Combobox" });
+

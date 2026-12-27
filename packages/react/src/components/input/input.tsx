@@ -8,7 +8,7 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> 
  *
  * Opaque panel (`k-panel-alt`) + 2px border, 8px radius, violet focus glow.
  */
-export const Input = React.forwardRef<HTMLInputElement, InputProps>(
+const InputImpl = /* @__PURE__ */ React.forwardRef<HTMLInputElement, InputProps>(
   ({ className, type = "text", ...props }, ref) => (
     <input
       ref={ref}
@@ -22,4 +22,5 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
     />
   ),
 );
-Input.displayName = "Input";
+export const Input = /* @__PURE__ */ Object.assign(InputImpl, { displayName: "Input" });
+

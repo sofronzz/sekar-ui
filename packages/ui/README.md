@@ -144,7 +144,18 @@ export default {
 };
 ```
 
-You can still import `@sofronzz/sekar-ui/styles.css` for tokens/base CSS.
+You can still import `@sofronzz/sekar-ui/styles.css` for the combined CSS bundle.
+
+## CSS entry points
+
+The stylesheet is also available split for apps that want finer control:
+
+| Import | Contents |
+| --- | --- |
+| `@sofronzz/sekar-ui/styles.css` | Combined bundle (fonts + tokens + base + utilities) |
+| `@sofronzz/sekar-ui/tokens.css` | Theme CSS variables (light/dark/system) only |
+| `@sofronzz/sekar-ui/base.css` | Surface styles + minimal reset |
+| `@sofronzz/sekar-ui/utilities.css` | Compiled Tailwind utilities for component classes |
 
 ## What's included
 
@@ -179,6 +190,19 @@ start), numbers/currency, and internal text. Override individual strings with
 `messages`, or per-component `labels`/`messages` props. `useSekarLocale()`
 exposes `Intl` helpers (`date.formatDate`, `number.formatCurrency`, …) and `dir`
 (`ltr`/`rtl`). See [`docs/localization.md`](../../docs/localization.md).
+
+## Packaging & quality
+
+- **ESM-only**: the package ships ESM (`dist/index.js`) with bundled TypeScript
+  declarations (`dist/index.d.ts`). CommonJS consumers must use dynamic
+  `import()`.
+- **Tree-shakeable**: importing a single component only pulls in that component
+  and its dependencies.
+- **Quality gates**: coverage thresholds, SSR/hydration tests, open-overlay axe
+  audits, dist/exports verification, consumer typecheck + bundle smoke test,
+  size budgets (`size-limits.json`), `publint` + `attw`, and multi-engine
+  Playwright tests (Chromium, Firefox, WebKit, reduced motion, visual
+  regression). See [`docs/quality.md`](../../docs/quality.md).
 
 ## Notes
 

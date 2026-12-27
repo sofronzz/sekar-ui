@@ -6,12 +6,12 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 import { useSekarLocale } from "../../localization";
 
-export const Sheet = SheetPrimitive.Root;
-export const SheetTrigger = SheetPrimitive.Trigger;
-export const SheetClose = SheetPrimitive.Close;
-export const SheetPortal = SheetPrimitive.Portal;
+export const Sheet = /* @__PURE__ */ SheetPrimitive.Root;
+export const SheetTrigger = /* @__PURE__ */ SheetPrimitive.Trigger;
+export const SheetClose = /* @__PURE__ */ SheetPrimitive.Close;
+export const SheetPortal = /* @__PURE__ */ SheetPrimitive.Portal;
 
-const sheetVariants = cva(
+const sheetVariants = /* @__PURE__ */ cva(
   "k-panel fixed z-[var(--k-z-modal)] flex flex-col gap-4 p-5 pr-12 focus:outline-none motion-reduce:animate-none",
   {
     variants: {
@@ -31,7 +31,7 @@ const sheetVariants = cva(
 );
 
 /** Overlay sheet. */
-export const SheetOverlay = React.forwardRef<
+const SheetOverlayImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof SheetPrimitive.Overlay>,
   React.ComponentPropsWithoutRef<typeof SheetPrimitive.Overlay>
 >(({ className, ...props }, ref) => (
@@ -45,7 +45,8 @@ export const SheetOverlay = React.forwardRef<
     {...props}
   />
 ));
-SheetOverlay.displayName = "SheetOverlay";
+export const SheetOverlay = /* @__PURE__ */ Object.assign(SheetOverlayImpl, { displayName: "SheetOverlay" });
+
 
 export interface SheetContentProps
   extends React.ComponentPropsWithoutRef<typeof SheetPrimitive.Content>,
@@ -57,7 +58,7 @@ export interface SheetContentProps
 }
 
 /** Sheet (drawer) content anchored to a screen edge. */
-export const SheetContent = React.forwardRef<
+const SheetContentImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof SheetPrimitive.Content>,
   SheetContentProps
 >(({ className, side = "right", children, closeLabel, hideClose = false, ...props }, ref) => {
@@ -87,7 +88,8 @@ export const SheetContent = React.forwardRef<
     </SheetPortal>
   );
 });
-SheetContent.displayName = "SheetContent";
+export const SheetContent = /* @__PURE__ */ Object.assign(SheetContentImpl, { displayName: "SheetContent" });
+
 
 /** Header sheet. */
 export function SheetHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
@@ -100,19 +102,21 @@ export function SheetFooter({ className, ...props }: React.HTMLAttributes<HTMLDi
 }
 
 /** Sheet title. */
-export const SheetTitle = React.forwardRef<
+const SheetTitleImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof SheetPrimitive.Title>,
   React.ComponentPropsWithoutRef<typeof SheetPrimitive.Title>
 >(({ className, ...props }, ref) => (
   <SheetPrimitive.Title ref={ref} data-slot="sheet-title" className={cn("font-display text-lg font-bold text-content", className)} {...props} />
 ));
-SheetTitle.displayName = "SheetTitle";
+export const SheetTitle = /* @__PURE__ */ Object.assign(SheetTitleImpl, { displayName: "SheetTitle" });
+
 
 /** Sheet description. */
-export const SheetDescription = React.forwardRef<
+const SheetDescriptionImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof SheetPrimitive.Description>,
   React.ComponentPropsWithoutRef<typeof SheetPrimitive.Description>
 >(({ className, ...props }, ref) => (
   <SheetPrimitive.Description ref={ref} data-slot="sheet-description" className={cn("text-sm text-content-muted", className)} {...props} />
 ));
-SheetDescription.displayName = "SheetDescription";
+export const SheetDescription = /* @__PURE__ */ Object.assign(SheetDescriptionImpl, { displayName: "SheetDescription" });
+

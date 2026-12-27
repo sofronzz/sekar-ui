@@ -20,7 +20,7 @@ export interface SpinnerProps extends React.SVGProps<SVGSVGElement> {
  * Uses `animate-spin` and respects `prefers-reduced-motion` via
  * `motion-reduce:animate-none`.
  */
-export const Spinner = React.forwardRef<SVGSVGElement, SpinnerProps>(
+const SpinnerImpl = /* @__PURE__ */ React.forwardRef<SVGSVGElement, SpinnerProps>(
   ({ className, size = 16, label, tone = "accent", ...props }, ref) => {
     const { messages } = useSekarLocale();
     const resolvedLabel = label ?? messages.common.loading;
@@ -83,4 +83,5 @@ export const Spinner = React.forwardRef<SVGSVGElement, SpinnerProps>(
     );
   },
 );
-Spinner.displayName = "Spinner";
+export const Spinner = /* @__PURE__ */ Object.assign(SpinnerImpl, { displayName: "Spinner" });
+

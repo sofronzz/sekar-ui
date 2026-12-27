@@ -17,7 +17,7 @@ export interface ProgressProps extends React.HTMLAttributes<HTMLDivElement> {
  * attributes (`aria-label`, `aria-labelledby`, `aria-describedby`, etc.) are
  * forwarded to the `role="progressbar"` element.
  */
-export const Progress = React.forwardRef<HTMLDivElement, ProgressProps>(
+const ProgressImpl = /* @__PURE__ */ React.forwardRef<HTMLDivElement, ProgressProps>(
   ({ className, value, max = 100, showValue = false, ...props }, ref) => {
     const safeMax = max <= 0 ? 100 : max;
     const clamped = Math.min(Math.max(value, 0), safeMax);
@@ -57,4 +57,5 @@ export const Progress = React.forwardRef<HTMLDivElement, ProgressProps>(
     );
   },
 );
-Progress.displayName = "Progress";
+export const Progress = /* @__PURE__ */ Object.assign(ProgressImpl, { displayName: "Progress" });
+

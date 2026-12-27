@@ -60,7 +60,7 @@ function defaultFilter(item: CommandPaletteItem, query: string): boolean {
  * Command palette dialog: a searchable list of commands with keyboard
  * navigation (Arrow/Home/End to move, Enter to run, Escape to close).
  */
-export const CommandPalette = React.forwardRef<HTMLInputElement, CommandPaletteProps>(
+const CommandPaletteImpl = /* @__PURE__ */ React.forwardRef<HTMLInputElement, CommandPaletteProps>(
   (
     {
       open,
@@ -334,4 +334,5 @@ export const CommandPalette = React.forwardRef<HTMLInputElement, CommandPaletteP
     );
   },
 );
-CommandPalette.displayName = "CommandPalette";
+export const CommandPalette = /* @__PURE__ */ Object.assign(CommandPaletteImpl, { displayName: "CommandPalette" });
+

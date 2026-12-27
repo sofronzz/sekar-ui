@@ -5,7 +5,7 @@ export interface TextareaProps
   extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {}
 
 /** Sekar textarea. Forwards the ref to the underlying `<textarea>`. */
-export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
+const TextareaImpl = /* @__PURE__ */ React.forwardRef<HTMLTextAreaElement, TextareaProps>(
   ({ className, ...props }, ref) => (
     <textarea
       ref={ref}
@@ -18,4 +18,5 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
     />
   ),
 );
-Textarea.displayName = "Textarea";
+export const Textarea = /* @__PURE__ */ Object.assign(TextareaImpl, { displayName: "Textarea" });
+

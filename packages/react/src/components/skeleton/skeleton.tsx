@@ -4,7 +4,7 @@ import { cn } from "../../lib/cn";
 export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {}
 
 /** Pulsing loading placeholder using the secondary panel color. */
-export const Skeleton = React.forwardRef<HTMLDivElement, SkeletonProps>(
+const SkeletonImpl = /* @__PURE__ */ React.forwardRef<HTMLDivElement, SkeletonProps>(
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
@@ -17,4 +17,5 @@ export const Skeleton = React.forwardRef<HTMLDivElement, SkeletonProps>(
     />
   ),
 );
-Skeleton.displayName = "Skeleton";
+export const Skeleton = /* @__PURE__ */ Object.assign(SkeletonImpl, { displayName: "Skeleton" });
+

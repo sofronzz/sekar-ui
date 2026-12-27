@@ -32,7 +32,7 @@ const TONE: Record<ContentStateKind, string> = {
  *
  * Renders a panel with a large glyph, a title, a description, and an action slot.
  */
-export const ContentState = React.forwardRef<HTMLDivElement, ContentStateProps>(
+const ContentStateImpl = /* @__PURE__ */ React.forwardRef<HTMLDivElement, ContentStateProps>(
   (
     {
       className,
@@ -75,4 +75,5 @@ export const ContentState = React.forwardRef<HTMLDivElement, ContentStateProps>(
     </div>
   ),
 );
-ContentState.displayName = "ContentState";
+export const ContentState = /* @__PURE__ */ Object.assign(ContentStateImpl, { displayName: "ContentState" });
+

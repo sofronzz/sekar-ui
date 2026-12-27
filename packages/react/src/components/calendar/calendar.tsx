@@ -115,7 +115,7 @@ export interface CalendarProps {
  * on the selected day, `aria-current="date"` on today, and locale-aware month
  * names and week start.
  */
-export const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
+const CalendarImpl = /* @__PURE__ */ React.forwardRef<HTMLDivElement, CalendarProps>(
   (
     {
       value: controlledValue,
@@ -410,4 +410,5 @@ export const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
     );
   },
 );
-Calendar.displayName = "Calendar";
+export const Calendar = /* @__PURE__ */ Object.assign(CalendarImpl, { displayName: "Calendar" });
+

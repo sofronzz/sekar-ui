@@ -8,7 +8,7 @@ import { cn } from "../../lib/cn";
  * Status variants use a `*-soft` tint + solid border + `*-text` color so
  * contrast stays safe in the dark theme.
  */
-export const badgeVariants = cva(
+export const badgeVariants = /* @__PURE__ */ cva(
   "inline-flex items-center justify-center whitespace-nowrap rounded-full border-[3px] border-border-strong font-semibold leading-none shadow-pop-md",
   {
     variants: {
@@ -67,7 +67,7 @@ export interface BadgeProps
     VariantProps<typeof badgeVariants> {}
 
 /** Badge with one visual language: 3px ink border, 10px radius, pop shadow. */
-export const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
+const BadgeImpl = /* @__PURE__ */ React.forwardRef<HTMLSpanElement, BadgeProps>(
   ({ className, variant = "neutral", size, style, children, ...props }, ref) => {
     const resolvedVariant = variant ?? "neutral";
     return (
@@ -83,4 +83,5 @@ export const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
     );
   },
 );
-Badge.displayName = "Badge";
+export const Badge = /* @__PURE__ */ Object.assign(BadgeImpl, { displayName: "Badge" });
+

@@ -51,7 +51,7 @@ function buildPages(page: number, totalPages: number, siblings: number): Array<n
  * current page with `aria-current="page"`, and hides decorative ellipses from
  * assistive technology.
  */
-export const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
+const PaginationImpl = /* @__PURE__ */ React.forwardRef<HTMLElement, PaginationProps>(
   (
     {
       className,
@@ -129,4 +129,5 @@ export const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
     );
   },
 );
-Pagination.displayName = "Pagination";
+export const Pagination = /* @__PURE__ */ Object.assign(PaginationImpl, { displayName: "Pagination" });
+

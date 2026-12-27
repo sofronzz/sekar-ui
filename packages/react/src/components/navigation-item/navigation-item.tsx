@@ -26,7 +26,7 @@ const ITEM_CLASS =
  * panel hover. `aria-current` is set automatically so screen readers announce
  * the active page. Use `asChild` to render a router link instead of a button.
  */
-export const NavigationItem = React.forwardRef<HTMLButtonElement, NavigationItemProps>(
+const NavigationItemImpl = /* @__PURE__ */ React.forwardRef<HTMLButtonElement, NavigationItemProps>(
   ({ className, icon, label, active = false, asChild = false, children, ...props }, ref) => {
     const state = active ? "active" : "default";
     const classes = cn(
@@ -83,4 +83,5 @@ export const NavigationItem = React.forwardRef<HTMLButtonElement, NavigationItem
     );
   },
 );
-NavigationItem.displayName = "NavigationItem";
+export const NavigationItem = /* @__PURE__ */ Object.assign(NavigationItemImpl, { displayName: "NavigationItem" });
+

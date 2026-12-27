@@ -43,7 +43,7 @@ export interface TabsProps extends React.HTMLAttributes<HTMLDivElement> {
  * Provides context for `TabsList`, `TabsTrigger`, and `TabsContent` so tab
  * navigation stays accessible (tablist/tab/tabpanel roles).
  */
-export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(
+const TabsImpl = /* @__PURE__ */ React.forwardRef<HTMLDivElement, TabsProps>(
   (
     {
       value: controlled,
@@ -84,7 +84,8 @@ export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(
     );
   },
 );
-Tabs.displayName = "Tabs";
+export const Tabs = /* @__PURE__ */ Object.assign(TabsImpl, { displayName: "Tabs" });
+
 
 export interface TabsListProps extends React.HTMLAttributes<HTMLDivElement> {}
 
@@ -94,7 +95,7 @@ export interface TabsListProps extends React.HTMLAttributes<HTMLDivElement> {}
  * Supports ArrowLeft / ArrowRight (horizontal) or ArrowUp / ArrowDown
  * (vertical) plus Home / End keyboard navigation.
  */
-export const TabsList = React.forwardRef<HTMLDivElement, TabsListProps>(
+const TabsListImpl = /* @__PURE__ */ React.forwardRef<HTMLDivElement, TabsListProps>(
   (
     {
       className,
@@ -173,7 +174,8 @@ export const TabsList = React.forwardRef<HTMLDivElement, TabsListProps>(
     );
   },
 );
-TabsList.displayName = "TabsList";
+export const TabsList = /* @__PURE__ */ Object.assign(TabsListImpl, { displayName: "TabsList" });
+
 
 export interface TabsTriggerProps
   extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "value"> {
@@ -182,7 +184,7 @@ export interface TabsTriggerProps
 }
 
 /** Tab trigger button; the active tab uses the accent + ink border + pop shadow. */
-export const TabsTrigger = React.forwardRef<HTMLButtonElement, TabsTriggerProps>(
+const TabsTriggerImpl = /* @__PURE__ */ React.forwardRef<HTMLButtonElement, TabsTriggerProps>(
   ({ className, value, children, disabled, onClick, ...props }, ref) => {
     const ctx = useTabsContext();
     const active = ctx.value === value;
@@ -217,7 +219,8 @@ export const TabsTrigger = React.forwardRef<HTMLButtonElement, TabsTriggerProps>
     );
   },
 );
-TabsTrigger.displayName = "TabsTrigger";
+export const TabsTrigger = /* @__PURE__ */ Object.assign(TabsTriggerImpl, { displayName: "TabsTrigger" });
+
 
 export interface TabsContentProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Tab value that shows this content. */
@@ -227,7 +230,7 @@ export interface TabsContentProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /** Tab content panel; only rendered while its tab is active unless `forceMount`. */
-export const TabsContent = React.forwardRef<HTMLDivElement, TabsContentProps>(
+const TabsContentImpl = /* @__PURE__ */ React.forwardRef<HTMLDivElement, TabsContentProps>(
   ({ className, value, forceMount = false, ...props }, ref) => {
     const ctx = useTabsContext();
     const active = ctx.value === value;
@@ -253,4 +256,5 @@ export const TabsContent = React.forwardRef<HTMLDivElement, TabsContentProps>(
     );
   },
 );
-TabsContent.displayName = "TabsContent";
+export const TabsContent = /* @__PURE__ */ Object.assign(TabsContentImpl, { displayName: "TabsContent" });
+

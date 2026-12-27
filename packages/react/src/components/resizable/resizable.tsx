@@ -86,7 +86,7 @@ function initialSizes(metas: PanelMeta[]): number[] {
  * Resizable panel group. Place `ResizablePanel` and `ResizableHandle` as direct
  * children; sizes are stored as percentages that always sum to 100.
  */
-export const ResizablePanelGroup = React.forwardRef<HTMLDivElement, ResizablePanelGroupProps>(
+const ResizablePanelGroupImpl = /* @__PURE__ */ React.forwardRef<HTMLDivElement, ResizablePanelGroupProps>(
   ({ orientation = "horizontal", onLayout, className, style, children, ...props }, forwardedRef) => {
     const internalRef = React.useRef<HTMLDivElement | null>(null);
     const setRef = React.useCallback(
@@ -178,7 +178,8 @@ export const ResizablePanelGroup = React.forwardRef<HTMLDivElement, ResizablePan
     );
   },
 );
-ResizablePanelGroup.displayName = "ResizablePanelGroup";
+export const ResizablePanelGroup = /* @__PURE__ */ Object.assign(ResizablePanelGroupImpl, { displayName: "ResizablePanelGroup" });
+
 
 /* ============================ Panel ============================ */
 
@@ -194,7 +195,7 @@ export interface ResizablePanelProps extends React.HTMLAttributes<HTMLDivElement
 /**
  * A resizable panel. Must be a direct child of `ResizablePanelGroup`.
  */
-export const ResizablePanel = React.forwardRef<HTMLDivElement, ResizablePanelProps>(
+const ResizablePanelImpl = /* @__PURE__ */ React.forwardRef<HTMLDivElement, ResizablePanelProps>(
   ({ className, style, children, defaultSize: _defaultSize, minSize: _minSize, maxSize: _maxSize, ...props }, ref) => {
     const group = useGroupContext("ResizablePanel");
     const panel = React.useContext(PanelContext);
@@ -215,7 +216,8 @@ export const ResizablePanel = React.forwardRef<HTMLDivElement, ResizablePanelPro
     );
   },
 );
-ResizablePanel.displayName = "ResizablePanel";
+export const ResizablePanel = /* @__PURE__ */ Object.assign(ResizablePanelImpl, { displayName: "ResizablePanel" });
+
 
 /* ============================ Handle ============================ */
 
@@ -234,7 +236,7 @@ export interface ResizableHandleProps extends React.HTMLAttributes<HTMLDivElemen
  * Draggable splitter between two panels. Supports pointer dragging and
  * keyboard resizing (arrow keys), exposing the separator ARIA values.
  */
-export const ResizableHandle = React.forwardRef<HTMLDivElement, ResizableHandleProps>(
+const ResizableHandleImpl = /* @__PURE__ */ React.forwardRef<HTMLDivElement, ResizableHandleProps>(
   ({ className, step: stepProp, withHandle = false, disabled, ariaLabel, ...props }, ref) => {
     const { messages } = useSekarLocale();
     const group = useGroupContext("ResizableHandle");
@@ -368,4 +370,5 @@ export const ResizableHandle = React.forwardRef<HTMLDivElement, ResizableHandleP
     );
   },
 );
-ResizableHandle.displayName = "ResizableHandle";
+export const ResizableHandle = /* @__PURE__ */ Object.assign(ResizableHandleImpl, { displayName: "ResizableHandle" });
+

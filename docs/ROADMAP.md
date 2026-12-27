@@ -18,6 +18,7 @@
 - [x] DataTable evolution: multi-sort, column visibility/ordering/resizing, row expansion, sticky columns, optional virtualization
 - [x] Charts improvement: accessible summaries, keyboard inspection, locale formatting, axis thinning, tooltip clamping, memoized geometry
 - [x] New components (Phase 7): Avatar/AvatarGroup, Breadcrumb, RadioGroup, Slider, Popover, HoverCard, ScrollArea, ContextMenu, Menubar, DateCalendar, DateRangePicker, CommandPalette, Resizable, TreeView
+- [x] Quality engineering (Phase 8): coverage thresholds, SSR + hydration tests, open-overlay axe tests, tree-shaking fix, dist/consumer/pack/size checks, multi-engine + reduced-motion + visual browser tests, CI matrix (Node 20/22, React 18/19), hardened publish workflow
 
 ## Next
 

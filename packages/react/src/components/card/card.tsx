@@ -21,7 +21,7 @@ export interface CardContentProps extends React.HTMLAttributes<HTMLDivElement> {
 export interface CardFooterProps extends React.HTMLAttributes<HTMLDivElement> {}
 
 /** Card container in the pixel-panel style. */
-export const Card = React.forwardRef<
+const CardImpl = /* @__PURE__ */ React.forwardRef<
   HTMLDivElement,
   CardProps
 >(({ className, ...props }, ref) => (
@@ -32,10 +32,11 @@ export const Card = React.forwardRef<
     {...props}
   />
 ));
-Card.displayName = "Card";
+export const Card = /* @__PURE__ */ Object.assign(CardImpl, { displayName: "Card" });
+
 
 /** Card header. */
-export const CardHeader = React.forwardRef<
+const CardHeaderImpl = /* @__PURE__ */ React.forwardRef<
   HTMLDivElement,
   CardHeaderProps
 >(({ className, ...props }, ref) => (
@@ -46,10 +47,11 @@ export const CardHeader = React.forwardRef<
     {...props}
   />
 ));
-CardHeader.displayName = "CardHeader";
+export const CardHeader = /* @__PURE__ */ Object.assign(CardHeaderImpl, { displayName: "CardHeader" });
+
 
 /** Card title. */
-export const CardTitle = React.forwardRef<
+const CardTitleImpl = /* @__PURE__ */ React.forwardRef<
   HTMLHeadingElement,
   CardTitleProps
 >(({ className, ...props }, ref) => (
@@ -60,10 +62,11 @@ export const CardTitle = React.forwardRef<
     {...props}
   />
 ));
-CardTitle.displayName = "CardTitle";
+export const CardTitle = /* @__PURE__ */ Object.assign(CardTitleImpl, { displayName: "CardTitle" });
+
 
 /** Card description. */
-export const CardDescription = React.forwardRef<
+const CardDescriptionImpl = /* @__PURE__ */ React.forwardRef<
   HTMLParagraphElement,
   CardDescriptionProps
 >(({ className, ...props }, ref) => (
@@ -74,19 +77,21 @@ export const CardDescription = React.forwardRef<
     {...props}
   />
 ));
-CardDescription.displayName = "CardDescription";
+export const CardDescription = /* @__PURE__ */ Object.assign(CardDescriptionImpl, { displayName: "CardDescription" });
+
 
 /** Card content. */
-export const CardContent = React.forwardRef<
+const CardContentImpl = /* @__PURE__ */ React.forwardRef<
   HTMLDivElement,
   CardContentProps
 >(({ className, ...props }, ref) => (
   <div ref={ref} data-slot="card-content" className={cn("p-4 pt-0", className)} {...props} />
 ));
-CardContent.displayName = "CardContent";
+export const CardContent = /* @__PURE__ */ Object.assign(CardContentImpl, { displayName: "CardContent" });
+
 
 /** Card footer. */
-export const CardFooter = React.forwardRef<
+const CardFooterImpl = /* @__PURE__ */ React.forwardRef<
   HTMLDivElement,
   CardFooterProps
 >(({ className, ...props }, ref) => (
@@ -97,4 +102,5 @@ export const CardFooter = React.forwardRef<
     {...props}
   />
 ));
-CardFooter.displayName = "CardFooter";
+export const CardFooter = /* @__PURE__ */ Object.assign(CardFooterImpl, { displayName: "CardFooter" });
+

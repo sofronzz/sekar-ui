@@ -35,7 +35,7 @@ function SearchIcon() {
  *
  * Opaque panel + 2px border, accent icon on the left, optional shortcut on the right.
  */
-export const SearchField = React.forwardRef<HTMLInputElement, SearchFieldProps>(
+const SearchFieldImpl = /* @__PURE__ */ React.forwardRef<HTMLInputElement, SearchFieldProps>(
   ({ className, containerClassName, shortcut, ...props }, ref) => (
     <div
       data-slot="search-field"
@@ -63,4 +63,5 @@ export const SearchField = React.forwardRef<HTMLInputElement, SearchFieldProps>(
     </div>
   ),
 );
-SearchField.displayName = "SearchField";
+export const SearchField = /* @__PURE__ */ Object.assign(SearchFieldImpl, { displayName: "SearchField" });
+

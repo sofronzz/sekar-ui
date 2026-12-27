@@ -66,7 +66,7 @@ export interface AvatarProps extends Omit<React.HTMLAttributes<HTMLSpanElement>,
  * Circular (or square) user/entity avatar with image-load fallback to
  * initials and an optional presence indicator.
  */
-export const Avatar = React.forwardRef<HTMLSpanElement, AvatarProps>(
+const AvatarImpl = /* @__PURE__ */ React.forwardRef<HTMLSpanElement, AvatarProps>(
   (
     {
       src,
@@ -147,7 +147,8 @@ export const Avatar = React.forwardRef<HTMLSpanElement, AvatarProps>(
     );
   },
 );
-Avatar.displayName = "Avatar";
+export const Avatar = /* @__PURE__ */ Object.assign(AvatarImpl, { displayName: "Avatar" });
+
 
 export interface AvatarGroupProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Maximum number of visible avatars before collapsing into `+N`. Default `4`. */
@@ -160,7 +161,7 @@ export interface AvatarGroupProps extends React.HTMLAttributes<HTMLDivElement> {
 /**
  * Overlapping avatar stack that collapses overflow into a `+N` counter.
  */
-export const AvatarGroup = React.forwardRef<HTMLDivElement, AvatarGroupProps>(
+const AvatarGroupImpl = /* @__PURE__ */ React.forwardRef<HTMLDivElement, AvatarGroupProps>(
   ({ max = 4, size = "md", className, children, ...props }, ref) => {
     const { messages } = useSekarLocale();
     const items = React.Children.toArray(children).filter(React.isValidElement);
@@ -203,4 +204,5 @@ export const AvatarGroup = React.forwardRef<HTMLDivElement, AvatarGroupProps>(
     );
   },
 );
-AvatarGroup.displayName = "AvatarGroup";
+export const AvatarGroup = /* @__PURE__ */ Object.assign(AvatarGroupImpl, { displayName: "AvatarGroup" });
+

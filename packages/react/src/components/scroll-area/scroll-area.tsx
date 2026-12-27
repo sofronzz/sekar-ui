@@ -5,16 +5,16 @@ import * as ScrollAreaPrimitive from "@radix-ui/react-scroll-area";
 import { cn } from "../../lib/cn";
 
 /** Low-level Radix viewport, exported for advanced compositions. */
-export const ScrollAreaViewport: typeof ScrollAreaPrimitive.Viewport = ScrollAreaPrimitive.Viewport;
+export const ScrollAreaViewport: typeof ScrollAreaPrimitive.Viewport = /* @__PURE__ */ ScrollAreaPrimitive.Viewport;
 
 /** Low-level Radix scrollbar, exported for advanced compositions. */
-export const ScrollAreaScrollbar: typeof ScrollAreaPrimitive.Scrollbar = ScrollAreaPrimitive.Scrollbar;
+export const ScrollAreaScrollbar: typeof ScrollAreaPrimitive.Scrollbar = /* @__PURE__ */ ScrollAreaPrimitive.Scrollbar;
 
 /** Low-level Radix thumb, exported for advanced compositions. */
-export const ScrollAreaThumb: typeof ScrollAreaPrimitive.Thumb = ScrollAreaPrimitive.Thumb;
+export const ScrollAreaThumb: typeof ScrollAreaPrimitive.Thumb = /* @__PURE__ */ ScrollAreaPrimitive.Thumb;
 
 /** Low-level Radix corner, exported for advanced compositions. */
-export const ScrollAreaCorner: typeof ScrollAreaPrimitive.Corner = ScrollAreaPrimitive.Corner;
+export const ScrollAreaCorner: typeof ScrollAreaPrimitive.Corner = /* @__PURE__ */ ScrollAreaPrimitive.Corner;
 
 export interface ScrollAreaProps
   extends React.ComponentPropsWithoutRef<typeof ScrollAreaPrimitive.Root> {
@@ -55,7 +55,7 @@ function ScrollBar({
  * Custom-styled scroll container built on Radix UI ScrollArea. The viewport is
  * keyboard-focusable so arrow keys can scroll content.
  */
-export const ScrollArea = React.forwardRef<
+const ScrollAreaImpl = /* @__PURE__ */ React.forwardRef<
   React.ElementRef<typeof ScrollAreaPrimitive.Root>,
   ScrollAreaProps
 >(
@@ -85,4 +85,5 @@ export const ScrollArea = React.forwardRef<
     </ScrollAreaPrimitive.Root>
   ),
 );
-ScrollArea.displayName = "ScrollArea";
+export const ScrollArea = /* @__PURE__ */ Object.assign(ScrollAreaImpl, { displayName: "ScrollArea" });
+

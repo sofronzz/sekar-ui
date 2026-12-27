@@ -75,7 +75,7 @@ function flattenVisible(
  * children, ArrowLeft to collapse / move to parent, Home/End, and Enter/Space
  * to select.
  */
-export const TreeView = React.forwardRef<HTMLUListElement, TreeViewProps>(
+const TreeViewImpl = /* @__PURE__ */ React.forwardRef<HTMLUListElement, TreeViewProps>(
   (
     {
       items,
@@ -339,4 +339,5 @@ export const TreeView = React.forwardRef<HTMLUListElement, TreeViewProps>(
     );
   },
 );
-TreeView.displayName = "TreeView";
+export const TreeView = /* @__PURE__ */ Object.assign(TreeViewImpl, { displayName: "TreeView" });
+
