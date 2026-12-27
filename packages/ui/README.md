@@ -173,6 +173,16 @@ The stylesheet is also available split for apps that want finer control:
 - Utilities: `cn`, `SekarProvider`, `themeToCssVars`, `createSekarTheme`, `deriveAccentTokens`
 - Editor: `RichTextEditor`, `sanitizeRichText` + `.k-prose` / `.k-editor-content` styles (Quill/TinyMCE/Summernote compatible)
 
+See the [components guide](../../docs/components.md) for the full reference by
+category (inputs, data display, charts, overlays, navigation, utilities), or the
+[docs website](https://sofronzz.github.io/sekar-docs/) for live previews.
+
+## Overlay providers
+
+- `ToastProvider` is required at the app root to use `useToast()`.
+- `TooltipProvider` is optional — `Tooltip` works standalone and falls back to a
+  local provider; wrap the app once to share delay/dismiss behavior.
+
 ## Localization
 
 Built-in catalogs: `en-US` (default) and `id-ID`.

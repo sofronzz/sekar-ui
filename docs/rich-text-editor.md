@@ -18,7 +18,7 @@ users (`dangerouslySetInnerHTML` is never used by Sekar itself).
 `contenteditable` with a toolbar styled using Sekar tokens.
 
 ```tsx
-import { useState } from "@sofronzz/sekar-ui";
+import { useState } from "react";
 import { RichTextEditor } from "@sofronzz/sekar-ui";
 
 export function ArticleBody() {

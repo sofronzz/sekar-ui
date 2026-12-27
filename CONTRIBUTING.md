@@ -8,20 +8,23 @@ packages). The preview/docs website lives in a separate repo.
 
 ```sh
 bun install
+bun run verify
 ```
+
+`bun run verify` runs the same core gate as CI: typecheck, test coverage, build,
+dist/consumer checks, size budget, and package checks.
 
 ## Before opening a PR
 
 Run all checks:
 
 ```sh
-bun run typecheck
-bun run test
-bun run build
+bun run verify
 bun run test:browser
 ```
 
-The browser tests require the Playwright Chromium binary; see
+The browser tests run across Chromium, Firefox, and WebKit (plus a reduced-motion
+project) and require those Playwright browser binaries; see
 [`docs/browser-testing.md`](docs/browser-testing.md).
 
 ## Guidelines
@@ -41,7 +44,8 @@ The browser tests require the Playwright Chromium binary; see
 
 - **Tests.** Add or update tests for component logic, provider theming, or
   build output when relevant (`bun run test`). Use `bun run test:browser` for
-  keyboard, focus, responsive, and browser accessibility behavior.
+  keyboard, focus, responsive, visual regression, and browser accessibility
+  behavior across Chromium, Firefox, and WebKit.
 - **Accessibility.** Use semantic elements, labels/aria attributes, and visible
   focus states. Interactive controls should be keyboard reachable.
 
@@ -58,7 +62,8 @@ docs: update component usage guide
 ## Pull request checklist
 
 - [ ] `bun run typecheck` passes
-- [ ] `bun run test` passes
+- [ ] `bun run test` / `bun run test:coverage` passes
 - [ ] `bun run build` passes
+- [ ] `bun run check:dist`, `bun run check:consumer`, `bun run size:check`, and `bun run check:pack` pass (`bun run verify` runs all of these)
 - [ ] `bun run test:browser` passes when interactive behavior changed
 - [ ] New component is exported and documented in `docs/components.md`

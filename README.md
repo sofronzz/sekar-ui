@@ -14,57 +14,117 @@
 
 </div>
 
-**Sekar UI** is an opinionated React admin dashboard UI library: cream + ink
+**Sekar UI** is an opinionated React admin dashboard UI library: a cream + ink
 palette, a single purple accent, 10px radii, and hard "pop" shadows. One
-package ships everything you need — components, icons, design tokens, fonts,
-and compiled CSS — so you can install once and start building.
+package ships components, icons, design tokens, fonts, and compiled CSS — so
+you can install once and start building.
 
-📖 **Documentation & live preview:** [sofronzz.github.io/sekar-docs](https://sofronzz.github.io/sekar-docs/) —
-full guides, component API reference, theming playground, and an interactive
-dashboard preview ([docs](https://sofronzz.github.io/sekar-docs/#/docs) ·
-[components](https://sofronzz.github.io/sekar-docs/#/docs/components) ·
-[theming](https://sofronzz.github.io/sekar-docs/#/docs/theming) ·
-[preview](https://sofronzz.github.io/sekar-docs/#/preview)).
-
-```sh
-bun add @sofronzz/sekar-ui
-```
-
-No Tailwind setup is required. React 18+ and React DOM 18+ are peer
-dependencies.
+**Docs:** [sofronzz.github.io/sekar-docs](https://sofronzz.github.io/sekar-docs/) ·
+**Live preview:** [Dashboard / CMS / Theme Playground](https://sofronzz.github.io/sekar-docs/#/preview) ·
+**npm:** [@sofronzz/sekar-ui](https://www.npmjs.com/package/@sofronzz/sekar-ui) ·
+**GitHub:** [sofronzz/sekar-ui](https://github.com/sofronzz/sekar-ui)
 
 ## Table of contents
 
-- [Features](#features)
+- [What is Sekar UI?](#what-is-sekar-ui)
+- [Design philosophy](#design-philosophy)
+- [Why Sekar UI?](#why-sekar-ui)
+- [Visual preview](#visual-preview)
+- [Main features](#main-features)
 - [Installation](#installation)
 - [Quick start](#quick-start)
-- [Components](#components)
-- [DataTable example](#datatable-example)
-- [Rich Text Editor](#rich-text-editor)
-- [Icons](#icons)
+- [Package exports](#package-exports)
+- [Component overview](#component-overview)
+  - [DataTable](#datatable)
+  - [RichTextEditor](#richtexteditor)
 - [Theming](#theming)
-- [Tailwind preset](#tailwind-preset)
-- [Next.js](#nextjs)
-- [Visual language](#visual-language)
+- [Next.js integration](#nextjs-integration)
+- [Documentation](#documentation)
 - [Repository structure](#repository-structure)
 - [Development](#development)
-- [Documentation](#documentation)
+- [Contributing](#contributing)
 - [License](#license)
 
-## Features
+## What is Sekar UI?
+
+Sekar UI (`@sofronzz/sekar-ui`) is a single ESM-only React package for building
+admin dashboards and CMS interfaces. It bundles a component library, 68
+hand-tuned SVG icons plus `SekarLogo`, design tokens, fonts, and compiled CSS
+in one install. React 18+ and React DOM 18+ are the only peer dependencies.
+
+The library currently ships **54 documented components** (listed in the website
+registry) and **409 exported symbols**, with full TypeScript types.
+
+## Design philosophy
+
+Sekar UI follows one visual language across every component:
+
+| Aspect | Value |
+| --- | --- |
+| Background | `#FFF8EC` (cream) |
+| Text / border | `#1B1530` (ink) |
+| Primary accent | `#7C4DFF` (grape) |
+| Radius | `10px` everywhere |
+| Shadow | hard offset pop shadows (no blur) |
+| Fonts | Fredoka (display) · Plus Jakarta Sans (body) |
+| Theme | light · dark · system, single accent |
+
+Design rules enforced across the library:
+
+1. Never hardcode colors, radii, or shadows — use tokens or preset utilities
+   (`bg-surface`, `border-border`, `shadow-pop-md`, …).
+2. Surfaces use `.k-panel` / `.k-panel-alt` / `.k-panel-inset`; no glass, blur,
+   or translucent gradients.
+3. One accent (`--k-color-accent*`).
+4. Radius is 10px everywhere.
+
+Token source of truth lives in `packages/tokens/src/`:
+`primitives.tokens.json` → `semantic.tokens.json` (light & dark) →
+`components.tokens.json`. See [`docs/design-tokens.md`](docs/design-tokens.md).
+
+## Why Sekar UI?
 
 - **Single package, zero setup** — `import "@sofronzz/sekar-ui/styles.css"` gives
   you bundled fonts, design tokens, base styles, panel surfaces, and compiled
-  component utilities.
+  component utilities. No Tailwind setup is required.
+- **Tokens + theming built in** — light, dark, and system modes via
+  `SekarProvider` (or `data-sekar-theme`), with `document` and `local` themes,
+  CSS variables, and an SSR helper (`getThemeInitScript`) to avoid theme flash.
+- **Custom icon set** — 68 hand-tuned SVG icons plus `SekarLogo`, no external
+  icon dependency.
+- **Data-heavy components** — `DataTable` with sorting, filtering, selection,
+  pagination, and server-side controls, plus lightweight SVG/HTML charts.
+- **Accessible by default** — semantic markup, ARIA labels, keyboard
+  navigation, and visible focus states, backed by automated tests and quality
+  gates.
+- **App Router ready** — the package entry has `"use client"` for Next.js.
+
+## Visual preview
+
+The hosted documentation site includes interactive previews:
+
+- **[Dashboard preview](https://sofronzz.github.io/sekar-docs/#/preview)** —
+  an admin dashboard composed from Sekar UI components.
+- **[CMS preview](https://sofronzz.github.io/sekar-docs/#/preview)** — a
+  content-management layout using the same primitives and data components.
+- **[Theme Playground](https://sofronzz.github.io/sekar-docs/#/preview)** —
+  try accent, mode, and radius changes live.
+- **[Component gallery](https://sofronzz.github.io/sekar-docs/#/docs/components)** —
+  browse all 54 documented components.
+
+## Main features
+
 - **Complete admin kit** — buttons, forms, data table, charts, dialogs, sheets,
   dropdowns, tabs, timeline, toast, and more.
-- **Custom icon set** — 50+ hand-tuned SVG icons plus the `SekarLogo`, no
-  external icon dependency.
 - **Themeable** — override `--k-*` CSS variables or pass a theme object to
   `SekarProvider` (fonts, accent, surfaces, radius, shadow).
-- **Accessible** — semantic markup, ARIA labels, keyboard navigation, and
-  visible focus states.
-- **App Router ready** — the package entry has `"use client"` for Next.js.
+- **Localization helpers** — `SekarLocaleProvider` and `useSekarLocale`.
+- **SSR-friendly theming** — `themeToCssVars`, `themeToCssText`,
+  `createSekarTheme`, and `getThemeInitScript`.
+- **Tailwind compatible** — opt-in preset plus split CSS entry points for apps
+  that extend Tailwind.
+- **Quality gates** — typecheck, unit/component tests, browser tests, bundle
+  size checks, consumer checks, and publish checks.
 
 ## Installation
 
@@ -84,6 +144,8 @@ Peer dependencies:
 ```sh
 bun add react react-dom
 ```
+
+Requires React `>=18` and React DOM `>=18`. The package is ESM-only.
 
 ## Quick start
 
@@ -121,68 +183,52 @@ export function DashboardHeader() {
 }
 ```
 
-Package exports:
+## Package exports
 
 | Import | What you get |
 | --- | --- |
-| `@sofronzz/sekar-ui` | All components, icons, `cn`, `SekarProvider`, `themeToCssVars`, types |
+| `@sofronzz/sekar-ui` | All components, 68 icons + `SekarLogo`, `cn`, `SekarProvider`, `themeToCssVars`, `themeToCssText`, `getThemeInitScript`, `createSekarTheme`, `deriveAccentTokens`, `SekarLocaleProvider`, `useSekarLocale`, `sanitizeRichText`, and TypeScript types |
 | `@sofronzz/sekar-ui/styles.css` | Fonts + tokens + base + surfaces + compiled utilities |
+| `@sofronzz/sekar-ui/tokens.css` | Design tokens (CSS variables) only |
+| `@sofronzz/sekar-ui/base.css` | Base styles, reset, and surface primitives |
+| `@sofronzz/sekar-ui/utilities.css` | Compiled component utilities |
 | `@sofronzz/sekar-ui/tailwind-preset` | Tailwind preset for apps extending Tailwind |
+| `@sofronzz/sekar-ui/package.json` | Package metadata |
 
-## Components
+The main entry has `"use client"` set, so components can be imported directly
+from Next.js client components and pages.
+
+## Component overview
 
 Every component accepts `className` and spreads standard HTML attributes.
+Browse the full API reference in [`docs/components.md`](docs/components.md) or
+on the [website component pages](https://sofronzz.github.io/sekar-docs/#/docs/components).
+Each component also has a detail page at
+`https://sofronzz.github.io/sekar-docs/#/docs/components/<id>`.
 
-### Primitives & forms
+- **Primitives & forms** — `Button`, `Badge`, `Input`, `Textarea`, `Label`,
+  `SearchField`, `Select`, `Combobox`, `DateInput`, `TimeInput`, `Checkbox`,
+  `Switch`, `ToggleButton`, `Progress`, `Separator`, `Spinner`, `Skeleton`,
+  `FileUpload`, `Grid`, `GridItem`.
+- **Data display & layout** — `DataTable`, `RichTextEditor`, `Card`,
+  `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`,
+  `Accordion`, `Collapsible`, `Carousel`, `CodeBlock`, `MetricCard`, `Tabs`,
+  `Timeline`, `DescriptionList`, `Pagination`, `NavigationItem`,
+  `ContentState`.
+- **Charts** — `AreaChart`, `LineChart`, `BarChart`, `HorizontalBarChart`,
+  `StackedBarChart`, `DonutChart`, `Sparkline`, plus `CHART_PALETTE`.
+- **Overlays & feedback** — `Dialog`, `Sheet`, `DropdownMenu`, `Tooltip`,
+  `ToastProvider`, `useToast`, `Alert`, `AlertTitle`, `AlertDescription`,
+  `AlertAction`.
+- **Localization & utilities** — `SekarLocaleProvider`, `useSekarLocale`, `cn`,
+  `sanitizeRichText`, and the theming helpers listed above.
 
-| Component | Notes |
-| --- | --- |
-| `Button` | `variant`: `primary`, `secondary`, `outline`, `ghost`, `danger`; `size`: `sm`, `md`, `lg`, `icon` |
-| `Badge` | `variant`: `neutral`, `accent`, `success`, `warning`, `error`, `info`, `pending`; `size`: `sm`, `md` |
-| `Input`, `Textarea`, `Label` | Standard form controls styled with Sekar tokens |
-| `SearchField` | Search input with icon and optional shortcut hint |
-| `Select`, `Combobox` | Radix select and searchable keyboard-navigable combobox |
-| `DateInput`, `TimeInput` | Custom calendar (`yyyy-mm-dd`) and `HH:mm` picker |
-| `Checkbox`, `Switch`, `ToggleButton` | Selection controls with disabled/indeterminate states |
-| `Progress`, `Separator`, `Spinner`, `Skeleton` | Feedback and layout primitives |
-| `Grid`, `GridItem` | Responsive 12-column grid (`cols`, `sm/md/lg/xl`, `gap`, `span`) |
+Provider nuances:
 
-### Data display & layout
+- `ToastProvider` is required for `useToast`; wrap your app or feature root.
+- `Tooltip` works standalone; a shared `TooltipProvider` is optional.
 
-| Component | Notes |
-| --- | --- |
-| `DataTable` | Sorting, search, column filters, selection, pagination, sticky header, loading and empty states |
-| `FileUpload` | File upload dropzone with file list, `accept`, `maxSizeMb`, `maxFiles`, and drag & drop |
-| `RichTextEditor` | Dependency-free rich text editor: bold/italic/underline/strike, H2/H3, lists, quote, code block, link, undo/redo, paste sanitization |
-| `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter` | Panel container |
-| `Accordion`, `AccordionItem`, `AccordionTrigger`, `AccordionContent` | Single/multiple accordion with keyboard navigation |
-| `Collapsible`, `CollapsibleTrigger`, `CollapsibleContent` | Controlled/uncontrolled disclosure primitive |
-| `Carousel`, `CarouselContent`, `CarouselItem`, `CarouselPrevious`, `CarouselNext`, `CarouselDots` | Native scroll-snap carousel with optional controls and dots |
-| `CodeBlock` | Code block with language label, copy button, and `panel`/`flat` variants |
-| `MetricCard` | KPI tile with label, value, trend, and icon |
-| `Tabs`, `TabsList`, `TabsTrigger`, `TabsContent` | Accessible tabs |
-| `Timeline`, `TimelineItem` | Vertical timeline with `default`, `success`, `warning`, `danger` tones |
-| `DescriptionList`, `DescriptionItem` | Key/value pairs |
-| `Pagination`, `NavigationItem` | Pagination and sidebar navigation |
-| `ContentState` | Built-in `loading`, `empty`, `error` states |
-
-### Overlays & feedback
-
-| Component | Notes |
-| --- | --- |
-| `Dialog`, `Sheet` | Modal and side panel with trigger/title/description/footer parts |
-| `DropdownMenu` | Radix dropdown with labels, separators, items, shortcuts |
-| `Tooltip` | Requires `TooltipProvider` at app root |
-| `ToastProvider`, `useToast` | Toast notifications; wrap app or feature root |
-| `Alert`, `AlertTitle`, `AlertDescription`, `AlertAction` | Unified inline alert: `info`, `success`, `warning`, `danger` |
-
-### Charts
-
-`AreaChart`, `LineChart`, `BarChart`, `HorizontalBarChart`, `StackedBarChart`,
-`DonutChart`, `Sparkline` — lightweight SVG/HTML charts with hover tooltips,
-plus `CHART_PALETTE` and exported prop types.
-
-## DataTable example
+### DataTable
 
 ```tsx
 import { DataTable, type DataTableColumn } from "@sofronzz/sekar-ui";
@@ -218,22 +264,14 @@ export function UsersTable({ users }: { users: User[] }) {
 }
 ```
 
-`DataTable` also supports `defaultSort`, `pageSizeOptions`, `toolbarActions`,
-`onRowClick`, `stickyHeader` with `maxHeight`, `loading`, `emptyState`, and
-localized `labels`. Sorting, pagination, search, and filters can be controlled
-(`sort`/`onSortChange`, `page`/`onPageChange`, `pageSize`/`onPageSizeChange`,
-`search`/`onSearchChange`, `filterValues`/`onFilterChange`) or driven by the
-server with `manualSorting`, `manualPagination`, `manualFiltering`, and
-`totalRows`.
+`DataTable` supports client-side and server-side sorting, search, filtering,
+pagination, selection, sticky headers, loading/empty states, and localized
+labels. See [`docs/components.md`](docs/components.md) for the full prop list.
 
-
-## Rich Text Editor
-
-`RichTextEditor` is a dependency-free rich text editor built on `contenteditable`
-with a toolbar consistent with Sekar's visual language.
+### RichTextEditor
 
 ```tsx
-import { useState } from "@sofronzz/sekar-ui";
+import { useState } from "react";
 import { RichTextEditor } from "@sofronzz/sekar-ui";
 
 export function PostBody() {
@@ -249,56 +287,15 @@ export function PostBody() {
 }
 ```
 
-Props: `value` / `defaultValue` / `onChange(html)`, `placeholder`, `disabled`,
-`readOnly`, `minHeight`, `className`. Supports controlled and uncontrolled usage.
-
-The editor outputs HTML. Rendering it outside the editor uses the bundled
-content styles (`.k-prose` or `.k-editor-content`):
+`RichTextEditor` is dependency-free and outputs sanitized HTML by default.
+Render it outside the editor with the bundled content class:
 
 ```tsx
 <article className="k-prose" dangerouslySetInnerHTML={{ __html: html }} />
 ```
 
-### Using Quill, TinyMCE, or Summernote
-
-Sekar ships content + minimal chrome styling for popular editors. Wrap the
-editor with the matching class and the shared content class:
-
-```tsx
-// Quill
-<div className="k-editor-quill">
-  <div className="ql-editor k-editor-content" dangerouslySetInnerHTML={{ __html: html }} />
-</div>
-
-// TinyMCE (init Option)
-// tinymce.init({ body_class: "k-editor-content", ... })
-<div className="k-editor-tinymce">…</div>
-
-// Summernote
-<div className="k-editor-summernote">…</div>
-```
-
-No Quill/TinyMCE/Summernote runtime is bundled — consumers install those
-themselves. See [`docs/rich-text-editor.md`](docs/rich-text-editor.md).
-
-## Icons
-
-All icons are custom SVG (24×24, stroke 2, `currentColor`) and exported from the
-same package:
-
-```tsx
-import { Calendar, Download, Plus, Search, SekarLogo, Trash } from "@sofronzz/sekar-ui";
-
-<Button size="icon" aria-label="Add">
-  <Plus className="h-4 w-4" />
-</Button>
-```
-
-Includes navigation, actions, status, and commerce icons such as
-`LayoutDashboard`, `ArrowLeftRight`, `Users`, `Package`, `BarChart3`,
-`Settings`, `Wallet`, `CreditCard`, `Receipt`, `TrendingUp`, `Search`, `Plus`,
-`Download`, `Upload`, `Trash`, `Edit`, `Filter`, `Bell`, `Mail`, `Lock`,
-`Sparkles`, and many more.
+See [`docs/rich-text-editor.md`](docs/rich-text-editor.md) for content styling,
+external editors, and sanitization details.
 
 ## Theming
 
@@ -309,10 +306,14 @@ customizable per app.
 ```tsx
 import { SekarProvider } from "@sofronzz/sekar-ui";
 
-<SekarProvider mode="system">
+<SekarProvider mode="system" theme={{ accent: "#2563eb", radius: 12 }}>
   <App />
 </SekarProvider>
 ```
+
+`SekarProvider` accepts `theme`, `mode` (`light` | `dark` | `system`), and
+`scope` (`document` | `local`). Use `scope="local"` for an inline-scoped nested
+theme.
 
 For SSR without a theme flash, emit the init script produced by
 `getThemeInitScript()` in `<head>`:
@@ -324,13 +325,9 @@ const script = getThemeInitScript({ storageKey: "sekar-theme", defaultMode: "sys
 // <script dangerouslySetInnerHTML={{ __html: script }} />
 ```
 
-Use `scope="local"` for an inline-scoped (nested) theme. See
-[`docs/design-tokens.md`](docs/design-tokens.md) for the layered token system
-and dark palette.
-
-### CSS variables
-
-Override tokens after importing the stylesheet:
+Use `themeToCssVars()` for the CSS variable map, `themeToCssText()` for an SSR
+`<style>` rule, `createSekarTheme()` to build a complete theme from an accent,
+and `deriveAccentTokens()` for the raw derived accent tokens.
 
 ```css
 @import "@sofronzz/sekar-ui/styles.css";
@@ -347,54 +344,11 @@ Override tokens after importing the stylesheet:
 }
 ```
 
-Load any custom font yourself (Google Fonts or self-hosted). When you override
-`--k-font-display` / `--k-font-sans`, the bundled Sekar fonts are no longer
-downloaded.
+See [`docs/design-tokens.md`](docs/design-tokens.md) for the layered token
+system and the [theming guide](https://sofronzz.github.io/sekar-docs/#/docs/theming)
+for runtime and CSS variable examples.
 
-### `SekarProvider`
-
-For runtime theming in React, wrap your app (or a subtree):
-
-```tsx
-import "@sofronzz/sekar-ui/styles.css";
-import { SekarProvider } from "@sofronzz/sekar-ui";
-
-export function Root() {
-  return (
-    <SekarProvider
-      theme={{
-        fontDisplay: '"Inter", sans-serif',
-        fontBody: '"Inter Variable", sans-serif',
-        accent: "#2563eb",
-        accentStrong: "#3b82f6",
-        accentAlt: "#1d4ed8",
-        accentSoft: "#dbeafe",
-        radius: 12,
-      }}
-    >
-      <App />
-    </SekarProvider>
-  );
-}
-```
-
-Supported keys: `fontDisplay`, `fontBody`, `fontMono`, `accent`,
-`accentStrong`, `accentAlt`, `accentSoft`, `accentText`, `accentHover`, `ring`,
-`switchOnBg`, `switchOffBg`, `switchThumb`, `background`,
-`surface`, `surfaceAlt`, `surfaceInset`, `text`, `textMuted`, `border`,
-`borderStrong`, `shadow`, `radius`.
-
-`themeToCssVars(theme)` is exported if you need the CSS variable map directly.
-
-When only `accent` is provided, all derived accent tokens (`accentStrong`,
-`accentAlt`, `accentSoft`, `accentHover`, `accentText`, `ring`, `switchOnBg`) are
-computed automatically from the primary color. Use `createSekarTheme({ accent })`
-to build a complete theme object (and `deriveAccentTokens(accent)` for the raw
-derived tokens).
-
-## Tailwind preset
-
-Consumers who want to extend Tailwind with Sekar tokens can use the preset:
+Consumers extending Tailwind can use the preset:
 
 ```js
 // tailwind.config.js
@@ -409,11 +363,10 @@ export default {
 };
 ```
 
-You can still import `@sofronzz/sekar-ui/styles.css` for the combined bundle, or
-use the split entry points `@sofronzz/sekar-ui/tokens.css`,
-`@sofronzz/sekar-ui/base.css`, and `@sofronzz/sekar-ui/utilities.css`.
+You can import `@sofronzz/sekar-ui/styles.css` for the combined bundle, or use
+the split entry points `tokens.css`, `base.css`, and `utilities.css`.
 
-## Next.js
+## Next.js integration
 
 The package entry starts with `"use client"`, so components can be imported
 directly from client components or pages. In the App Router, import the CSS in
@@ -423,32 +376,39 @@ directly from client components or pages. In the App Router, import the CSS in
 import "@sofronzz/sekar-ui/styles.css";
 ```
 
+For SSR theming, pair `themeToCssText()` with `getThemeInitScript()` in the
+document head. See the [Next.js guide](https://sofronzz.github.io/sekar-docs/#/docs/nextjs)
+for a complete example.
 
-## Visual language
+## Documentation
 
-| Aspect | Value |
-| --- | --- |
-| Background | `#FFF8EC` (cream) |
-| Text / border | `#1B1530` (ink) |
-| Primary accent | `#7C4DFF` (grape) |
-| Radius | `10px` everywhere |
-| Shadow | hard offset pop shadows (no blur) |
-| Fonts | Fredoka (display) · Plus Jakarta Sans (body) |
-| Theme | light · dark · system, single accent |
+- **[Documentation & live preview](https://sofronzz.github.io/sekar-docs/)** —
+  hosted docs site: guides, component reference, theming, and previews
+- **[Getting started](https://sofronzz.github.io/sekar-docs/#/docs/getting-started)**
+- **[Components](https://sofronzz.github.io/sekar-docs/#/docs/components)**
+- **[Theming](https://sofronzz.github.io/sekar-docs/#/docs/theming)**
+- **[Next.js](https://sofronzz.github.io/sekar-docs/#/docs/nextjs)**
+- **[Dark mode](https://sofronzz.github.io/sekar-docs/#/docs/dark-mode)**
+- **[Localization](https://sofronzz.github.io/sekar-docs/#/docs/localization)**
+- **[Accessibility](https://sofronzz.github.io/sekar-docs/#/docs/accessibility)**
+- **[Migration](https://sofronzz.github.io/sekar-docs/#/docs/migration)**
+- **[Troubleshooting](https://sofronzz.github.io/sekar-docs/#/docs/troubleshooting)**
+- **[Vite](https://sofronzz.github.io/sekar-docs/#/docs/vite)**
+- **[Composition](https://sofronzz.github.io/sekar-docs/#/docs/composition)**
 
-Design rules enforced across the library:
+Repository docs:
 
-1. Never hardcode colors, radii, or shadows — use tokens or preset utilities
-   (`bg-surface`, `border-border`, `shadow-pop-md`, …).
-2. Surfaces use `.k-panel` / `.k-panel-alt` / `.k-panel-inset`; no glass, blur,
-   or translucent gradients.
-3. One accent (`--k-color-accent*`).
-4. Radius is 10px everywhere.
-
-Token source of truth lives in `packages/tokens/src/`:
-`primitives.tokens.json` → `semantic.tokens.json` (light & dark) →
-`components.tokens.json`. See
-[`docs/design-tokens.md`](docs/design-tokens.md).
+- [`packages/ui/README.md`](packages/ui/README.md) — package usage & theming
+- [`docs/getting-started.md`](docs/getting-started.md)
+- [`docs/design-tokens.md`](docs/design-tokens.md)
+- [`docs/components.md`](docs/components.md)
+- [`docs/rich-text-editor.md`](docs/rich-text-editor.md)
+- [`docs/localization.md`](docs/localization.md)
+- [`docs/browser-testing.md`](docs/browser-testing.md)
+- [`docs/quality.md`](docs/quality.md)
+- [`docs/ROADMAP.md`](docs/ROADMAP.md)
+- [`CONTRIBUTING.md`](CONTRIBUTING.md)
+- [`CHANGELOG.md`](CHANGELOG.md)
 
 ## Repository structure
 
@@ -475,18 +435,19 @@ Requirements: [Bun](https://bun.sh) ≥ 1.4 and Node ≥ 20.
 
 ```sh
 bun install
-bun run build:ui     # build tokens + @sofronzz/sekar-ui (dist JS + styles.css + fonts)
-bun run build        # build tokens + @sofronzz/sekar-ui
-bun run typecheck    # TypeScript check (@sekar/react + @sofronzz/sekar-ui)
-bun run test         # Vitest unit/component tests (jsdom)
+bun run tokens:build  # regenerate design tokens
+bun run build:ui      # build tokens + @sofronzz/sekar-ui (dist JS + styles.css + fonts)
+bun run build         # build tokens + @sofronzz/sekar-ui
+bun run typecheck     # TypeScript check (@sekar/react + @sofronzz/sekar-ui)
+bun run test          # Vitest unit/component tests (jsdom)
 bun run test:coverage # Vitest coverage with thresholds
-bun run test:browser # build, then run Playwright browser tests (multi-engine)
-bun run tokens:build # regenerate design tokens
-bun run check:dist   # verify built artifacts, exports map, "use client", tokens
+bun run test:browser  # build, then run Playwright browser tests (multi-engine)
+bun run check:dist    # verify built artifacts, exports map, "use client", tokens
 bun run check:consumer # TS consumer typecheck + esbuild bundle + tree-shaking probe
-bun run size:check   # enforce bundle/CSS budgets (size-limits.json)
-bun run check:pack   # publint + arethetypeswrong (esm-only)
-bun run verify       # run all library quality gates
+bun run size          # print bundle/CSS size report
+bun run size:check    # enforce bundle/CSS budgets (size-limits.json)
+bun run check:pack    # publint + arethetypeswrong (esm-only)
+bun run verify        # run all library quality gates
 ```
 
 Browser tests use Chromium, Firefox, and WebKit (plus a reduced-motion project);
@@ -504,23 +465,16 @@ Releases are published by GitHub Actions (`.github/workflows/publish.yml`) when 
 version tag matching `packages/ui/package.json` is pushed:
 
 ```sh
-git tag v1.3.0 && git push origin v1.3.0
+git tag v1.4.1 && git push origin v1.4.1
 ```
 
-Prerelease versions (containing a hyphen, e.g. `1.3.0-beta.1`) are published
+Prerelease versions (containing a hyphen, e.g. `1.4.2-beta.1`) are published
 under the `beta` npm dist-tag; stable versions update `latest`.
 
-## Documentation
+## Contributing
 
-- **[Documentation & live preview](https://sofronzz.github.io/sekar-docs/)** —
-  hosted docs site: guides, component reference, theming, and dashboard preview
-- [`packages/ui/README.md`](packages/ui/README.md) — package usage & theming
-- [`docs/getting-started.md`](docs/getting-started.md)
-- [`docs/design-tokens.md`](docs/design-tokens.md)
-- [`docs/components.md`](docs/components.md)
-- [`docs/ROADMAP.md`](docs/ROADMAP.md)
-- [`CONTRIBUTING.md`](CONTRIBUTING.md)
-- [`CHANGELOG.md`](CHANGELOG.md)
+Contributions are welcome. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for
+development setup, coding conventions, and the pull request checklist.
 
 ## License
 
