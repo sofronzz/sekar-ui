@@ -4,6 +4,52 @@ All notable changes to Sekar are documented here.
 
 ## [Unreleased]
 
+### Added — Phase 7 (new components)
+
+- **Avatar / AvatarGroup** — image with `alt`, initials fallback (also on image
+  error), sizes `xs`–`xl`, `circle`/`square`, optional `status` dot, and a
+  collapsing `AvatarGroup` (`max`, localized “+N more”).
+- **Breadcrumb** (`BreadcrumbList`, `BreadcrumbItem`, `BreadcrumbLink`,
+  `BreadcrumbPage`, `BreadcrumbSeparator`, `BreadcrumbEllipsis`) — `<nav>` with
+  localized label, `aria-current="page"`, decorative separators, and `asChild`
+  for router links.
+- **RadioGroup / RadioGroupItem** — Radix-based, roving arrow navigation, native
+  form fields via `name`.
+- **Slider** — Radix-based, single or range thumbs, forwards `aria-label` /
+  `aria-labelledby` to thumbs, keyboard support.
+- **Popover** — Radix-based portal panel with Sekar tokens and open/close
+  animations.
+- **HoverCard** — Radix-based hover/focus card.
+- **ScrollArea** — Radix-based custom scroll container (vertical/horizontal/both)
+  with low-level primitives exported.
+- **ContextMenu** — full Radix context menu surface (items, submenus, radio and
+  checkbox items, labels, separators, shortcuts).
+- **Menubar** — full Radix menubar surface matching the DropdownMenu API.
+- **DateCalendar** (exported as `DateCalendar`; the `Calendar` name is kept for
+  the existing icon) — accessible month grid with roving tabindex,
+  Arrow/Home/End/PageUp/PageDown, Enter/Space, `min`/`max`, `isDateDisabled`,
+  range highlighting, controlled month/value, and locale-aware month/weekday
+  names plus week start.
+- **DateRangePicker** — popover with two side-by-side calendars, start/end
+  selection (reversed order normalized), range highlight, hidden `${name}-start`
+  / `${name}-end` form inputs.
+- **CommandPalette** — dialog-based searchable command list with grouping,
+  `aria-activedescendant`, Arrow/Home/End/Enter navigation, custom `filter`, and
+  localized placeholder/empty states.
+- **ResizablePanelGroup / ResizablePanel / ResizableHandle** — dependency-free
+  pointer + keyboard resizing with percentage sizes, `minSize`/`maxSize`, and
+  separator ARIA values.
+- **TreeView** — WAI-ARIA tree pattern with roving tabindex, ArrowRight/Left
+  expand/collapse, ArrowUp/Down/Home/End, Enter/Space selection, controlled or
+  uncontrolled expansion and selection.
+- **Localization** — new `breadcrumb`, `avatar`, `commandPalette`, `treeView`,
+  and `resizable` message groups in `en-US` and `id-ID`.
+- **Dependencies** — added `@radix-ui/react-radio-group`, `react-slider`,
+  `react-popover`, `react-context-menu`, `react-hover-card`, `react-scroll-area`,
+  and `react-menubar` (complex a11y patterns, consistent with existing Radix usage).
+- **Tests** — 25 unit tests + 2 axe suites, plus Playwright keyboard/axe coverage
+  through a new `phase7` fixture scenario.
+
 ### Added — Phase 6 (Charts improvement)
 
 - **Locale-aware values** — chart summaries, tooltips, `showValues`, stacked-bar

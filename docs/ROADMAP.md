@@ -17,6 +17,7 @@
 - [x] Library-level localization (`en-US` / `id-ID`, Intl formatting, component messages, RTL dir)
 - [x] DataTable evolution: multi-sort, column visibility/ordering/resizing, row expansion, sticky columns, optional virtualization
 - [x] Charts improvement: accessible summaries, keyboard inspection, locale formatting, axis thinning, tooltip clamping, memoized geometry
+- [x] New components (Phase 7): Avatar/AvatarGroup, Breadcrumb, RadioGroup, Slider, Popover, HoverCard, ScrollArea, ContextMenu, Menubar, DateCalendar, DateRangePicker, CommandPalette, Resizable, TreeView
 
 ## Next
 

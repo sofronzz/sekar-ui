@@ -274,3 +274,119 @@ export {
   type FileUploadProps,
   type FileUploadMessages,
 } from "./components/file-upload/file-upload";
+
+// New components (Phase 7)
+export {
+  Avatar,
+  AvatarGroup,
+  getAvatarInitials,
+  type AvatarProps,
+  type AvatarGroupProps,
+  type AvatarSize,
+  type AvatarStatus,
+} from "./components/avatar/avatar";
+export {
+  Breadcrumb,
+  BreadcrumbList,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+  BreadcrumbEllipsis,
+  type BreadcrumbLinkProps,
+} from "./components/breadcrumb/breadcrumb";
+export {
+  RadioGroup,
+  RadioGroupItem,
+} from "./components/radio-group/radio-group";
+export { Slider, type SliderProps } from "./components/slider/slider";
+export {
+  Popover,
+  PopoverTrigger,
+  PopoverAnchor,
+  PopoverContent,
+  PopoverClose,
+} from "./components/popover/popover";
+export {
+  HoverCard,
+  HoverCardTrigger,
+  HoverCardContent,
+} from "./components/hover-card/hover-card";
+export {
+  ContextMenu,
+  ContextMenuTrigger,
+  ContextMenuGroup,
+  ContextMenuPortal,
+  ContextMenuSub,
+  ContextMenuRadioGroup,
+  ContextMenuSubTrigger,
+  ContextMenuSubContent,
+  ContextMenuRadioItem,
+  ContextMenuCheckboxItem,
+  ContextMenuItemIndicator,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuLabel,
+  ContextMenuSeparator,
+  ContextMenuShortcut,
+} from "./components/context-menu/context-menu";
+export {
+  Menubar,
+  MenubarMenu,
+  MenubarTrigger,
+  MenubarGroup,
+  MenubarPortal,
+  MenubarSub,
+  MenubarRadioGroup,
+  MenubarSubTrigger,
+  MenubarSubContent,
+  MenubarRadioItem,
+  MenubarCheckboxItem,
+  MenubarItemIndicator,
+  MenubarContent,
+  MenubarItem,
+  MenubarLabel,
+  MenubarSeparator,
+  MenubarShortcut,
+} from "./components/menubar/menubar";
+export {
+  ScrollArea,
+  ScrollAreaViewport,
+  ScrollAreaScrollbar,
+  ScrollAreaThumb,
+  ScrollAreaCorner,
+  type ScrollAreaProps,
+} from "./components/scroll-area/scroll-area";
+export {
+  Calendar as DateCalendar,
+  formatISODate,
+  parseISODate,
+  addDays,
+  addMonths,
+  type CalendarProps as DateCalendarProps,
+  type CalendarRange,
+} from "./components/calendar/calendar";
+export {
+  DateRangePicker,
+  type DateRangePickerProps,
+  type DateRange,
+} from "./components/date-range-picker/date-range-picker";
+export {
+  CommandPalette,
+  type CommandPaletteProps,
+  type CommandPaletteItem,
+} from "./components/command-palette/command-palette";
+export {
+  ResizablePanelGroup,
+  ResizablePanel,
+  ResizableHandle,
+  type ResizableOrientation,
+  type ResizablePanelGroupProps,
+  type ResizablePanelProps,
+  type ResizableHandleProps,
+} from "./components/resizable/resizable";
+export {
+  TreeView,
+  type TreeViewProps,
+  type TreeViewItem,
+} from "./components/tree-view/tree-view";

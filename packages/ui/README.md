@@ -154,7 +154,10 @@ You can still import `@sofronzz/sekar-ui/styles.css` for tokens/base CSS.
   Pagination, NavigationItem, Spinner, Skeleton, Separator, Grid, Dialog,
   Sheet, DropdownMenu, Tooltip, Toast, Alert, Accordion, Collapsible,
   Carousel, CodeBlock, FileUpload, ContentState, charts
-  (Area/Line/Bar/HorizontalBar/StackedBar/Donut/Sparkline)
+  (Area/Line/Bar/HorizontalBar/StackedBar/Donut/Sparkline), Avatar/AvatarGroup,
+  Breadcrumb, RadioGroup, Slider, Popover, HoverCard, ScrollArea, ContextMenu,
+  Menubar, DateCalendar, DateRangePicker, CommandPalette, Resizable,
+  TreeView
 - Icons: custom SVG set + `SekarLogo`
 - Utilities: `cn`, `SekarProvider`, `themeToCssVars`, `createSekarTheme`, `deriveAccentTokens`
 - Editor: `RichTextEditor`, `sanitizeRichText` + `.k-prose` / `.k-editor-content` styles (Quill/TinyMCE/Summernote compatible)

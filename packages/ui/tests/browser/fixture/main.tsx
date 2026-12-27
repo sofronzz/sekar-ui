@@ -2,17 +2,52 @@ import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import "../../../dist/styles.css";
 import {
+  Avatar,
+  AvatarGroup,
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
   Button,
   Checkbox,
+  CommandPalette,
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuTrigger,
   DataTable,
+  DateCalendar,
+  DateRangePicker,
   FileUpload,
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
   Input,
   Label,
+  Menubar,
+  MenubarContent,
+  MenubarItem,
+  MenubarMenu,
+  MenubarTrigger,
   NavigationItem,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+  RadioGroup,
+  RadioGroupItem,
+  ResizableHandle,
+  ResizablePanel,
+  ResizablePanelGroup,
+  ScrollArea,
+  Slider,
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
+  TreeView,
+  type CommandPaletteItem,
   type DataTableColumn,
   type DataTableFilter,
 } from "../../../src/index";
@@ -97,6 +132,7 @@ const roleFilter: DataTableFilter<Person> = {
 
 const SCENARIOS = [
   "components",
+  "phase7",
   "file-upload",
   "tabs",
   "navigation",
@@ -235,6 +271,207 @@ function FileUploadFixture() {
       <FileUpload onChange={setFiles} />
       <output data-testid="file-count">{files.length}</output>
     </section>
+  );
+}
+
+function Phase7Fixture() {
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [paletteSelected, setPaletteSelected] = useState("");
+  const [treeSelected, setTreeSelected] = useState("");
+  const [layout, setLayout] = useState("");
+  const [calendarDate, setCalendarDate] = useState("");
+  const [range, setRange] = useState("{}");
+  const [sliderValue, setSliderValue] = useState(40);
+
+  const commands: CommandPaletteItem[] = [
+    { id: "save", label: "Save file", group: "File", shortcut: "⌘S" },
+    { id: "new", label: "New project", group: "File" },
+    {
+      id: "settings",
+      label: "Open settings",
+      group: "App",
+      keywords: ["preferences"],
+    },
+  ];
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+      <section aria-labelledby="avatar-heading">
+        <h2 id="avatar-heading">Avatar</h2>
+        <AvatarGroup max={2}>
+          <Avatar name="Ani One" />
+          <Avatar name="Budi Two" />
+          <Avatar name="Citra Three" />
+        </AvatarGroup>
+      </section>
+
+      <section aria-labelledby="breadcrumb-heading">
+        <h2 id="breadcrumb-heading">Breadcrumb</h2>
+        <Breadcrumb>
+          <BreadcrumbList>
+            <BreadcrumbItem>
+              <BreadcrumbLink href="#home">Home</BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbPage>Dashboard</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
+      </section>
+
+      <section aria-labelledby="radio-heading">
+        <h2 id="radio-heading">Radio</h2>
+        <RadioGroup defaultValue="a" aria-label="Plan">
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <RadioGroupItem value="a" id="browser-plan-a" />
+            <label htmlFor="browser-plan-a">Basic</label>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <RadioGroupItem value="b" id="browser-plan-b" />
+            <label htmlFor="browser-plan-b">Pro</label>
+          </div>
+        </RadioGroup>
+      </section>
+
+      <section aria-labelledby="slider-heading">
+        <h2 id="slider-heading">Slider</h2>
+        <div style={{ maxWidth: 240 }}>
+          <Slider
+            value={[sliderValue]}
+            onValueChange={(values) => setSliderValue(values[0] ?? 0)}
+            max={100}
+            step={10}
+            aria-label="Volume"
+          />
+        </div>
+        <output data-testid="slider-output">{sliderValue}</output>
+      </section>
+
+      <section aria-labelledby="popover-heading">
+        <h2 id="popover-heading">Popover</h2>
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="outline">Show popover</Button>
+          </PopoverTrigger>
+          <PopoverContent>Popover body</PopoverContent>
+        </Popover>
+      </section>
+
+      <section aria-labelledby="hovercard-heading">
+        <h2 id="hovercard-heading">Hover card</h2>
+        <HoverCard openDelay={0}>
+          <HoverCardTrigger href="#profile">@sekar</HoverCardTrigger>
+          <HoverCardContent>Hover card body</HoverCardContent>
+        </HoverCard>
+      </section>
+
+      <section aria-labelledby="scroll-area-heading">
+        <h2 id="scroll-area-heading">Scroll area</h2>
+        <ScrollArea style={{ height: 96, width: 240 }}>
+          <div style={{ height: 240, padding: 8 }}>Scrollable body</div>
+        </ScrollArea>
+      </section>
+
+      <section aria-labelledby="context-menu-heading">
+        <h2 id="context-menu-heading">Context menu</h2>
+        <ContextMenu>
+          <ContextMenuTrigger>
+            <div
+              style={{ padding: 12, border: "1px dashed currentColor" }}
+              tabIndex={0}
+            >
+              Right click target
+            </div>
+          </ContextMenuTrigger>
+          <ContextMenuContent>
+            <ContextMenuItem>Copy</ContextMenuItem>
+          </ContextMenuContent>
+        </ContextMenu>
+      </section>
+
+      <section aria-labelledby="menubar-heading">
+        <h2 id="menubar-heading">Menubar</h2>
+        <Menubar>
+          <MenubarMenu>
+            <MenubarTrigger>File</MenubarTrigger>
+            <MenubarContent>
+              <MenubarItem>New</MenubarItem>
+            </MenubarContent>
+          </MenubarMenu>
+        </Menubar>
+      </section>
+
+      <section aria-labelledby="calendar-heading">
+        <h2 id="calendar-heading">Calendar</h2>
+        <DateCalendar
+          defaultMonth="2024-01-01"
+          onChange={setCalendarDate}
+          ariaLabel="Choose date"
+        />
+        <output data-testid="calendar-output">{calendarDate}</output>
+      </section>
+
+      <section aria-labelledby="range-heading">
+        <h2 id="range-heading">Date range</h2>
+        <div style={{ maxWidth: 320 }}>
+          <DateRangePicker
+            defaultValue={{ start: "2024-01-10" }}
+            onChange={(next) => setRange(JSON.stringify(next))}
+          />
+        </div>
+        <output data-testid="range-output">{range}</output>
+      </section>
+
+      <section aria-labelledby="palette-heading">
+        <h2 id="palette-heading">Command palette</h2>
+        <Button onClick={() => setPaletteOpen(true)}>Open palette</Button>
+        <CommandPalette
+          open={paletteOpen}
+          onOpenChange={setPaletteOpen}
+          items={commands}
+          onSelect={(item) => setPaletteSelected(item.id)}
+        />
+        <output data-testid="palette-output">{paletteSelected}</output>
+      </section>
+
+      <section aria-labelledby="resizable-heading">
+        <h2 id="resizable-heading">Resizable</h2>
+        <div style={{ height: 120, maxWidth: 420 }}>
+          <ResizablePanelGroup
+            onLayout={(sizes) =>
+              setLayout(sizes.map((size) => Math.round(size)).join("/"))
+            }
+          >
+            <ResizablePanel defaultSize={50}>Left panel</ResizablePanel>
+            <ResizableHandle withHandle />
+            <ResizablePanel defaultSize={50}>Right panel</ResizablePanel>
+          </ResizablePanelGroup>
+        </div>
+        <output data-testid="layout-output">{layout}</output>
+      </section>
+
+      <section aria-labelledby="tree-heading">
+        <h2 id="tree-heading">Tree view</h2>
+        <TreeView
+          items={[
+            {
+              id: "a",
+              label: "Folder A",
+              children: [
+                { id: "a1", label: "File A1" },
+                { id: "a2", label: "File A2" },
+              ],
+            },
+            { id: "b", label: "Folder B" },
+          ]}
+          defaultExpandedIds={[]}
+          onSelect={setTreeSelected}
+          ariaLabel="Files"
+        />
+        <output data-testid="tree-output">{treeSelected}</output>
+      </section>
+    </div>
   );
 }
 
@@ -380,7 +617,9 @@ function App() {
       <h1 style={{ fontSize: 20, marginBottom: 16 }}>
         Sekar UI browser fixture
       </h1>
-      {scenario === "components" ? (
+      {scenario === "phase7" ? (
+        <Phase7Fixture />
+      ) : scenario === "components" ? (
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
           <ButtonFixture />
           <InputFixture />

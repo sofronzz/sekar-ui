@@ -86,6 +86,24 @@ export interface SekarMessages {
     close: string;
     loading: string;
   };
+  breadcrumb: {
+    label: string;
+    more: string;
+  };
+  avatar: {
+    more: (count: number) => string;
+  };
+  commandPalette: {
+    label: string;
+    placeholder: string;
+    empty: string;
+  };
+  treeView: {
+    label: string;
+  };
+  resizable: {
+    handle: string;
+  };
   calendar: SekarCalendarMessages;
   combobox: {
     placeholder: string;
@@ -140,6 +158,24 @@ export const enUS: SekarMessages = {
   common: {
     close: "Close",
     loading: "Loading",
+  },
+  breadcrumb: {
+    label: "Breadcrumb",
+    more: "More",
+  },
+  avatar: {
+    more: (count) => `+${count} more`,
+  },
+  commandPalette: {
+    label: "Command palette",
+    placeholder: "Type a command…",
+    empty: "No commands found",
+  },
+  treeView: {
+    label: "Tree",
+  },
+  resizable: {
+    handle: "Resize panels",
   },
   calendar: {
     months: [
@@ -278,6 +314,24 @@ export const idID: SekarMessages = {
   common: {
     close: "Tutup",
     loading: "Memuat",
+  },
+  breadcrumb: {
+    label: "Breadcrumb",
+    more: "Lainnya",
+  },
+  avatar: {
+    more: (count) => `+${count} lainnya`,
+  },
+  commandPalette: {
+    label: "Palet perintah",
+    placeholder: "Ketik perintah…",
+    empty: "Tidak ada perintah",
+  },
+  treeView: {
+    label: "Struktur pohon",
+  },
+  resizable: {
+    handle: "Ubah ukuran panel",
   },
   calendar: {
     months: [

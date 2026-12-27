@@ -14,6 +14,7 @@ const scenarios = [
   "tabs",
   "navigation",
   "components",
+  "phase7",
 ] as const;
 
 for (const scenario of scenarios) {

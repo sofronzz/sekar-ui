@@ -74,6 +74,45 @@ keyboard inspection; `AreaChart`/`LineChart`/`BarChart`/`StackedBarChart` accept
 and flip below the anchor near the top; `DonutChart` accepts `locale` and renders
 `0` for empty data.
 
+## New components (Phase 7)
+
+- `Avatar` / `AvatarGroup` — image with `alt` and initials fallback, sizes
+  `xs`–`xl`, `shape`, optional `status` dot; `AvatarGroup` collapses overflow
+  with `max` and a localized “+N more” counter.
+- `Breadcrumb` (`BreadcrumbList`, `BreadcrumbItem`, `BreadcrumbLink`,
+  `BreadcrumbPage`, `BreadcrumbSeparator`, `BreadcrumbEllipsis`) — `<nav>` with
+  localized label, `aria-current="page"`, decorative separators and `asChild`
+  for router links.
+- `RadioGroup` / `RadioGroupItem` — Radix-based radio group with arrow-key
+  navigation and native form fields.
+- `Slider` — Radix-based; single value or `[min, max]` range thumbs; passes
+  `aria-label`/`aria-labelledby` to the thumbs.
+- `Popover` (`PopoverTrigger`, `PopoverContent`, `PopoverAnchor`, `PopoverClose`)
+  and `HoverCard` (`HoverCardTrigger`, `HoverCardContent`) — portal overlays in the
+  Sekar panel style.
+- `ScrollArea` — custom scrollbars (`orientation`: `vertical` | `horizontal` |
+  `both`) with low-level primitives exported.
+- `ContextMenu` and `Menubar` — full Radix surfaces (items, submenus, radio and
+  checkbox items, labels, separators, shortcuts) matching `DropdownMenu`.
+- `DateCalendar` — accessible month grid (exported as `DateCalendar` because
+  `Calendar` is already the icon name). Props: `value`/`defaultValue`/`onChange`,
+  `month`/`defaultMonth`/`onMonthChange`, `min`, `max`, `isDateDisabled`,
+  `weekStartsOn`, `showOutsideDays`, `range`; roving tabindex with
+  Arrow/Home/End/PageUp/PageDown/Enter; locale-aware month/weekday names.
+- `DateRangePicker` — popover with two calendars; picks start then end
+  (reversed selection normalized); `value`/`defaultValue`/`onChange`,
+  `${name}-start`/`${name}-end` hidden inputs, `min`/`max`.
+- `CommandPalette` — dialog-based command list (`items` with `group`, `keywords`,
+  `shortcut`, `disabled`), filterable with Arrow/Home/End/Enter navigation and
+  `aria-activedescendant`; props `open`/`onOpenChange`, `placeholder`,
+  `emptyMessage`, `filter`, `onSelect`.
+- `ResizablePanelGroup` / `ResizablePanel` / `ResizableHandle` — dependency-free
+  pointer + keyboard resizing (`defaultSize`, `minSize`, `maxSize`, `step`,
+  `withHandle`), separator ARIA values, and `onLayout`.
+- `TreeView` — WAI-ARIA tree with roving tabindex, ArrowUp/Down/Left/Right,
+  Home/End, Enter/Space; controlled or uncontrolled `expandedIds` and
+  `selectedId`.
+
 ## Disclosure & carousel
 
 - `Accordion` (`AccordionItem`, `AccordionTrigger`, `AccordionContent`) — `type`: `single` (with `collapsible`) or `multiple`; controlled (`value`/`onValueChange`) or uncontrolled (`defaultValue`); keyboard ArrowUp/ArrowDown/Home/End
