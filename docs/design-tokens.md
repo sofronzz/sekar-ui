@@ -24,6 +24,16 @@ component utilities. Consumers do not need Tailwind unless they want to extend i
 themselves. The Tailwind preset includes `tailwindcss-animate` for overlay enter/exit
 utilities.
 
+For finer control, the same CSS is published as split entry points (the combined
+`styles.css` remains the default):
+
+| Import | Contents |
+| --- | --- |
+| `@sofronzz/sekar-ui/styles.css` | Combined bundle (fonts + tokens + base + utilities) |
+| `@sofronzz/sekar-ui/tokens.css` | Theme CSS variables only (light/dark/system) |
+| `@sofronzz/sekar-ui/base.css` | Surface styles + minimal reset |
+| `@sofronzz/sekar-ui/utilities.css` | Compiled Tailwind utilities for component classes |
+
 ## Theme modes
 
 - **Light (default)** — `:root` and `[data-sekar-theme="light"]`.

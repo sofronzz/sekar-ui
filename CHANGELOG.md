@@ -4,6 +4,8 @@ All notable changes to Sekar are documented here.
 
 ## [Unreleased]
 
+## [1.4.0] — 2026-12-27
+
 ### Added — Phase 8 (quality engineering)
 
 - **Coverage** — `@vitest/coverage-v8` with `bun run test:coverage`, coverage
