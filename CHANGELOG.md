@@ -4,6 +4,18 @@ All notable changes to Sekar are documented here.
 
 ## [Unreleased]
 
+## [1.4.1] — 2026-12-27
+
+### Fixed
+
+- **React 19 compatibility** — force-mounted `Tabs`, `Accordion`, and
+  `Collapsible` content now pass the `inert` attribute in a version-appropriate
+  shape (`inert=""` on React 18, boolean `true` on React 19) through
+  `inertProps()`. This removes the React 19 boolean-attribute warning and makes
+  sure inactive panels are actually inert.
+- **CI** — the React 19 compatibility matrix now upgrades React in both
+  `packages/react` and `packages/ui`, so tests run against a single React copy.
+
 ## [1.4.0] — 2026-12-27
 
 ### Added — Phase 8 (quality engineering)
